@@ -18,6 +18,7 @@ module.exports = {
     backgroundColor: '#f7f1e0',
     ios: {
       supportsTablet: true,
+      icon: { light: './assets/icon.png', dark: './assets/icon-dark.png', tinted: './assets/icon-tinted.png' },
       bundleIdentifier: 'com.internyay.app',
       buildNumber: '1',
       infoPlist: {

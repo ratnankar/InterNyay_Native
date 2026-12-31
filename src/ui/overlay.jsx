@@ -6,8 +6,11 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Button, { IconButton } from './Button'
 import Icon from './Icon'
+import { Backdrop } from './Strip'
 import Text from './Text'
 import { makeStyles, useColors, useLayout } from './theme'
+
+export const FILL = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }
 
 const OverlayContext = createContext(null)
 
@@ -42,8 +45,10 @@ function useBack(onBack) {
 }
 
 const useStyles = makeStyles(c => ({
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: c.scrim },
+  scrim: { ...FILL, backgroundColor: c.scrim },
   bottom: { flex: 1, justifyContent: 'flex-end' },
+  window: { flex: 1, backgroundColor: c.surfaceAlt, overflow: 'hidden', borderTopLeftRadius: 22, borderTopRightRadius: 22 },
+  windowWide: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', alignSelf: 'flex-end', width: 420, marginTop: 'auto', marginRight: 22, marginBottom: 22, borderRadius: 20, borderWidth: 1, borderColor: c.line },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 22 },
   sheet: { backgroundColor: c.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden', width: '100%', flexShrink: 1 },
   sheetWide: { alignSelf: 'center', maxWidth: 680, borderRadius: 24, marginBottom: 24 },
@@ -68,6 +73,7 @@ function UnsavedDialog({ onKeep, onDiscard, onSave }) {
 }
 
 function SheetBody({ title, subtitle, onClose, onSave, dirty, headerRight, footer, children, tall, scroll = true, scrollRef }) {
+  const c = useColors()
   const s = useStyles()
   const insets = useSafeAreaInsets()
   const { height, wide } = useLayout()
@@ -112,8 +118,8 @@ function SheetBody({ title, subtitle, onClose, onSave, dirty, headerRight, foote
             </View>
           </GestureDetector>
           {scroll
-            ? <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.body, { paddingBottom: footer ? 18 : pad + 8 }]}>{children}</ScrollView>
-            : <View style={{ flexShrink: 1, flexGrow: tall ? 1 : 0, paddingBottom: footer ? 0 : pad }}>{children}</View>}
+            ? <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.body, { paddingBottom: footer ? 18 : pad + 8 }]}><Backdrop.Provider value={c.surface}>{children}</Backdrop.Provider></ScrollView>
+            : <View style={{ flexShrink: 1, flexGrow: tall ? 1 : 0, paddingBottom: footer ? 0 : pad }}><Backdrop.Provider value={c.surface}>{children}</Backdrop.Provider></View>}
           {footer && <View style={[s.footer, { paddingBottom: pad }]}>{footer}</View>}
         </Animated.View>
       </KeyboardAvoidingView>
@@ -144,7 +150,7 @@ function DialogBody({ title, message, icon, danger, onClose, children }) {
           {icon && <View style={[s.dialogIcon, { backgroundColor: danger ? c.criticalTint : c.goldTint }]}><Icon name={icon} size={19} color={danger ? c.critical : c.goldText} /></View>}
           {!!title && <Text variant="title">{title}</Text>}
           {!!message && <Text>{message}</Text>}
-          {children}
+          <Backdrop.Provider value={c.surface}>{children}</Backdrop.Provider>
         </Animated.View>
       </KeyboardAvoidingView>
     </View>
@@ -152,3 +158,37 @@ function DialogBody({ title, message, icon, danger, onClose, children }) {
 }
 
 export const Dialog = props => <Portal><DialogBody {...props} /></Portal>
+
+function WindowBody({ header, onBack, onClose, children }) {
+  const s = useStyles()
+  const insets = useSafeAreaInsets()
+  const { height, wide } = useLayout()
+  const y = useSharedValue(0)
+  useBack(onBack || onClose)
+  const pan = Gesture.Pan()
+    .activeOffsetY(8)
+    .onUpdate(e => { y.value = Math.max(0, e.translationY) })
+    .onEnd(e => {
+      if (e.translationY > 120 || e.velocityY > 900) runOnJS(onClose)()
+      else y.value = withSpring(0, { damping: 24, stiffness: 260 })
+    })
+  const moved = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }))
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      {!wide && (
+        <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(140)} style={s.scrim}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+        </Animated.View>
+      )}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} pointerEvents="box-none">
+        <Animated.View entering={SlideInDown.duration(260)} exiting={SlideOutDown.duration(180)} accessibilityViewIsModal
+          style={[s.window, wide ? [s.windowWide, { height: Math.min(660, height - 44) }] : { marginTop: insets.top + 22 }, moved]}>
+          <GestureDetector gesture={pan}><View>{header}</View></GestureDetector>
+          {children}
+        </Animated.View>
+      </KeyboardAvoidingView>
+    </View>
+  )
+}
+
+export const FloatingWindow = props => <Portal><WindowBody {...props} /></Portal>

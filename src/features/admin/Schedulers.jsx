@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { useApp } from '../../context/AppContext'
 import api from '../../services/api'
-import { Button, Card, Chip, Divider, Input, Notice, Row, Select, Skeleton, Text, Toggle } from '../../ui'
+import { Button, Card, Chip, Divider, Input, Notice, Row, Select, Skeleton, Strip, Text, Toggle } from '../../ui'
 import { ALL_DAYS, buildCron, DAY_SHORT, describe, hourLabel, INTERVALS, parseCron, timeProblem } from './cron'
 import { useRecords, useTask } from './kit'
 
@@ -34,7 +34,7 @@ function Time({ time, onChange, disabled }) {
       {time.mode === 'INTERVAL' && <><Select label="Every" searchable={false} disabled={disabled} value={time.every} onChange={every => set({ every })} options={INTERVALS.map(n => ({ value: n, label: `${n} minutes` }))} /><Row gap={10}>{hour('From', 'from')}{hour('Until', 'to')}</Row></>}
       {time.mode === 'CUSTOM' ? <Input label="Time (second minute hour day month weekday)" disabled={disabled} value={time.custom} onChange={custom => set({ custom })} placeholder="0 0 10 * * *" autoCapitalize="none" autoCorrect={false} /> : (
         <View style={{ gap: 8, opacity: disabled ? 0.5 : 1 }} pointerEvents={disabled ? 'none' : 'auto'}>
-          <Row wrap gap={7}>{DAY_SHORT.map((name, d) => <Chip key={name} label={name} active={time.days.includes(d)} onPress={() => set({ days: time.days.includes(d) ? time.days.filter(x => x !== d) : [...time.days, d] })} />)}</Row>
+          <Strip contentContainerStyle={{ gap: 7 }}>{DAY_SHORT.map((name, d) => <Chip key={name} label={name} active={time.days.includes(d)} onPress={() => set({ days: time.days.includes(d) ? time.days.filter(x => x !== d) : [...time.days, d] })} />)}</Strip>
           <Row gap={7}><Button small kind="ghost" title="Every day" onPress={() => set({ days: ALL_DAYS })} /><Button small kind="ghost" title="Mon–Sat" onPress={() => set({ days: [0, 1, 2, 3, 4, 5] })} /></Row>
         </View>
       )}

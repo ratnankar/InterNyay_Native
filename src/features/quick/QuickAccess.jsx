@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Linking, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useApp } from '../../context/AppContext'
 import usePersistedState from '../../hooks/usePersistedState'
 import useQuickLinks from '../../hooks/useQuickLinks'
-import { Button, Card, Columns, Empty, Icon, makeStyles, Notice, PageHeader, radius, Row, Screen, Skeleton, Text, useColors, useLayout } from '../../ui'
+import { Backdrop, Card, Columns, Empty, Icon, makeStyles, Notice, PageHeader, Press, radius, Row, Screen, Skeleton, Text, useColors, useLayout } from '../../ui'
 import Jurisdiction from './Jurisdiction'
 import JudgesList from './JudgesList'
 import Police from './Police'
@@ -12,7 +13,13 @@ import Successor from './Successor'
 
 const useStyles = makeStyles(c => ({
   icon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.goldTint },
-  tile: { borderRadius: radius.card, justifyContent: 'space-between', gap: 14 },
+  tile: { borderRadius: radius.card, justifyContent: 'space-between', gap: 10 },
+  tileActive: { borderColor: c.gold, boxShadow: `0px 0px 0px 1px ${c.gold}` },
+  tileIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  panel: { borderRadius: 19, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, overflow: 'hidden' },
+  panelHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 13, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: c.gold },
+  panelClose: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.12)' },
+  panelBody: { padding: 12, gap: 12 },
 }))
 const hostOf = url => String(url).replace(/^[a-z]+:\/\//i, '').split(/[/?#]/)[0]
 
@@ -56,33 +63,54 @@ export default function QuickAccess() {
   const { judgeLeaveJumpQuery, setJudgeLeaveJumpQuery } = useApp()
   const [active, setActive] = usePersistedState('qa_active', null, v => v === null || ITEMS.some(m => m.id === v))
   const [jump, setJump] = useState('')
+  const scroll = useRef(null)
+  const follow = useRef(0)
   useEffect(() => {
     if (!judgeLeaveJumpQuery) return
     setJump(judgeLeaveJumpQuery)
     setActive('list')
+    follow.current = Date.now() + 1500
     setJudgeLeaveJumpQuery(null)
   }, [judgeLeaveJumpQuery])
   const item = ITEMS.find(m => m.id === active)
-  if (item) {
-    return (
-      <Screen form key={item.id}>
-        <Button small kind="ghost" icon="arrow-left" title="Quick Access" style={{ alignSelf: 'flex-start' }} onPress={() => { setJump(''); setActive(null) }} />
-        <PageHeader title={item.label} subtitle={item.note} />
-        <item.Body {...(item.id === 'list' ? { jump } : {})} />
-      </Screen>
-    )
+  function toggle(id) {
+    setJump('')
+    follow.current = active === id ? 0 : Date.now() + 1500
+    setActive(active === id ? null : id)
   }
   return (
-    <Screen>
+    <Screen form scrollRef={scroll}>
       <PageHeader title="Quick Access" subtitle="Delhi District Courts — rosters & duty schedules" />
       <Columns columns={wide ? 4 : 2}>
         {ITEMS.map(m => (
-          <Card key={m.id} onPress={() => { setJump(''); setActive(m.id) }} label={`${m.label}, ${m.note}`} style={s.tile}>
-            <Row style={{ alignItems: 'flex-start', justifyContent: 'space-between' }}><View style={s.icon}><Icon name={m.icon} size={16} color={c.goldText} /></View><Icon name="chevron-right" size={16} color={c.goldText} /></Row>
+          <Card key={m.id} onPress={() => toggle(m.id)} label={`${m.label}, ${m.note}`} style={[s.tile, active === m.id && s.tileActive]}>
+            <Row style={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
+              <LinearGradient colors={c.dark ? ['rgba(201, 168, 76, 0.2)', 'rgba(201, 168, 76, 0.09)'] : ['#fdf6e3', '#f6e7bd']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.tileIcon}>
+                <Icon name={m.icon} size={17} color={c.dark ? '#eef2f9' : '#0a1628'} />
+              </LinearGradient>
+              <Icon name={active === m.id ? 'chevron-up' : 'chevron-down'} size={17} color={c.dark ? '#e2c06f' : '#8a6a1c'} />
+            </Row>
             <View><Text variant="heading" style={{ fontSize: 14, lineHeight: 19 }}>{m.label}</Text>{wide && <Text variant="caption">{m.note}</Text>}</View>
           </Card>
         ))}
       </Columns>
+      {!!item && (
+        <View key={item.id} style={s.panel} onLayout={e => { if (Date.now() < follow.current) scroll.current?.scrollTo({ y: e.nativeEvent.layout.y - 10, animated: true }) }}>
+          <LinearGradient colors={['#0d2347', '#0a1628', '#0a1628']} locations={[0, 0.7, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.35, y: 1 }} style={s.panelHead}>
+            <Icon name={item.icon} size={17} color="#C9A84C" />
+            <View style={{ flex: 1 }}>
+              <Text variant="heading" color="#ffffff" accessibilityRole="header" style={{ fontSize: 14, lineHeight: 19 }}>{item.label}</Text>
+              <Text variant="small" color="rgba(255, 255, 255, 0.55)">{item.note}</Text>
+            </View>
+            <Press style={s.panelClose} onPress={() => toggle(item.id)} label={`Close ${item.label}`} hitSlop={8}><Icon name="close" size={16} color="#ffffff" /></Press>
+          </LinearGradient>
+          <View style={s.panelBody}>
+            <Backdrop.Provider value={c.surface}>
+              <item.Body {...(item.id === 'list' ? { jump } : {})} />
+            </Backdrop.Provider>
+          </View>
+        </View>
+      )}
     </Screen>
   )
 }

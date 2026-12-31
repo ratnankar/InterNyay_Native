@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import Svg, { Path } from 'react-native-svg'
@@ -43,7 +43,7 @@ function Pill({ items, active, onPress, width }) {
   const x = useSharedValue(Math.max(index, 0) * width)
   const shown = useSharedValue(index >= 0 ? 1 : 0)
   useEffect(() => {
-    if (index >= 0) x.value = shown.value < 0.1 ? index * width : withSpring(index * width, { damping: 20, stiffness: 210 })
+    if (index >= 0) x.value = shown.value < 0.1 ? index * width : withTiming(index * width, { duration: 240, easing: Easing.out(Easing.cubic) })
     shown.value = withTiming(index >= 0 ? 1 : 0, { duration: 160 })
   }, [index, width, x, shown])
   const circle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scale: 0.7 + shown.value * 0.3 }], opacity: shown.value }))

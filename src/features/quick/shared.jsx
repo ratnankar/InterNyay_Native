@@ -8,12 +8,17 @@ import { formatDay } from '../../utils/dateUtils'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { onLiveRefresh } from '../../utils/liveRefresh'
 import { parseDateList, validityStatus, validityText } from '../../utils/rosterUtils'
-import { Badge, Button, Card, Chips, Icon, makeStyles, Row, Text, useColors } from '../../ui'
+import { Badge, Button, Chips, Icon, makeStyles, Row, Text, useColors } from '../../ui'
+
+const useStyles = makeStyles(c => ({
+  dates: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  pdf: { gap: 9, paddingHorizontal: 13, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: c.line, backgroundColor: c.dark ? 'rgba(201, 168, 76, 0.14)' : '#fdf6e3' },
+}))
 
 export function CourtFilter({ court, setCourt, district, setDistrict, withAll, right }) {
   const { courtNames, hierarchy } = useCourts()
-  const named = court !== 'All' && hasNamedDistricts(court)
-  const courts = withAll ? [{ value: 'All', label: 'All Courts' }, ...courtNames] : courtNames
+  const named = court !== 'All' && hasNamedDistricts(court) && hierarchy[court].length > 1
+  const courts = withAll ? [{ value: 'All', label: 'All' }, ...courtNames] : courtNames
   return (
     <View style={{ gap: 7 }}>
       <Chips filter options={courts} value={court} onChange={v => { setCourt(v); setDistrict(v === 'All' ? 'All' : hierarchy[v][0]) }} />
@@ -53,15 +58,21 @@ export function DistrictPdf({ section, district }) {
     return () => { live = false }
   }, [meta])
   const pdf = pdfs[district]
+  const s = useStyles()
+  const c = useColors()
   if (!pdf) return null
   async function open() {
     setBusy(true)
     try { setDocPreview({ url: await api.districtPdfs.fileUrl(meta.value, district), title: `${meta.label} — ${district}` }) } catch (e) { addToast(getErrorMessage(e, 'Could not open the PDF'), 'error') } finally { setBusy(false) }
   }
   return (
-    <Card>
-      <Row><Icon name="pdf" color="#C62828" /><View style={{ flex: 1 }}><Text variant="strong">{district} — {meta.label} PDF</Text>{!!pdf.updatedAt && <Text variant="small">Updated {formatDay(pdf.updatedAt)}</Text>}</View><Button small title="View" busy={busy} onPress={open} /></Row>
-    </Card>
+    <View style={s.pdf}>
+      <Row gap={7} style={{ alignItems: 'flex-start' }}>
+        <Icon name="pdf" size={14} color={c.dark ? '#eef2f9' : '#0a1628'} />
+        <Text variant="smallStrong" color={c.text} style={{ flex: 1 }}>{district} — {meta.label} PDF{!!pdf.updatedAt && <Text variant="small">{'  '}updated {formatDay(pdf.updatedAt)}</Text>}</Text>
+      </Row>
+      <Button small title="View" busy={busy} onPress={open} style={{ alignSelf: 'flex-start' }} />
+    </View>
   )
 }
 
@@ -73,8 +84,6 @@ export function Validity({ entry }) {
   const [label, color] = VALIDITY[validityStatus(entry)] || []
   return <Row wrap gap={8}><Text variant="small">{text}</Text>{!!label && <Badge label={label} color={color} />}</Row>
 }
-
-const useStyles = makeStyles(() => ({ dates: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 } }))
 
 export function DateChips({ label, value, color }) {
   const s = useStyles()

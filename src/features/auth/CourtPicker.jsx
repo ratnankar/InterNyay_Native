@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { View } from 'react-native'
 import { useCourts } from '../../constants/courts'
-import { Chip, Text } from '../../ui'
+import { Chip, Strip, Text } from '../../ui'
 
 export default function CourtPicker({ value = [], onChange, disabled }) {
   const { rows, loaded } = useCourts()
@@ -21,12 +21,12 @@ export default function CourtPicker({ value = [], onChange, disabled }) {
   return groups.map(([title, courts]) => (
     <View key={title} style={{ gap: 8 }}>
       <Text variant="label">{title}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <Strip contentContainerStyle={{ gap: 8 }}>
         {courts.map(([name, ids]) => {
           const on = ids.some(id => value.includes(id))
           return <Chip key={name} label={name} active={on} icon={on ? 'check' : undefined} onPress={() => toggle(ids, on)} />
         })}
-      </View>
+      </Strip>
     </View>
   ))
 }

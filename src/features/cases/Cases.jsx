@@ -14,7 +14,7 @@ import { formatDisplayDate, hearingCountdown } from '../../utils/dateUtils'
 import { refreshNow } from '../../utils/liveRefresh'
 import { fetchImported, forgetImported, loadImported, saveImported, uploadImported } from '../../utils/myCasesImport'
 import { caseShareFields } from '../../utils/shareText'
-import { Badge, Bar, Button, Card, CardIds, CardTitle, Cell, Chip, Chips, DateField, Divider, Empty, InfoGrid, makeStyles, NAV_CLEARANCE, PAGE_MAX, PAGE_PAD, PageHeader, radius, readable, Row, SearchBar, Select, Sheet, Skeleton, Text, Toolbar, useColors, useLayout, useScrollTop } from '../../ui'
+import { Badge, Bar, Button, Card, CardTitle, Cell, Chip, Chips, DateField, Divider, Empty, InfoGrid, makeStyles, NAV_CLEARANCE, PAGE_MAX, PAGE_PAD, PageHeader, radius, readable, Row, SearchBar, Select, Sheet, Skeleton, Strip, Text, Toolbar, useColors, useLayout, useScrollTop } from '../../ui'
 import { summaryRows } from './CaseInfo'
 import { matchesCase, presetRange, PRESETS, sortCases, SORTS, STATUSES, VIEWS } from './caseList'
 import { lacksFileNumber, NoFileNumberSheet } from './FileNumbers'
@@ -28,7 +28,6 @@ const useStyles = makeStyles(() => ({
   list: { padding: PAGE_PAD, gap: 10, width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center' },
   header: { gap: 11, paddingBottom: 2 },
   action: { paddingHorizontal: 9, gap: 6 },
-  facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 }))
 
 const COMPACT = ['Court', 'Court No', 'File No', 'Case Stage']
@@ -58,8 +57,7 @@ const CaseCard = memo(function CaseCard({ c, view, onOpen, onRefresh }) {
         <View style={{ flex: 1, justifyContent: 'center', minHeight: 30 }}>{status}</View>
         <ShareButton title={c.title} getFields={() => caseShareFields(c)} />
       </Row>
-      <CardTitle accent={accent} onPress={open}>{c.title}</CardTitle>
-      <CardIds caseNo={c.caseNo} cnrNo={c.cnrNo} />
+      <CardTitle accent={accent} onPress={open} ids={{ caseNo: c.caseNo, cnrNo: c.cnrNo }}>{c.title}</CardTitle>
       <Divider />
       <InfoGrid blanks columns={2} rows={view === 'compact' ? summaryRows(c).filter(r => COMPACT.includes(r.label)) : summaryRows(c)} />
       <View style={{ flexGrow: 1, justifyContent: 'flex-end' }}>
@@ -208,7 +206,7 @@ export default function Cases() {
           <View style={{ flex: 1.15 }}><Select inline label="Sort" title="Sort by" value={sortBy} onChange={setSortBy} options={SORTS.map(([value, label]) => ({ value, label }))} /></View>
         </Row>
       </Toolbar>
-      {f.chips.length > 0 && <View style={s.facts}>{f.chips.map(([label, value, remove]) => <Chip key={label} active label={`${label}: ${value}`} onRemove={remove} />)}</View>}
+      {f.chips.length > 0 && <Strip contentContainerStyle={{ gap: 6 }}>{f.chips.map(([label, value, remove]) => <Chip key={label} active label={`${label}: ${value}`} onRemove={remove} />)}</Strip>}
     </View>
   )
 

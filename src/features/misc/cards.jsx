@@ -5,7 +5,7 @@ import { caseCourtParts } from '../../constants/courts'
 import { MEDIATION_FAILED, MEDIATION_SETTLED, MISC_ALLOWED, MISC_DISALLOWED, MISC_WITHDRAWN } from '../../constants/data'
 import useClockTick from '../../hooks/useClockTick'
 import { formatDisplayDate, hearingBoxPhase, hearingCountdown } from '../../utils/dateUtils'
-import { Badge, Card, CardIds, CardTitle, Divider, InfoGrid, radius, readable, useColors } from '../../ui'
+import { Badge, Card, CardTitle, Divider, InfoGrid, radius, readable, useColors } from '../../ui'
 import { HearingBox, NextHearingBox } from '../cases/HearingBits'
 
 export const TINTS = { pending: '#0B7A75', disposed: '#C62828', [MISC_ALLOWED]: '#E67E22', [MISC_DISALLOWED]: '#6b7385', [MISC_WITHDRAWN]: '#7E57C2', [MEDIATION_SETTLED]: '#2E7D32', [MEDIATION_FAILED]: '#E67E22' }
@@ -21,8 +21,7 @@ export function ApplicationCard({ app: a, onOpen, onUpdate }) {
   return (
     <Card nested onPress={() => onOpen(a.id)} style={{ borderRadius: radius.card }}>
       <Badge dot label={statusText(a)} color={applicationTint(a)} />
-      <CardTitle accent={readable(applicationTint(a), colors)} onPress={() => onOpen(a.id)}>{a.applicationType}</CardTitle>
-      <CardIds caseNo={a.caseNo} cnrNo={a.cnrNo} />
+      <CardTitle accent={readable(applicationTint(a), colors)} onPress={() => onOpen(a.id)} ids={{ caseNo: a.caseNo, cnrNo: a.cnrNo }}>{a.applicationType}</CardTitle>
       <Divider />
       <InfoGrid blanks columns={2} rows={[
         { label: 'Case', value: a.caseTitle, wide: true }, { label: 'File No', value: a.fileNo }, { label: 'Filing Date', value: a.filingDate ? formatDisplayDate(a.filingDate) : '' },
@@ -47,8 +46,7 @@ export function MediationCard({ mediation: m, onOpen }) {
   return (
     <Card onPress={() => onOpen(m.id)} style={{ borderRadius: radius.card }} label={m.title}>
       <Badge dot label={mediationStatusText(m)} color={mediationTint(m)} />
-      <CardTitle accent={readable(mediationTint(m), colors)}>{m.title}</CardTitle>
-      <CardIds caseNo={m.caseNo} />
+      <CardTitle accent={readable(mediationTint(m), colors)} ids={{ caseNo: m.caseNo }}>{m.title}</CardTitle>
       <Divider />
       <InfoGrid blanks columns={2} rows={[
         { label: 'Case', value: m.caseTitle || 'Not linked', wide: true }, { label: 'Client', value: m.clientName }, { label: 'Mediator', value: m.mediatorName }, { label: 'Court', value: court }, { label: 'District', value: district },

@@ -14,7 +14,7 @@ const NAV_ITEMS = [
   { id: 'allotted', icon: 'file', label: 'Allotted Cases', group: 'Practice' },
   { id: 'ecourts', icon: 'search', label: 'eCourts Search', group: 'Practice' },
   { id: 'clients', icon: 'user', label: 'Clients', group: 'Practice' },
-  { id: 'miscapps', icon: 'folders', label: MISC_APP_NAME.full, group: 'Practice' },
+  { id: 'miscapps', icon: 'folders', label: MISC_APP_NAME.short, group: 'Practice' },
   { id: 'judgeleave', icon: 'beach', label: 'Judges on Leave', group: 'Practice' },
   { id: 'transactions', icon: 'money', label: 'Transactions', group: 'Office' },
   { id: 'expenses', icon: 'receipt', label: 'Expenses', group: 'Office' },

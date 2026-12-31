@@ -12,21 +12,20 @@ import { courtKey, districtKey, placeKey, sortByPlace } from './judgeOrder'
 import { CourtFilter, DistrictPdf, placeParams, useLoader } from './shared'
 
 const useStyles = makeStyles(c => ({
-  head: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 34, paddingHorizontal: 13, borderRadius: 12 },
-  court: { backgroundColor: c.ink },
-  district: { backgroundColor: c.surface2 },
-  place: { borderBottomWidth: 1, borderBottomColor: c.gold, borderRadius: 0, paddingHorizontal: 4 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 34, borderBottomWidth: 1, borderBottomColor: c.line },
+  count: { minWidth: 26, alignItems: 'center', paddingHorizontal: 7, borderRadius: 999, borderWidth: 1, borderColor: c.line },
 }))
 
 function Head({ level, title, count, open, onPress }) {
   const s = useStyles()
   const c = useColors()
-  const color = level === 'court' ? '#fff' : c.text
+  const building = level === 'place'
+  const color = building ? c.muted : c.text
   return (
-    <Press style={[s.head, s[level]]} scale={0.99} onPress={onPress} state={{ expanded: open }} label={`${title}, ${count}`}>
-      <Text variant={level === 'place' ? 'strong' : 'subheading'} color={color} style={{ flex: 1 }}>{title}</Text>
-      <Text variant="smallStrong" color={level === 'court' ? '#e6cf83' : c.goldText}>{count}</Text>
-      <Icon name={open ? 'chevron-down' : 'chevron-right'} size={16} color={level === 'court' ? '#fff' : c.muted} />
+    <Press style={s.head} scale={0.99} onPress={onPress} state={{ expanded: open }} label={`${title}, ${count}`}>
+      <Icon name={open ? 'chevron-up' : 'chevron-down'} size={15} color={c.dark ? '#e2c06f' : '#8a6a1c'} />
+      <Text variant={building ? 'strong' : 'heading'} color={color} style={{ flexShrink: 1, fontSize: building ? 14 : 15 }}>{title}</Text>
+      <View style={s.count}><Text variant="smallStrong" color={color}>{count}</Text></View>
     </Press>
   )
 }
@@ -59,7 +58,7 @@ export function JudgeGroups({ judges, courtLevel, districtLevel, searching, stat
   let district = null
   return (
     <View style={{ gap: 12 }}>
-      {!searching && <Button small kind="ghost" title={anyOpen ? 'Collapse all' : 'Expand all'} style={{ alignSelf: 'flex-end' }} onPress={() => setClosed(anyOpen ? [...counts.keys()] : [])} />}
+      {!searching && <Button small title={anyOpen ? 'Collapse all' : 'Expand all'} style={{ alignSelf: 'flex-end' }} onPress={() => setClosed(anyOpen ? [...counts.keys()] : [])} />}
       {groupJudges(shown).map(g => {
         const newCourt = courtLevel && court !== g.court
         const newDistrict = district !== g.districtId

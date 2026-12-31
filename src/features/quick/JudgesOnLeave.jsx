@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { router } from 'expo-router'
 import { courtDistrictLabel, useCourtSelection } from '../../constants/courts'
-import { holidayCourtClass, holidayCourtLabel } from '../../constants/holidays'
 import { useApp } from '../../context/AppContext'
 import usePersistedState from '../../hooks/usePersistedState'
 import useSeeMore from '../../hooks/useSeeMore'
@@ -14,9 +13,8 @@ import { nameSearchMatches } from '../../utils/judgeMatch'
 import { leavesByDate } from '../../utils/leaveCounts'
 import { onLiveRefresh } from '../../utils/liveRefresh'
 import { sessionStore } from '../../utils/sessionStore'
-import { alpha, Badge, Button, Card, Chip, FONT, IconButton, InfoGrid, makeStyles, Notice, PageHeader, Row, Screen, SearchBar, SeeMore, Sheet, Skeleton, Split, Text, Toolbar, useColors } from '../../ui'
+import { Badge, Button, CalendarDay, CalendarGrid, CalendarLegend, Card, Chip, HolidayCard, IconButton, InfoGrid, makeStyles, Notice, PageHeader, Row, Screen, SearchBar, SeeMore, Sheet, Skeleton, Split, Text, Toolbar, useColors } from '../../ui'
 import { ZoomImage } from '../../ui/FileViewer'
-import { WEEKDAYS } from '../../utils/text'
 import ArchiveTree from '../documents/ArchiveTree'
 import { JudgePhoto } from './JudgeCard'
 import { CourtFilter } from './shared'
@@ -26,14 +24,9 @@ const shown = s => formatDay(s) || '—'
 const period = j => (j.leaveFrom === j.leaveTo ? shown(j.leaveFrom) : `${shown(j.leaveFrom)} – ${shown(j.leaveTo)}`)
 const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null }
 
+const LEGEND = [['district', 'District Court holiday'], ['high', 'High Court holiday'], ['both', 'Both']]
+
 const useStyles = makeStyles(c => ({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 1 },
-  cell: { width: `${100 / 7}%`, height: 40, alignItems: 'center', justifyContent: 'center' },
-  day: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  today: { borderWidth: 1.4, borderColor: c.gold },
-  selected: { backgroundColor: '#C9A84C' },
-  dot: { width: 9, height: 9, borderRadius: 3, overflow: 'hidden', flexDirection: 'row' },
-  half: { flex: 1 },
   mark: { width: 7, height: 7, borderRadius: 4 },
   when: { borderRadius: 10, backgroundColor: c.surface2, paddingHorizontal: 8, paddingVertical: 2 },
   row: { paddingVertical: 10, borderRadius: 13, backgroundColor: c.surfaceAlt, shadowOpacity: 0, elevation: 0 },
@@ -92,7 +85,6 @@ function Detail({ judge: j, status, onClose }) {
 }
 
 function LeaveCalendar({ leaves, holidays, upcoming, searching, resetKey, onOpen }) {
-  const s = useStyles()
   const c = useColors()
   const today = formatDate(new Date())
   const [view, setView] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
@@ -104,7 +96,6 @@ function LeaveCalendar({ leaves, holidays, upcoming, searching, resetKey, onOpen
   const day = byDay.get(selected) || []
   const holiday = holidayOn.get(selected)
   const date = parse(selected)
-  const tone = h => c[{ district: 'district', high: 'high' }[holidayCourtClass(h)] || 'both']
   const move = n => setView(new Date(year, month + n, 1))
   const calendar = (
     <Card>
@@ -114,33 +105,25 @@ function LeaveCalendar({ leaves, holidays, upcoming, searching, resetKey, onOpen
         <IconButton small bordered icon="chevron-left" label="Previous month" onPress={() => move(-1)} />
         <IconButton small bordered icon="chevron-right" label="Next month" onPress={() => move(1)} />
       </Row>
-      <View style={s.grid}>
-        {WEEKDAYS.map((d, i) => <View key={d} style={[s.cell, { height: 26 }]}><Text variant="smallStrong" color={i === 0 ? c.sunday : c.muted}>{d}</Text></View>)}
-        {Array.from({ length: getFirstDayOfMonth(year, month) }, (_, i) => <View key={`e${i}`} style={s.cell} />)}
+      <CalendarGrid blanks={getFirstDayOfMonth(year, month)} rowGap={4}>
         {Array.from({ length: getDaysInMonth(year, month) }, (_, i) => {
           const d = new Date(year, month, i + 1)
           const ds = formatDate(d)
           const count = byDay.get(ds)?.length || 0
           const h = holidayOn.get(ds)
-          const on = ds === selected
-          const level = count > 3 ? 0.34 : count > 1 ? 0.23 : 0.13
           return (
-            <Pressable key={ds} style={s.cell} onPress={() => setSelected(ds)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={[d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }), count && `${count} judge${count === 1 ? '' : 's'} on leave`, h && `${h.label} holiday`].filter(Boolean).join(', ')}>
-              <View style={[s.day, h && { backgroundColor: alpha(tone(h), 0.14) }, count > 0 && { backgroundColor: alpha(c.gold, level) }, ds === today && s.today, on && s.selected]}>
-                <Text style={{ fontFamily: on ? FONT.bold : h || d.getDay() === 0 ? FONT.semi : FONT.body, fontSize: 14, lineHeight: 17 }} color={on ? '#0a1628' : h ? tone(h) : d.getDay() === 0 ? c.sunday : c.text}>{i + 1}</Text>
-                {count > 0 && <Text style={{ fontFamily: FONT.bold, fontSize: 11, lineHeight: 12 }} color={on ? '#0a1628' : c.goldText}>{count}</Text>}
-              </View>
-            </Pressable>
+            <CalendarDay key={ds} date={d} selected={ds === selected} today={ds === today} holiday={h} count={count} ring={ds === today && count ? c.gold : null} onPress={() => setSelected(ds)}
+              label={[d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }), count && `${count} judge${count === 1 ? '' : 's'} on leave`, h && `${h.label} holiday`].filter(Boolean).join(', ')} />
           )
         })}
-      </View>
-      <Row wrap gap={12} style={{ rowGap: 3 }}>{[['District Court holiday', [c.district]], ['High Court holiday', [c.high]], ['Both', [c.district, c.high]]].map(([label, colors]) => <Row key={label} gap={5}><View style={s.dot}>{colors.map(color => <View key={color} style={[s.half, { backgroundColor: color }]} />)}</View><Text variant="caption">{label}</Text></Row>)}</Row>
+      </CalendarGrid>
+      <CalendarLegend items={LEGEND} />
     </Card>
   )
   const lists = (
     <>
       <Text variant="heading">{date ? date.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }) : selected}{selected === today ? ' — Today' : ''}</Text>
-      {holiday ? <Notice tone="gold" icon="beach">{`${holiday.label} — ${holidayCourtLabel(holiday)} holiday`}</Notice> : date?.getDay() === 0 && <Notice>Sunday — courts are closed.</Notice>}
+      {holiday ? <HolidayCard holiday={holiday} /> : date?.getDay() === 0 && <Notice>Sunday — courts are closed.</Notice>}
       <LeaveList title={selected === today ? 'On Leave Today' : 'On Leave'} items={day} resetKey={`${selected}|${resetKey}`} empty={selected === today ? (searching ? 'No matching judges on leave today.' : 'No judges on leave today.') : 'No judges on leave on this day.'} onOpen={onOpen} color={c.critical} />
       {selected === today && <LeaveList title="Upcoming Leave" items={upcoming} resetKey={`upcoming|${resetKey}`} empty={searching ? 'No matching upcoming leave.' : 'No upcoming leave.'} onOpen={onOpen} color={c.sunday} />}
     </>

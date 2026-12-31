@@ -73,6 +73,7 @@ export const ICON_PATHS = {
   more: 'M16 12a2 2 0 1 1 4 0 2 2 0 0 1-4 0m-6 0a2 2 0 1 1 4 0 2 2 0 0 1-4 0m-6 0a2 2 0 1 1 4 0 2 2 0 0 1-4 0',
   plus: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z',
   minus: 'M19 13H5v-2h14v2z',
+  'chevron-up': 'M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z',
   'chevron-down': 'M7.41 8.58 12 13.17l4.59-4.59L18 10l-6 6-6-6z',
   'chevron-right': 'M8.59 16.58 13.17 12 8.59 7.41 10 6l6 6-6 6z',
   'chevron-left': 'M15.41 16.58 10.83 12l4.58-4.59L14 6l-6 6 6 6z',

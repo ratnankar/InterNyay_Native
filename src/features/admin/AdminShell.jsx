@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { View } from 'react-native'
 import { Redirect, router, usePathname } from 'expo-router'
 import { useApp } from '../../context/AppContext'
 import { onForeground } from '../../platform/lifecycle'
@@ -7,7 +7,7 @@ import { adminTabPath, rememberAdminTab } from '../../routes/paths'
 import api from '../../services/api'
 import { DrawerPanel } from '../../shell/Drawer'
 import { AppBar } from '../../shell/TopBar'
-import { Chip, makeStyles, PageHeader, Screen } from '../../ui'
+import { Chip, makeStyles, PageHeader, Screen, Strip, useColors } from '../../ui'
 import { TABS } from './tabs'
 
 const AdminContext = createContext(null)
@@ -67,16 +67,17 @@ export function AdminBar() {
 function Siblings({ tab }) {
   const s = useStyles()
   const pathname = usePathname()
+  const c = useColors()
   const list = useRef(null)
   if (!tab.group) return null
   return (
-    <ScrollView ref={list} horizontal showsHorizontalScrollIndicator={false} style={s.strip} contentContainerStyle={s.chips}>
+    <Strip ref={list} style={s.strip} contentContainerStyle={s.chips} over={c.surface}>
       {TABS.filter(t => t.group === tab.group).map(t => (
         <View key={t.id} onLayout={t.id === tab.id ? e => list.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 60), animated: false }) : undefined}>
           <Chip label={t.label} icon={t.icon} active={t.id === tab.id} onPress={() => openTab(t.id, pathname)} />
         </View>
       ))}
-    </ScrollView>
+    </Strip>
   )
 }
 

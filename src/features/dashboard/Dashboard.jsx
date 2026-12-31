@@ -22,10 +22,12 @@ import CaseHearings from '../cases/CaseHearings'
 import { CaseFields } from '../cases/CaseInfo'
 import { CauseListButton, HearingLink, Tag } from '../cases/HearingBits'
 import ShareButton from '../cases/ShareSheet'
+import { TINTS } from '../misc/cards'
 import { MiscHearingPanel } from '../misc/MiscHearings'
 import HearingCalendar from './HearingCalendar'
 import { NotificationRow, NotificationSheet } from './notifications'
 
+const LISTED_TINT = '#1565C0'
 const useStyles = makeStyles(c => ({
   hello: { gap: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -33,7 +35,7 @@ const useStyles = makeStyles(c => ({
   courtIcon: { width: 23, height: 23, borderRadius: 12, backgroundColor: '#0a1628', alignItems: 'center', justifyContent: 'center' },
   courtLine: { flex: 1, height: 1, backgroundColor: c.line },
   courtCount: { borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface2, paddingHorizontal: 9, paddingVertical: 1 },
-  hearing: { borderRadius: 13, paddingVertical: 10, paddingLeft: 13, paddingRight: 10, gap: 7, shadowOpacity: 0, elevation: 0 },
+  hearing: { borderRadius: 13, paddingVertical: 10, paddingRight: 10, gap: 7, shadowOpacity: 0, elevation: 0 },
   side: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 7 },
   bell: { width: 32, height: 32, borderRadius: 16 },
   bellOn: { borderColor: c.active, backgroundColor: c.successTint },
@@ -154,9 +156,9 @@ function MiscCard({ app, dateKey, caseItem }) {
   const room = caseItem && roomLabel(caseItem)
   const done = () => bumpHearings(app.caseId)
   return (
-    <Card accent={readable('#7E57C2', colors)} style={s.hearing}>
+    <Card accent={readable(LISTED_TINT, colors)} style={s.hearing}>
       <CardHead title={app.applicationType} open={open} onToggle={() => setOpen(v => !v)} right={<ShareButton title={app.caseTitle} getFields={() => miscShareFields(app)} />}
-        badges={<><Badge label="Misc. Application" color="#6A4C93" /><Badge label={app.status} />{disposed && !!app.disposalOutcome && <Badge label={app.disposalOutcome} />}{!!heard && <Badge label="Heard" color={colors.active} />}</>}>
+        badges={<><Badge label={app.status} color={disposed ? TINTS.disposed : TINTS.pending} />{disposed && !!app.disposalOutcome && <Badge label={app.disposalOutcome} color={TINTS[app.disposalOutcome]} />}<Badge label="Misc. Application" nature />{!!heard && <Badge label="Heard" color={colors.active} />}</>}>
         {!open && (
           <View style={s.facts}>
             {!!(caseItem?.courtNo || app.courtNo) && <Fact>{`Court No. ${caseItem?.courtNo || app.courtNo}`}</Fact>}
@@ -203,8 +205,8 @@ function MediationHearing({ m, dateKey }) {
   const mediator = hearing?.mediatorName || m.mediatorName
   const heard = isMediationDisposed(m) || m.hearingDate !== dateKey
   return (
-    <Card accent={readable('#00897B', colors)} style={s.hearing}>
-      <CardHead title={m.title} open={open} onToggle={() => setOpen(v => !v)} badges={<><Badge label="Mediation" color="#00897B" /><Badge label={m.status} />{!!time && <Badge label={time} />}{!!heard && <Badge label="Heard" color={colors.active} />}</>}>
+    <Card accent={readable(LISTED_TINT, colors)} style={s.hearing}>
+      <CardHead title={m.title} open={open} onToggle={() => setOpen(v => !v)} badges={<><Badge label={m.status} color={isMediationDisposed(m) ? TINTS.disposed : TINTS.pending} /><Badge label="Mediation" nature />{!!time && <Badge label={time} />}{!!heard && <Badge label="Heard" color={colors.active} />}</>}>
         {!open && !!mediator && <Text>Mediator: <Text variant="strong">{mediator}</Text></Text>}
         {!!(m.caseTitle || m.caseNo) && <Text>Filed in: <Text variant="strong">{[m.caseTitle, m.caseNo].filter(Boolean).join(' • ')}</Text></Text>}
       </CardHead>

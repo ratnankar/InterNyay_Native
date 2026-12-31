@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { View } from 'react-native'
 import usePoliceDirectory from '../../hooks/usePoliceDirectory'
 import { buildStationIndex, districtOptions, searchStations } from '../../utils/policeDirectory'
-import { Button, Chip, Field, Loading, Row, SearchBar, Select, Sheet, Text } from '../../ui'
+import { Button, Chip, Field, Loading, Row, SearchBar, Select, Sheet, Strip, Text } from '../../ui'
 
 const MAX = 40
 
@@ -37,7 +37,7 @@ function Stations({ label, hint, chosen, onRemove, onClear, ...sheet }) {
   const items = chosen(index)
   return (
     <Field label={`${label}${items.length ? ` (${items.length})` : ''}`} hint={hint}>
-      {items.length > 0 && <Row wrap gap={7}>{(all ? items : items.slice(0, 12)).map(i => <Chip key={i.id} label={i.name} onRemove={() => onRemove(i.id)} />)}{items.length > 12 && <Button small kind="ghost" title={all ? 'Show less' : `+${items.length - 12} more`} onPress={() => setAll(v => !v)} />}</Row>}
+      {items.length > 0 && <Strip contentContainerStyle={{ gap: 7 }}>{(all ? items : items.slice(0, 12)).map(i => <Chip key={i.id} label={i.name} onRemove={() => onRemove(i.id)} />)}{items.length > 12 && <Button small kind="ghost" title={all ? 'Show less' : `+${items.length - 12} more`} onPress={() => setAll(v => !v)} />}</Strip>}
       <Row gap={8} wrap><Button small icon="search" title="Add police stations" onPress={() => setOpen(true)} />{items.length > 1 && <Button small kind="ghost" title="Clear all" onPress={onClear} />}</Row>
       {open && <StationSheet title={label} index={index} options={options} loading={loading && !directory} onClose={() => setOpen(false)} {...sheet} />}
     </Field>

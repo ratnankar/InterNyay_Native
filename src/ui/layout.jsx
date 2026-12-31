@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { refreshNow } from '../utils/liveRefresh'
 import Button, { Press } from './Button'
 import Icon from './Icon'
+import { Backdrop } from './Strip'
 import Text from './Text'
 import { alpha, cardShadow, FONT, makeStyles, PAGE_MAX, PAGE_PAD, radius, readable, useColors, useLayout } from './theme'
 
@@ -29,6 +30,7 @@ const useStyles = makeStyles(c => ({
   lineIcon: { height: 18, justifyContent: 'center' },
   rule: { height: 2, borderRadius: 1, marginTop: 3 },
   toolbar: { backgroundColor: c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: c.line, paddingVertical: 9, paddingHorizontal: 11, gap: 8, ...cardShadow(c) },
+  inset: { paddingLeft: 24 },
   card: { backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.line, padding: 13, gap: 8, ...cardShadow(c) },
   cellCard: { flexGrow: 1 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 9, minHeight: 48 },
@@ -132,21 +134,22 @@ export function PageHeader({ title, subtitle, children }) {
 
 export const Toolbar = ({ children, style }) => <View style={[useStyles().toolbar, style]}>{children}</View>
 
-export function CardIds({ caseNo, cnrNo }) {
+function CardIds({ caseNo, cnrNo }) {
   const c = useColors()
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, marginTop: -5 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 }}>
       <Text variant="smallStrong" color={c.text}>{caseNo || 'No case number'}</Text>
       {!!cnrNo && <Text variant="small">CNR {cnrNo}</Text>}
     </View>
   )
 }
 
-export function CardTitle({ children, accent, onPress, lines = 3, inset = 0 }) {
+export function CardTitle({ children, accent, onPress, lines = 3, inset = 0, ids }) {
   return (
-    <View style={{ justifyContent: 'center' }}>
-      {accent && <View style={{ position: 'absolute', left: -13, width: 3, top: 2, bottom: 2, borderTopRightRadius: 2, borderBottomRightRadius: 2, backgroundColor: accent }} />}
+    <View style={{ justifyContent: 'center', gap: 3, paddingLeft: accent ? 12 : 0 }}>
+      {accent && <View style={{ position: 'absolute', left: 0, width: 4, top: 3, bottom: 2, borderRadius: 2, backgroundColor: accent }} />}
       <Text variant="heading" numberOfLines={lines} accessibilityRole={onPress ? 'button' : undefined} onPress={onPress} style={inset ? { paddingRight: inset } : undefined}>{children}</Text>
+      {ids && <CardIds {...ids} />}
     </View>
   )
 }
@@ -155,10 +158,13 @@ const CellContext = createContext(false)
 
 export function Card({ children, onPress, style, accent, label, nested }) {
   const s = useStyles()
+  const c = useColors()
   const cell = useContext(CellContext) && s.cellCard
-  const body = accent ? <><View style={{ position: 'absolute', left: 0, top: 12, bottom: 12, width: 3, borderTopRightRadius: 3, borderBottomRightRadius: 3, backgroundColor: accent }} />{children}</> : children
-  if (!onPress) return <View style={[s.card, cell, style]}>{body}</View>
-  return <Press onPress={onPress} scale={0.985} style={[s.card, cell, style]} {...(nested ? { accessible: false, role: 'none' } : { label })}>{body}</Press>
+  const body = accent ? <><View style={{ position: 'absolute', left: 10, top: 11, bottom: 11, width: 4, borderRadius: 2, backgroundColor: accent }} />{children}</> : children
+  const inset = accent && s.inset
+  const inner = <Backdrop.Provider value={c.surface}>{body}</Backdrop.Provider>
+  if (!onPress) return <View style={[s.card, cell, style, inset]}>{inner}</View>
+  return <Press onPress={onPress} scale={0.985} style={[s.card, cell, style, inset]} {...(nested ? { accessible: false, role: 'none' } : { label })}>{inner}</Press>
 }
 
 export function Section({ icon, title, summary, note, open: openProp, onToggle, defaultOpen = false, children, right }) {

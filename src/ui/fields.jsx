@@ -1,8 +1,9 @@
 import { forwardRef, useMemo, useRef, useState } from 'react'
-import { FlatList, Pressable, ScrollView, Switch, TextInput, View } from 'react-native'
+import { FlatList, Pressable, Switch, TextInput, View } from 'react-native'
 import { haptic } from '../utils/haptics'
 import Button, { IconButton, Press } from './Button'
 import Icon from './Icon'
+import Strip from './Strip'
 import { Sheet } from './overlay'
 import Text from './Text'
 import { alpha, FONT, makeStyles, PAGE_PAD, radius, useColors, useLayout } from './theme'
@@ -35,7 +36,7 @@ const useStyles = makeStyles(c => ({
   chipOn: { borderColor: c.dark ? c.gold : c.ink, backgroundColor: c.ink },
   chipGold: { backgroundColor: c.gold, borderColor: c.gold },
   chipDot: { width: 7, height: 7, borderRadius: 4 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chips: { flexDirection: 'row', gap: 6 },
   strip: { marginHorizontal: -PAGE_PAD, flexGrow: 0 },
   stripBody: { paddingHorizontal: PAGE_PAD, gap: 6 },
   stripCard: { marginHorizontal: -13 },
@@ -245,10 +246,8 @@ export function Chip({ label, count, active, color, icon, onPress, onRemove, fil
 
 export function Chips({ options, value, onChange, filter, inCard, gold }) {
   const s = useStyles()
-  const { wide } = useLayout()
   const chips = toOptions(options).map(o => <Chip key={String(o.value)} filter={filter} gold={gold} label={o.label} count={o.count} color={o.color} icon={o.icon} active={o.value === value} onPress={() => { haptic('snap'); onChange(o.value) }} />)
-  if (filter && !wide) return <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={[s.strip, inCard && s.stripCard]} contentContainerStyle={s.stripBody}>{chips}</ScrollView>
-  return <View style={s.chips}>{chips}</View>
+  return <Strip style={filter && [s.strip, inCard && s.stripCard]} contentContainerStyle={filter ? s.stripBody : s.chips}>{chips}</Strip>
 }
 
 export function Choices({ options, value, onChange, soft }) {

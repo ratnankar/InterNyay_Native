@@ -11,7 +11,7 @@ const light = {
   line: '#dde4ee', lineSoft: '#e9eef5', input: '#d3dbe8', outline: '#c3cfe0', sunday: '#b45309', natureTint: '#e4eaf5', natureText: '#16386f',
   active: '#0F6E56', pending: '#BA7517', onhold: '#185FA5', critical: '#A32D2D', criticalTint: '#fbeeee', criticalLine: '#efcccc',
   successTint: '#e8f5f0', infoTint: '#e9f1fa', warnTint: '#fdf3e2',
-  district: '#2e7d32', high: '#c62828', both: '#6A4C93',
+  district: '#2e7d32', high: '#c62828',
   scrim: 'rgba(8, 16, 32, 0.52)', shadow: '#0a1628', ink: '#0a1628', onInk: '#ffffff',
 }
 
@@ -24,7 +24,7 @@ const dark = {
   line: '#212d46', lineSoft: '#1b2640', input: '#2d3b58', outline: '#34435f', sunday: '#e8ab5b', natureTint: '#1d2f52', natureText: '#a9c4f2',
   active: '#34c79a', pending: '#e5a540', onhold: '#62a6ea', critical: '#f07f7f', criticalTint: '#2c1a24', criticalLine: '#573039',
   successTint: '#10302d', infoTint: '#14283f', warnTint: '#2f2617',
-  district: '#6fcf74', high: '#f07878', both: '#b79be0',
+  district: '#6fcf74', high: '#f07878',
   scrim: 'rgba(2, 5, 12, 0.68)', shadow: '#000000', ink: '#1d2c49', onInk: '#ffffff',
 }
 
