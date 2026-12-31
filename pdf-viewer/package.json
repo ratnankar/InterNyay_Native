@@ -1,0 +1,7 @@
+{
+  "name": "internyay-pdf-viewer",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "^0.25.0", "pdfjs-dist": "4.10.38" }
+}
