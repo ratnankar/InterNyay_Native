@@ -1,13 +1,14 @@
 import { View } from 'react-native'
 import { Redirect, Stack } from 'expo-router'
 import { useApp } from '../../context/AppContext'
+import AuthScreen from '../../features/auth/AuthScreen'
 import { AdminDrawer, AdminProvider } from '../../features/admin/AdminShell'
 import { useSessionRole } from '../../shell/session'
 
 export default function AdminArea() {
   const { loggedIn } = useApp()
   const role = useSessionRole()
-  if (!loggedIn) return <Redirect href="/login" />
+  if (!loggedIn) return <AuthScreen />
   if (role && role !== 'ADMIN') return <Redirect href="/dashboard" />
   return (
     <AdminProvider>

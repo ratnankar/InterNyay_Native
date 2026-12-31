@@ -8,8 +8,8 @@ import GoogleButton from './GoogleButton'
 import { googleEnabled } from './google'
 
 const useStyles = makeStyles(c => ({
-  card: { maxWidth: 440, width: '100%', alignSelf: 'center', alignItems: 'stretch', marginTop: 24, gap: 16, padding: 22 },
-  icon: { width: 60, height: 60, borderRadius: 30, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
+  card: { maxWidth: 440, width: '100%', alignSelf: 'center', alignItems: 'stretch', marginTop: 20, gap: 13, padding: 18 },
+  icon: { width: 46, height: 46, borderRadius: 23, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
 }))
 
 export default function TransactionGate() {
@@ -65,7 +65,7 @@ export default function TransactionGate() {
   return (
     <Screen form>
       <Card style={s.card}>
-        <View style={s.icon}><Icon name="lock" color="#C9A84C" size={28} /></View>
+        <View style={s.icon}><Icon name="lock" color="#C9A84C" size={21} /></View>
         {view === 'enter' ? (
           <>
             <Text variant="title" center>Enter your PIN</Text>

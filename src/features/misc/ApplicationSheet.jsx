@@ -23,7 +23,7 @@ function EditForm({ app, busy, onSave, onClose }) {
   const own = !!app.caseCreatedHere
   const { choice, custom } = splitApplicationType(app.applicationType)
   const [d, setD] = useState({
-    applicationChoice: choice, applicationCustom: custom, filingDate: app.filingDate || '', caseId: Number(app.caseId), clientId: app.clientId ? Number(app.clientId) : null, caseTitle: app.caseTitle || '', caseNo: app.caseNo || '',
+    applicationChoice: choice, applicationCustom: custom, filingDate: app.filingDate || '', caseId: Number(app.caseId), clientId: app.clientId ? Number(app.clientId) : null, caseTitle: app.caseTitle || '', caseNo: app.caseNo || '', fileNo: app.fileNo || '',
     cnrNo: app.cnrNo || '', court: app.court || '', district: app.district || '', courtNo: app.courtNo || '', building: app.building || '', floor: app.floor || '',
   })
   const [start] = useState(() => JSON.stringify(d))
@@ -39,6 +39,7 @@ function EditForm({ app, busy, onSave, onClose }) {
           <ClientPick required value={d.clientId} onChange={clientId => set({ clientId })} />
           <Input label="Case title" required multiline rows={2} value={d.caseTitle} onChange={caseTitle => set({ caseTitle })} maxLength={500} />
           <Input label="Case number" value={d.caseNo} onChange={caseNo => set({ caseNo })} maxLength={255} placeholder="e.g. CC 1234/2026" />
+          <Input label="File number" value={d.fileNo} onChange={fileNo => set({ fileNo })} maxLength={255} placeholder="No file number" />
           <Input label="CNR number" required={!!app.portalSynced} value={d.cnrNo} onChange={cnrNo => set({ cnrNo })} maxLength={24} placeholder="16-character CNR" autoCapitalize="characters" autoCorrect={false} />
           <CourtFields form={d} patch={set} />
         </>
@@ -112,7 +113,7 @@ export default function ApplicationSheet({ app, onChange, onDeleted, onClose }) 
     if (issue) { addToast(issue, 'error'); return }
     const updated = await run('save', () => api.miscApplications.update(app.id, {
       applicationType, filingDate: d.filingDate || null, hearingDate: app.hearingDate || null,
-      ...(own ? { caseTitle: d.caseTitle.trim(), caseNo: d.caseNo.trim(), cnrNo: d.cnrNo.trim(), clientId: d.clientId, court: d.court, district: d.district, courtNo: d.courtNo || '', building: d.building || '', floor: d.floor || '' } : { caseId: d.caseId }),
+      ...(own ? { caseTitle: d.caseTitle.trim(), caseNo: d.caseNo.trim(), fileNo: d.fileNo.trim(), cnrNo: d.cnrNo.trim(), clientId: d.clientId, court: d.court, district: d.district, courtNo: d.courtNo || '', building: d.building || '', floor: d.floor || '' } : { caseId: d.caseId }),
     }), 'Could not save the changes')
     if (!updated) return
     setOpen('')
@@ -173,7 +174,7 @@ export default function ApplicationSheet({ app, onChange, onDeleted, onClose }) 
       </View>
       <Card>
         <InfoGrid rows={[
-          { label: 'Filing date', value: date(app.filingDate) }, { label: 'Next hearing', value: date(app.hearingDate) }, { label: 'Case number', value: app.caseNo || '—' }, { label: 'Client', value: app.clientName || '—' },
+          { label: 'Filing date', value: date(app.filingDate) }, { label: 'Next hearing', value: date(app.hearingDate) }, { label: 'Case number', value: app.caseNo || '—' }, { label: 'File number', value: app.fileNo || '—' }, { label: 'Client', value: app.clientName || '—' },
           { label: 'Court', value: app.court || '—' }, { label: 'District', value: app.district || '—' },
           { label: 'CNR number', value: app.cnrNo || '—', wide: true, mono: true }, { label: 'Court No.', wide: true, value: app.courtNo ? [`Court No. ${app.courtNo}`, app.building, app.floor].filter(Boolean).join(', ') : '—' },
           { label: 'Disposed off on', value: disposed && app.disposedOn ? date(app.disposedOn) : '' }, { label: 'Cause list no.', value: portal && app.causeListNo != null && app.listingDate === app.hearingDate ? app.causeListNo : '' },

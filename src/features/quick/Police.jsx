@@ -5,7 +5,7 @@ import usePoliceDirectory from '../../hooks/usePoliceDirectory'
 import useSeeMore from '../../hooks/useSeeMore'
 import useSessionState from '../../hooks/useSessionState'
 import { buildSourceNote, buildStationIndex, districtOptions, searchStations } from '../../utils/policeDirectory'
-import { Badge, Divider, Empty, LinkText, Notice, Row, SearchBar, Section, SeeMore, Select, Skeleton, Text, useColors } from '../../ui'
+import { Badge, Divider, Empty, LinkText, Notice, Row, SearchBar, Section, SeeMore, Select, Skeleton, Text, Toolbar, useColors } from '../../ui'
 
 function Line({ label, value, href }) {
   const c = useColors()
@@ -45,7 +45,7 @@ export default function Police() {
   const hq = directory.cawHeadquarter
   return (
     <>
-      <SearchBar value={query} onChange={v => { setQuery(v); setOpen(null) }} placeholder="Police station — Saket, Kalkaji, 110017" />
+      <Toolbar><SearchBar value={query} onChange={v => { setQuery(v); setOpen(null) }} placeholder="Police station — Saket, Kalkaji, 110017" /></Toolbar>
       <Select compact title="District" icon="pin-map" value={district} onChange={v => { setDistrict(v); setOpen(null) }} options={options.map(o => ({ value: o.id, label: o.name }))} />
       <Text variant="small">{results.length} police station{results.length !== 1 ? 's' : ''}{query ? ` matching “${query}”` : ''}</Text>
       {results.length === 0 && <Empty icon="shield" title="No police station matches that search." />}

@@ -10,7 +10,7 @@ import { confirmDialog } from '../../utils/confirmDialog'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { formatCurrency } from '../../utils/formatUtils'
 import { onLiveRefresh } from '../../utils/liveRefresh'
-import { Badge, Button, Card, Chips, Columns, Empty, Input, LinkText, Notice, PageHeader, Row, Screen, Section, SeeMore, Select, Sheet, Skeleton, Stat, Stats, Text, useColors } from '../../ui'
+import { Badge, Button, Card, Chips, Columns, Empty, FONT, Input, LinkText, Notice, PageHeader, Row, Screen, Section, SeeMore, Select, Sheet, Skeleton, Stat, Stats, Text, useColors } from '../../ui'
 import { ZoomImage } from '../../ui/FileViewer'
 import useFilePicker from '../documents/useFilePicker'
 import PeriodFilter, { usePeriod } from './PeriodFilter'
@@ -20,7 +20,12 @@ const dayOf = e => (e?.createdAt ? String(e.createdAt).slice(0, 10) : '')
 const shownDate = iso => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
 const sum = rows => rows.reduce((n, e) => n + Number(e.amount || 0), 0)
 
-function Qr({ image, label, onOpen, size = 84 }) {
+export function PaidButton({ paid, ...rest }) {
+  const c = useColors()
+  return <Button fill icon={paid ? 'check' : undefined} tint={paid ? c.active : c.critical} style={{ borderColor: 'transparent', backgroundColor: paid ? c.successTint : c.criticalTint }} {...rest} />
+}
+
+function Qr({ image, label, onOpen, size = 68 }) {
   return <Pressable onPress={() => onOpen({ image, label })} accessibilityRole="button" accessibilityLabel={`View ${label}`}><Image source={{ uri: image }} style={{ width: size, height: size, borderRadius: 12, backgroundColor: '#fff' }} contentFit="contain" /></Pressable>
 }
 
@@ -139,15 +144,16 @@ export function ExpensesBody({ header }) {
           <Text variant="small">Each associate's UPI ID and QR code, as currently set on their own account.</Text>
           {associates.map(a => (
             <Row key={a.id}>
-              {a.qrImage ? <Qr size={58} image={a.qrImage} label={`${a.name}'s QR code`} onOpen={setQr} /> : <View style={{ width: 58, height: 58, borderRadius: 12, backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center' }}><Text variant="small">No QR</Text></View>}
+              {a.qrImage ? <Qr size={46} image={a.qrImage} label={`${a.name}'s QR code`} onOpen={setQr} /> : <View style={{ width: 46, height: 46, borderRadius: 10, backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center' }}><Text variant="small">No QR</Text></View>}
               <View style={{ flex: 1 }}><Text variant="strong">{a.name}</Text><Text variant="small" selectable>{a.upiId || 'No UPI ID on file'}</Text></View>
             </Row>
           ))}
         </Section>
       )}
-      {!isAssociate && <Select label="Submitted By" value={who} onChange={setWho} options={[{ value: 'all', label: 'All' }, { value: 'me', label: 'Office' }, ...(associates || []).map(a => ({ value: String(a.id), label: a.name }))]} />}
-      <Chips filter options={STATUSES} value={status} onChange={setStatus} />
-      <PeriodFilter filter={period} years={years} />
+      <PeriodFilter filter={period} years={years}>
+        {!isAssociate && <Select inline label="Submitted By" value={who} onChange={setWho} options={[{ value: 'all', label: 'All' }, { value: 'me', label: 'Office' }, ...(associates || []).map(a => ({ value: String(a.id), label: a.name }))]} />}
+        <Chips options={STATUSES} value={status} onChange={setStatus} />
+      </PeriodFilter>
       {loading ? <Skeleton count={3} height={120} /> : error ? <Notice tone="error" action="Try again" onAction={() => load()}>{error}</Notice> : rows.length === 0 && (
         <Empty icon="receipt" title={items.length === 0 ? 'No expenses yet' : 'No expenses match this filter'} note={items.length > 0 ? 'Try a different submitter, period or status.' : isAssociate ? 'Spent something on the office’s behalf? Add it so the advocate can pay you back.' : 'Expenses your associates (or you) submit will show up here.'} />
       )}
@@ -155,13 +161,13 @@ export function ExpensesBody({ header }) {
         {visible.map(e => (
           <Card key={e.id}>
             <Row style={{ alignItems: 'flex-start' }}>
-              <View style={{ flex: 1, gap: 3 }}><LinkText text={e.description} variant="strong" /><Text variant="small">{[!isAssociate && (e.submittedByAdvocate ? 'Office' : e.submittedByName), shownDate(e.createdAt)].filter(Boolean).join(' • ')}</Text></View>
-              <Text variant="title">{formatCurrency(e.amount)}</Text>
+              <View style={{ flex: 1, gap: 3 }}><LinkText text={e.description} variant="subheading" />{!isAssociate && <Text variant="small">{e.submittedByAdvocate ? 'Office' : e.submittedByName}</Text>}<Text variant="caption">{shownDate(e.createdAt)}</Text></View>
+              <Text variant="title" style={{ fontFamily: FONT.headingBold }} color={e.paid ? c.active : c.critical}>{formatCurrency(e.amount)}</Text>
             </Row>
             <Row gap={8} style={{ flexGrow: 1, alignItems: 'flex-end' }}>
               {isAssociate || e.submittedByAdvocate ? <Badge label={e.paid ? 'Paid' : 'Due'} color={e.paid ? '#0F6E56' : '#A32D2D'} />
-                : <Button small fill icon={e.paid ? 'check' : undefined} title={e.paid ? 'Paid' : 'Mark Paid'} busy={busyId === e.id} onPress={() => toggle(e)} style={e.paid && { borderColor: c.active, backgroundColor: c.successTint }} />}
-              {!e.paid && (!isAssociate || e.submittedById === currentUser?.id) && <Button small fill={!isAssociate && !e.submittedByAdvocate} kind="danger" icon="trash" title="Remove" disabled={busyId === e.id} onPress={() => remove(e)} />}
+                : <PaidButton paid={e.paid} title={e.paid ? 'Paid' : 'Mark Paid'} busy={busyId === e.id} onPress={() => toggle(e)} />}
+              {!e.paid && (!isAssociate || e.submittedById === currentUser?.id) && <Button fill={!isAssociate && !e.submittedByAdvocate} kind="danger" icon="trash" title="Remove" disabled={busyId === e.id} onPress={() => remove(e)} />}
             </Row>
           </Card>
         ))}

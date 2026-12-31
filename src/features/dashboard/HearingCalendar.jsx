@@ -9,24 +9,27 @@ import { confirmDialog } from '../../utils/confirmDialog'
 import { formatDate, formatDisplayDate, formatShortDate, getDaysInMonth, getFirstDayOfMonth } from '../../utils/dateUtils'
 import { haptic } from '../../utils/haptics'
 import { WEEKDAYS } from '../../utils/text'
-import { alpha, Button, ButtonRow, Card, Chip, FONT, Icon, IconButton, Input, LinkText, makeStyles, Notice, Row, Section, Sheet, Text, useColors, useLayout } from '../../ui'
+import { alpha, Button, ButtonRow, Card, Chip, FONT, Icon, IconButton, Input, LinkText, makeStyles, Notice, Press, Row, Sheet, Text, useColors } from '../../ui'
 
 const REASONS = ['Court holiday', 'Out of station', 'Personal leave', 'Strike / boycott', 'Judge on leave']
 const MAX_LIMIT = 200
 
 const useStyles = makeStyles(c => ({
   head: { flexDirection: 'row', alignItems: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 2 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 1 },
   dow: { width: `${100 / 7}%`, alignItems: 'center', paddingBottom: 4 },
-  cell: { width: `${100 / 7}%`, height: 50, alignItems: 'center', justifyContent: 'center' },
-  day: { width: 42, height: 46, borderRadius: 13, alignItems: 'center', justifyContent: 'center', gap: 0 },
-  today: { borderWidth: 1.6, borderColor: c.gold },
-  selected: { backgroundColor: '#0a1628', borderWidth: c.dark ? 1.4 : 0, borderColor: c.gold },
-  count: { minWidth: 18, height: 16, borderRadius: 8, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: c.goldTint },
-  full: { backgroundColor: c.critical },
+  cell: { width: `${100 / 7}%`, height: 40, alignItems: 'center', justifyContent: 'center' },
+  day: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  today: { borderWidth: 1.4, borderColor: c.gold },
+  selected: { backgroundColor: '#C9A84C' },
+  full: { borderWidth: 1.4, borderColor: c.sunday },
+  holidays: { borderTopWidth: 1, borderTopColor: c.lineSoft, marginTop: 4, paddingTop: 6, gap: 8 },
+  holidayHead: { flexDirection: 'row', alignItems: 'center', minHeight: 30 },
   cross: { position: 'absolute' },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  action: { paddingHorizontal: 4, gap: 3 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 3 },
+  dot: { width: 9, height: 9, borderRadius: 3, overflow: 'hidden', flexDirection: 'row' },
+  half: { flex: 1 },
 }))
 
 function ReasonSheet({ date, initial, editing, onSave, onClose }) {
@@ -103,7 +106,6 @@ const crossQuestion = (listed, confirmLabel) => confirmDialog({
 export default function HearingCalendar() {
   const s = useStyles()
   const c = useColors()
-  const { wide } = useLayout()
   const {
     cases, holidays, hearingCountsByDate, calendarDate, setCalendarDate, calendarViewDate, setCalendarViewDate,
     noHearingDates, noHearingReasons, toggleNoHearingDate, updateNoHearingReason, hearingLimitFor,
@@ -136,14 +138,14 @@ export default function HearingCalendar() {
   return (
     <Card>
       <View style={s.head}>
-        <Text variant="title" style={{ flex: 1 }}>{calendarViewDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</Text>
+        <Text variant="heading" style={{ flex: 1, fontSize: 16 }}>{calendarViewDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</Text>
         {(selected !== today || formatDate(new Date(year, month, 1)).slice(0, 7) !== today.slice(0, 7)) && <Button small kind="ghost" title="Today" onPress={goToday} />}
-        <IconButton icon="chevron-left" label="Previous month" onPress={() => move(-1)} />
-        <IconButton icon="chevron-right" label="Next month" onPress={() => move(1)} />
+        <IconButton small bordered icon="chevron-left" label="Previous month" onPress={() => move(-1)} style={{ width: 36, marginRight: 6 }} />
+        <IconButton small bordered style={{ width: 36 }} icon="chevron-right" label="Next month" onPress={() => move(1)} />
       </View>
       <GestureDetector gesture={swipe}>
         <View style={s.grid}>
-          {WEEKDAYS.map((d, i) => <View key={d} style={s.dow}><Text variant="smallStrong" color={i === 0 ? c.critical : c.muted}>{d}</Text></View>)}
+          {WEEKDAYS.map((d, i) => <View key={d} style={s.dow}><Text variant="smallStrong" color={i === 0 ? c.sunday : c.muted}>{d}</Text></View>)}
           {Array.from({ length: getFirstDayOfMonth(year, month) }, (_, i) => <View key={`e${i}`} style={s.cell} />)}
           {Array.from({ length: getDaysInMonth(year, month) }, (_, i) => {
             const d = new Date(year, month, i + 1)
@@ -157,10 +159,10 @@ export default function HearingCalendar() {
             return (
               <Pressable key={ds} style={s.cell} onPress={() => { haptic('snap'); setCalendarDate(d) }} accessibilityRole="button" accessibilityState={{ selected: on }}
                 accessibilityLabel={[d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }), cross && 'crossed out', h && `${h.label} holiday`, count > 0 && `${count} hearing${count === 1 ? '' : 's'}`, full && 'day full'].filter(Boolean).join(', ')}>
-                <View style={[s.day, h && !on && { backgroundColor: alpha(tone(h), c.dark ? 0.2 : 0.12) }, ds === today && !on && s.today, on && s.selected]}>
-                  <Text style={{ fontFamily: on || ds === today ? FONT.bold : FONT.semi, fontSize: 16, lineHeight: 20 }} color={on ? '#fff' : h ? tone(h) : d.getDay() === 0 ? c.critical : c.text}>{i + 1}</Text>
-                  {count > 0 && <View style={[s.count, on && { backgroundColor: '#C9A84C' }, full && s.full]}><Text style={{ fontFamily: FONT.bold, fontSize: 11.5, lineHeight: 15 }} color={full ? '#fff' : on ? '#0a1628' : c.goldText}>{count}</Text></View>}
-                  {cross && <View style={s.cross} pointerEvents="none"><Icon name="close" size={40} color="rgba(198, 40, 40, 0.42)" /></View>}
+                <View style={[s.day, h && !on && { backgroundColor: alpha(tone(h), c.dark ? 0.2 : 0.12) }, full && !on && s.full, ds === today && !on && s.today, on && s.selected]}>
+                  <Text style={{ fontFamily: on || ds === today ? FONT.bold : h || d.getDay() === 0 ? FONT.semi : FONT.body, fontSize: 14, lineHeight: 17 }} color={on ? '#0a1628' : h ? tone(h) : d.getDay() === 0 ? c.sunday : c.text}>{i + 1}</Text>
+                  {count > 0 && <Text style={{ fontFamily: FONT.bold, fontSize: 11, lineHeight: 12 }} color={on ? '#0a1628' : c.goldText}>{count}</Text>}
+                  {cross && <View style={s.cross} pointerEvents="none"><Icon name="close" size={32} color="rgba(198, 40, 40, 0.42)" /></View>}
                 </View>
               </Pressable>
             )
@@ -168,8 +170,8 @@ export default function HearingCalendar() {
         </View>
       </GestureDetector>
       <View style={s.legend}>
-        {[['District Court', c.district], ['High Court', c.high], ['Both', c.both], ['Day full', c.critical]].map(([label, color]) => (
-          <Row key={label} gap={6}><View style={[s.dot, { backgroundColor: color }]} /><Text variant="small">{label}</Text></Row>
+        {[['District Court', [c.district]], ['High Court', [c.high]], ['Both', [c.district, c.high]], ['Day full', []]].map(([label, colors]) => (
+          <Row key={label} gap={5}><View style={[s.dot, !colors.length && s.full]}>{colors.map(color => <View key={color} style={[s.half, { backgroundColor: color }]} />)}</View><Text variant="caption">{label}</Text></Row>
         ))}
       </View>
       {holiday && (
@@ -183,15 +185,19 @@ export default function HearingCalendar() {
         <Notice tone="error" icon="close" action={why ? 'Edit reason' : 'Add reason'} onAction={() => setReason('edit')}>{`This date is crossed out.${why ? ` Reason: ${why}` : ''}`}</Notice>
       )}
       <ButtonRow>
-        <Button fill small icon={wide ? undefined : crossed ? 'refresh' : 'close'} title={crossed ? 'Remove cross' : 'No-hearing date'} onPress={toggle} />
-        <Button fill small icon={wide ? undefined : 'gavel'} title={`Daily limit${limit != null ? `: ${limit}` : ''}`} onPress={() => setLimitOpen(true)} />
+        <Button fill small icon={crossed ? 'refresh' : 'close'} title={crossed ? 'Remove no-hearing mark' : 'Mark as no-hearing date'} onPress={toggle} style={s.action} />
+        <Button fill small title={`Daily hearing limit${limit != null ? `: ${limit}` : ''}`} onPress={() => setLimitOpen(true)} style={s.action} />
       </ButtonRow>
       {upcoming.length > 0 && (
-        <Section title={`Upcoming holidays (${upcoming.length})`} open={holidaysOpen} onToggle={() => setHolidaysOpen(v => !v)}>
-          {upcoming.map(h => (
+        <View style={s.holidays}>
+          <Press style={s.holidayHead} hitSlop={4} state={{ expanded: holidaysOpen }} onPress={() => setHolidaysOpen(v => !v)}>
+            <Text variant="smallStrong" color={c.muted} style={{ flex: 1 }}>{`Upcoming holidays (${upcoming.length})`}</Text>
+            <View style={holidaysOpen && { transform: [{ rotate: '180deg' }] }}><Icon name="chevron-down" size={17} color={c.muted} /></View>
+          </Press>
+          {holidaysOpen && upcoming.map(h => (
             <Row key={h.id}><View style={[s.dot, { backgroundColor: tone(h) }]} /><Text style={{ flex: 1 }} color={c.text}>{h.label}</Text><Text variant="small">{formatShortDate(h.date)}</Text></Row>
           ))}
-        </Section>
+        </View>
       )}
       {reason && <ReasonSheet date={selected} editing={reason === 'edit'} initial={reason === 'edit' ? why : ''} onSave={text => (reason === 'edit' ? updateNoHearingReason(selected, text) : toggleNoHearingDate(selected, text))} onClose={() => setReason(null)} />}
       {limitOpen && <LimitSheet date={selected} onClose={() => setLimitOpen(false)} />}

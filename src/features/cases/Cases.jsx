@@ -14,22 +14,24 @@ import { formatDisplayDate, hearingCountdown } from '../../utils/dateUtils'
 import { refreshNow } from '../../utils/liveRefresh'
 import { fetchImported, forgetImported, loadImported, saveImported, uploadImported } from '../../utils/myCasesImport'
 import { caseShareFields } from '../../utils/shareText'
-import { Badge, Bar, Button, Card, Cell, Chip, Chips, DateField, Divider, Empty, InfoGrid, makeStyles, NAV_CLEARANCE, PAGE_MAX, PAGE_PAD, PageHeader, readable, Row, SearchBar, Select, Sheet, Skeleton, Text, useColors, useLayout, useScrollTop } from '../../ui'
+import { Badge, Bar, Button, Card, CardIds, CardTitle, Cell, Chip, Chips, DateField, Divider, Empty, InfoGrid, makeStyles, NAV_CLEARANCE, PAGE_MAX, PAGE_PAD, PageHeader, radius, readable, Row, SearchBar, Select, Sheet, Skeleton, Text, Toolbar, useColors, useLayout, useScrollTop } from '../../ui'
 import { summaryRows } from './CaseInfo'
 import { matchesCase, presetRange, PRESETS, sortCases, SORTS, STATUSES, VIEWS } from './caseList'
 import { lacksFileNumber, NoFileNumberSheet } from './FileNumbers'
-import { NextHearingBox } from './HearingBits'
+import { HearingBox, NextHearingBox } from './HearingBits'
 import ImportSheet from './ImportSheet'
 import ScannerSheet from './ScannerSheet'
 import ShareButton from './ShareSheet'
 import useRefreshHearing from './useRefreshHearing'
 
 const useStyles = makeStyles(() => ({
-  list: { padding: PAGE_PAD, gap: 12, width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center' },
-  header: { gap: 14, paddingBottom: 2 },
-  action: { paddingHorizontal: 12, gap: 6 },
+  list: { padding: PAGE_PAD, gap: 10, width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center' },
+  header: { gap: 11, paddingBottom: 2 },
+  action: { paddingHorizontal: 9, gap: 6 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 }))
+
+const COMPACT = ['Court', 'Court No', 'File No', 'Case Stage']
 
 const CaseCard = memo(function CaseCard({ c, view, onOpen, onRefresh }) {
   const colors = useColors()
@@ -41,7 +43,7 @@ const CaseCard = memo(function CaseCard({ c, view, onOpen, onRefresh }) {
   if (view === 'list') {
     const { court } = caseCourtParts(c)
     return (
-      <Card onPress={open} accent={accent} label={c.title} style={{ paddingVertical: 12, gap: 4 }}>
+      <Card onPress={open} accent={accent} label={c.title} style={{ paddingVertical: 10, gap: 3, borderRadius: radius.card }}>
         <Row style={{ alignItems: 'flex-start' }}>
           <Text variant="strong" numberOfLines={2} style={{ flex: 1 }}>{c.title}</Text>
           {upcoming && <View style={{ alignItems: 'flex-end' }}><Text variant="smallStrong" color={colors.text}>{formatDisplayDate(c.nextHearing)}</Text><Text variant="small">{count?.text}</Text></View>}
@@ -51,15 +53,20 @@ const CaseCard = memo(function CaseCard({ c, view, onOpen, onRefresh }) {
     )
   }
   return (
-    <Card nested onPress={open} accent={accent}>
-      <Row gap={6} style={{ marginBottom: -4 }}>
-        <View style={{ flex: 1, justifyContent: 'center', minHeight: 38 }}>{status}</View>
+    <Card nested onPress={open} style={{ borderRadius: radius.card }}>
+      <Row gap={6} style={{ marginBottom: -3, marginTop: -3 }}>
+        <View style={{ flex: 1, justifyContent: 'center', minHeight: 30 }}>{status}</View>
         <ShareButton title={c.title} getFields={() => caseShareFields(c)} />
       </Row>
-      <Text variant="heading" numberOfLines={3} accessibilityRole="button" onPress={open}>{c.title}</Text>
+      <CardTitle accent={accent} onPress={open}>{c.title}</CardTitle>
+      <CardIds caseNo={c.caseNo} cnrNo={c.cnrNo} />
       <Divider />
-      <InfoGrid columns={2} rows={view === 'compact' ? summaryRows(c).slice(0, 4) : summaryRows(c)} />
-      {upcoming && <NextHearingBox date={c.nextHearing} onRefresh={() => onRefresh(c)} busyPath={`/cases/${c.id}/refresh-hearing`} />}
+      <InfoGrid blanks columns={2} rows={view === 'compact' ? summaryRows(c).filter(r => COMPACT.includes(r.label)) : summaryRows(c)} />
+      <View style={{ flexGrow: 1, justifyContent: 'flex-end' }}>
+        {upcoming ? <NextHearingBox date={c.nextHearing} onRefresh={() => onRefresh(c)} busyPath={`/cases/${c.id}/refresh-hearing`} />
+          : isClosedCase(c) ? <HearingBox quiet label={c.status} value={c.decisionDate ? formatDisplayDate(c.decisionDate) : 'Date not recorded'} />
+            : <HearingBox quiet label="Next Hearing" value="Not scheduled" />}
+      </View>
     </Card>
   )
 })
@@ -188,24 +195,26 @@ export default function Cases() {
       </PageHeader>
       <Chips filter options={STATUSES.map(value => ({ value, label: value === 'All' ? 'All Cases' : value, count: counts[value], color: value === 'All' ? undefined : readable(STATUS_COLORS[value], c) }))} value={filterStatus} onChange={chooseStatus} />
       {filterStatus === 'Decided' && <Chips filter options={['', ...DISPOSAL_GROUPS.filter(g => outcomes[g])].map(value => ({ value, label: value || 'All decided', count: value ? outcomes[value] : counts.Decided, color: value ? readable(DISPOSAL_GROUP_COLORS[value], c) : undefined }))} value={outcome} onChange={setOutcome} />}
-      <Bar sizes={[1, 0]}>
-        <SearchBar value={search} onChange={setSearch} placeholder="Search cases, CNR, court, judge, client…" />
-        <Row gap={wide ? 10 : 8}>
-          <Button small={!wide} grow icon="filter" title={f.chips.length ? `Filter (${f.chips.length})` : 'Filter'} onPress={() => setSheet('filter')} />
-          <Button small={!wide} grow icon="file" title={`No File No.${missing ? ` (${missing})` : ''}`} onPress={() => setSheet('nofile')} />
+      <Toolbar>
+        <Bar sizes={[1, 0]}>
+          <SearchBar value={search} onChange={setSearch} placeholder="Search cases, CNR, court, judge, client…" />
+          <Row gap={8}>
+            <Button grow icon="filter" title={f.chips.length ? `Filter (${f.chips.length})` : 'Filter'} onPress={() => setSheet('filter')} />
+            <Button grow icon="file" title={`No File No.${missing ? ` (${missing})` : ''}`} onPress={() => setSheet('nofile')} />
+          </Row>
+        </Bar>
+        <Row gap={8}>
+          <View style={{ flex: 1 }}><Select inline label="View" value={view} onChange={setView} options={VIEWS.map(([value, label, icon]) => ({ value, label, icon }))} /></View>
+          <View style={{ flex: 1.15 }}><Select inline label="Sort" title="Sort by" value={sortBy} onChange={setSortBy} options={SORTS.map(([value, label]) => ({ value, label }))} /></View>
         </Row>
-      </Bar>
-      <Row gap={8}>
-        <View style={{ flex: 1 }}><Select compact title="View" value={view} onChange={setView} options={VIEWS.map(([value, label, icon]) => ({ value, label, icon }))} /></View>
-        <View style={{ flex: 1.25 }}><Select compact title="Sort by" icon="list" value={sortBy} onChange={setSortBy} options={SORTS.map(([value, label]) => ({ value, label }))} /></View>
-      </Row>
+      </Toolbar>
       {f.chips.length > 0 && <View style={s.facts}>{f.chips.map(([label, value, remove]) => <Chip key={label} active label={`${label}: ${value}`} onRemove={remove} />)}</View>}
     </View>
   )
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <FlatList key={n} ref={top.ref} onScroll={top.onScroll} scrollEventThrottle={64} data={shown} numColumns={n} columnWrapperStyle={n > 1 ? { gap: 12 } : undefined} keyExtractor={x => String(x.id)} renderItem={render} ListHeaderComponent={header}
+      <FlatList key={n} ref={top.ref} onScroll={top.onScroll} scrollEventThrottle={64} data={shown} numColumns={n} columnWrapperStyle={n > 1 ? { gap: 10 } : undefined} keyExtractor={x => String(x.id)} renderItem={render} ListHeaderComponent={header}
         contentContainerStyle={[s.list, { paddingBottom: insets.bottom + NAV_CLEARANCE }]} keyboardShouldPersistTaps="handled" initialNumToRender={6} windowSize={9} removeClippedSubviews
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pull} tintColor={c.gold} colors={[c.gold]} />}
         ListEmptyComponent={!dataLoaded ? <Skeleton count={4} height={150} /> : cases.length === 0

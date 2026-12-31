@@ -8,18 +8,22 @@ import { formatDay } from '../../utils/dateUtils'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { onLiveRefresh } from '../../utils/liveRefresh'
 import { parseDateList, validityStatus, validityText } from '../../utils/rosterUtils'
-import { Badge, Button, Card, Icon, makeStyles, Row, Select, Text, useColors } from '../../ui'
+import { Badge, Button, Card, Chips, Icon, makeStyles, Row, Text, useColors } from '../../ui'
 
-export function CourtFilter({ court, setCourt, district, setDistrict, withAll }) {
+export function CourtFilter({ court, setCourt, district, setDistrict, withAll, right }) {
   const { courtNames, hierarchy } = useCourts()
   const named = court !== 'All' && hasNamedDistricts(court)
+  const courts = withAll ? [{ value: 'All', label: 'All Courts' }, ...courtNames] : courtNames
   return (
-    <Row gap={8} style={{ alignItems: 'flex-start' }}>
-      <View style={{ flex: 1 }}>
-        <Select compact title="Court" icon="court" value={court} options={withAll ? [{ value: 'All', label: 'All courts' }, ...courtNames] : courtNames} onChange={v => { setCourt(v); setDistrict(v === 'All' ? 'All' : hierarchy[v][0]) }} />
-      </View>
-      {!!named && <View style={{ flex: 1 }}><Select compact title="District" icon="pin-map" value={district} options={hierarchy[court]} onChange={setDistrict} /></View>}
-    </Row>
+    <View style={{ gap: 7 }}>
+      <Chips filter options={courts} value={court} onChange={v => { setCourt(v); setDistrict(v === 'All' ? 'All' : hierarchy[v][0]) }} />
+      {(named || right) && (
+        <Row gap={6} style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <View style={{ flex: 1 }}>{named && <Chips options={hierarchy[court]} value={district} onChange={setDistrict} />}</View>
+          {right}
+        </Row>
+      )}
+    </View>
   )
 }
 

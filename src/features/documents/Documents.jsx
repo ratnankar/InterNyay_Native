@@ -7,7 +7,7 @@ import useSessionState from '../../hooks/useSessionState'
 import { caseTypeLabel } from '../../utils/caseClassification'
 import { isEvidenceDocument, isMiscDocument, isOrderDocument } from '../../utils/documentUtils'
 import { plural } from '../../utils/text'
-import { Bar, Button, Card, Columns, Empty, Icon, PageHeader, Row, Screen, SearchBar, Section, SeeMore, Segmented, Select, Sheet, Skeleton, Text, useColors } from '../../ui'
+import { Bar, Button, Card, Chips, Columns, Empty, FONT, Icon, IconButton, makeStyles, PageHeader, Press, Row, Screen, SearchBar, SeeMore, Select, Sheet, Skeleton, Text, Toolbar, useColors } from '../../ui'
 import DocRow from './DocRow'
 import MiscDocs from './MiscDocs'
 
@@ -49,25 +49,46 @@ function UploadSearch({ client, onClose }) {
   )
 }
 
+const useStyles = makeStyles(c => ({
+  group: { padding: 0, gap: 0, overflow: 'hidden' },
+  groupHead: { paddingHorizontal: 14, paddingTop: 12, gap: 2, backgroundColor: c.surfaceAlt },
+  kind: { alignSelf: 'flex-start', borderRadius: 9, backgroundColor: c.line, paddingHorizontal: 7, paddingVertical: 1, marginTop: 3 },
+  groupFoot: { paddingLeft: 14, paddingRight: 8, paddingTop: 9, paddingBottom: 11, backgroundColor: c.surfaceAlt },
+  groupBody: { paddingHorizontal: 14, paddingVertical: 11, gap: 9, borderTopWidth: 1, borderTopColor: c.line },
+}))
+
 function Group({ g, client, open, onToggle }) {
   const c = useColors()
+  const s = useStyles()
   const { setUploadDocCaseId, setUploadDocClientId, setEvidenceCategory, setEvidenceTargetId, setShowUploadEvidence, handleDeleteDocument, handleDeleteClientDocument } = useApp()
   const remove = d => (client ? handleDeleteClientDocument(g.id, d.id) : handleDeleteDocument(g.id, d.id))
   const row = d => <DocRow key={d.id} doc={d} flat onDelete={remove} />
   const own = g.docs.filter(d => !isMiscDocument(d))
   function evidence() { setEvidenceCategory(client ? 'Client' : 'Case'); setEvidenceTargetId(Number(g.id)); setShowUploadEvidence(true) }
   return (
-    <Section icon={client ? 'user' : 'folder'} title={g.title} summary={g.note} note={[plural(g.docs.length, 'file'), g.evidence.length > 0 && `${g.evidence.length} evidence`, g.kind].filter(Boolean).join(' • ')} open={open} onToggle={onToggle}>
-      <Row gap={8}>
-        <Button fill small icon="plus" title="Document" onPress={() => (client ? setUploadDocClientId(Number(g.id)) : setUploadDocCaseId(Number(g.id)))} />
-        <Button fill small icon="film" title="Evidence" onPress={evidence} />
+    <Card style={s.group}>
+      <Press scale={0.99} style={s.groupHead} onPress={onToggle} state={{ expanded: open }} label={[g.title, g.note, plural(g.docs.length, 'file')].filter(Boolean).join(', ')}>
+        <Text variant="subheading" style={{ fontFamily: FONT.bold }}>{g.title}</Text>
+        {!!g.note && <Text variant="caption">{g.note}</Text>}
+        {!!g.kind && <View style={s.kind}><Text variant="caption">{g.kind}</Text></View>}
+      </Press>
+      <Row gap={8} style={s.groupFoot}>
+        <Text variant="smallStrong" color={c.muted} style={{ fontSize: 12 }}>{[plural(g.docs.length, 'file'), g.evidence.length > 0 && `${g.evidence.length} evidence`].filter(Boolean).join(' • ')}</Text>
+        <Button small title="+ Upload" label={`Upload a document to ${g.title}`} onPress={() => (client ? setUploadDocClientId(Number(g.id)) : setUploadDocCaseId(Number(g.id)))} />
+        <View style={{ flex: 1 }} />
+        <IconButton small icon="chevron-down" color={c.goldText} label={open ? 'Hide files' : 'Show files'} onPress={onToggle} style={open && { transform: [{ rotate: '180deg' }] }} />
       </Row>
-      {g.docs.length === 0 && <Text color={c.muted}>No documents uploaded yet.</Text>}
-      {own.map(row)}
-      {!client && <MiscDocs docs={g.docs.filter(isMiscDocument)} renderRow={row} />}
-      {g.evidence.length > 0 && <Text variant="label">Evidence ({g.evidence.length})</Text>}
-      {g.evidence.map(row)}
-    </Section>
+      {!!open && (
+      <View style={s.groupBody}>
+        <Button small icon="film" title="Upload evidence" onPress={evidence} style={{ alignSelf: 'flex-start' }} />
+        {g.docs.length === 0 && <Text color={c.muted}>No documents uploaded yet.</Text>}
+        {own.map(row)}
+        {!client && <MiscDocs docs={g.docs.filter(isMiscDocument)} renderRow={row} />}
+        {g.evidence.length > 0 && <Text variant="label">Evidence ({g.evidence.length})</Text>}
+        {g.evidence.map(row)}
+      </View>
+      )}
+    </Card>
   )
 }
 
@@ -89,10 +110,12 @@ function Groups({ client }) {
   const isOpen = id => open[id] ?? !!q
   return (
     <>
-      <Bar sizes={[2, 1]}>
-        <SearchBar value={search} onChange={setSearch} placeholder={client ? 'Search by file name or client' : 'Search by file, case, client or case number'} />
-        <Select compact title="Sort by" icon="list" value={sort} onChange={setSort} options={SORTS} />
-      </Bar>
+      <Toolbar>
+        <Bar sizes={[2, 1]}>
+          <SearchBar value={search} onChange={setSearch} placeholder={client ? 'Search by file name or client…' : 'Search by file name, case, client, or case number…'} />
+          <Select inline label="Sort" title="Sort by" value={sort} onChange={setSort} options={SORTS} />
+        </Bar>
+      </Toolbar>
       {!dataLoaded && groups.length === 0 && <Skeleton count={4} height={70} />}
       {dataLoaded && groups.length === 0 && <Empty icon="inbox" title={any ? 'No documents match your search' : client ? 'No client documents uploaded yet' : 'No documents uploaded yet'} note={any ? 'Try adjusting your search.' : client ? 'Open a client and upload a general-purpose document to get started.' : 'Open a case and upload documents to get started.'} action={any && q ? 'Clear search' : ''} onAction={() => setSearch('')} />}
       {visible.map(g => <Group key={g.id} g={g} client={client} open={isOpen(g.id)} onToggle={() => setOpen(o => ({ ...o, [g.id]: !isOpen(g.id) }))} />)}
@@ -110,7 +133,7 @@ function Own() {
   const { visible, remaining, showMore } = useSeeMore(rows, q, 25)
   return (
     <>
-      <SearchBar value={search} onChange={setSearch} placeholder="Search by file name or type" />
+      <Toolbar><SearchBar value={search} onChange={setSearch} placeholder="Search by file name or type…" /></Toolbar>
       {rows.length === 0 && <Empty icon="inbox" title={all.length ? 'No documents match your search' : 'No advocate documents uploaded yet'} note={all.length ? 'Try adjusting your search.' : 'Upload a personal document — not linked to any case or client — to get started.'} action={all.length ? 'Clear search' : ''} onAction={() => setSearch('')} />}
       <Columns>{visible.map(d => <DocRow key={d.id} doc={d} onDelete={() => handleDeleteAdvocateDoc(d.id)} />)}</Columns>
       <SeeMore remaining={remaining} onPress={showMore} />
@@ -128,9 +151,9 @@ export default function Documents() {
     <Screen form>
       <PageHeader title="Documents" subtitle={SOURCES.find(s => s[0] === source)[2]}>
         <Button kind="gold" icon="upload" title="Upload Document" onPress={() => (advocate ? setUploadDocAdvocate(true) : setPicking(true))} />
-        {!advocate && <Button icon="film" title="Evidence" onPress={() => { setEvidenceCategory(client ? 'Client' : 'Case'); setShowUploadEvidence(true) }} />}
+        {!advocate && <Button icon="film" title="Upload Evidence" onPress={() => { setEvidenceCategory(client ? 'Client' : 'Case'); setShowUploadEvidence(true) }} />}
       </PageHeader>
-      <Segmented options={SOURCES.map(([value, label]) => ({ value, label }))} value={source} onChange={setSource} />
+      <Chips filter options={SOURCES.map(([value]) => ({ value, label: value }))} value={source} onChange={setSource} />
       {advocate ? <Own /> : <Groups key={source} client={client} />}
       {picking && <UploadSearch client={client} onClose={() => setPicking(false)} />}
     </Screen>

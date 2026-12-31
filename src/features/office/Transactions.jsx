@@ -8,8 +8,8 @@ import useSessionState from '../../hooks/useSessionState'
 import { formatDisplayDate } from '../../utils/dateUtils'
 import { formatCurrency } from '../../utils/formatUtils'
 import { availableYears, DEFAULT_PERIOD, filterByRange } from '../../utils/txnPeriods'
-import { Button, Card, Chips, Columns, Empty, LinkText, PageHeader, Row, Screen, SearchBar, SeeMore, Segmented, Stat, Stats, Text, useColors } from '../../ui'
-import { ExpensesBody } from './Expenses'
+import { Button, Card, Chips, Columns, Empty, FONT, LinkText, PageHeader, Row, Screen, SearchBar, SeeMore, Stat, Stats, Text, Toolbar, useColors } from '../../ui'
+import { ExpensesBody, PaidButton } from './Expenses'
 import PeriodFilter, { usePeriod } from './PeriodFilter'
 
 const STATUSES = ['All', 'Paid', 'Due']
@@ -25,18 +25,18 @@ function FeeRow({ t }) {
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="subheading">{t.clientName}</Text>
           <Text variant="small">{t.caseTitle}</Text>
-          {!!t.caseNo && <Text variant="small">{t.caseNo}</Text>}
+          {!!t.caseNo && <Text variant="caption">{t.caseNo}</Text>}
         </View>
-        <Text variant="title" color={paid ? c.active : c.critical}>{formatCurrency(t.amount)}</Text>
+        <Text variant="title" style={{ fontFamily: FONT.headingBold }} color={paid ? c.active : c.critical}>{formatCurrency(t.amount)}</Text>
       </Row>
       <View>
-        <LinkText text={t.description} color={c.text} />
-        {!!day && !String(t.description || '').includes(day) && <Text variant="small">{t.date ? day : `Case added ${day}`}</Text>}
+        <LinkText variant="small" text={t.description} />
+        {!!day && !String(t.description || '').includes(day) && <Text variant="caption">{t.date ? day : `Case added ${day}`}</Text>}
       </View>
       <Row gap={8} style={{ flexGrow: 1, alignItems: 'flex-end' }}>
-        <Button small fill icon={paid ? 'check' : undefined} title={paid ? 'Paid' : 'Mark Paid'} onPress={() => toggleFeePaid(t.caseId, t.id.replace(`${t.caseId}-`, ''))} style={paid && { borderColor: c.active, backgroundColor: c.successTint }} />
-        <Button small fill icon={paid ? 'receipt' : undefined} title="Invoice" onPress={() => setInvoiceCaseId(t.caseId)} />
-        {!paid && <Button small fill title="Remind" busy={!!whatsappBusy[`payment-${t.caseId}`]} onPress={() => sendPaymentReminder(t.caseId)} />}
+        <PaidButton paid={paid} title={paid ? 'Paid' : 'Due'} label={paid ? `Paid. Mark as due for ${t.clientName}` : `Due. Mark as paid for ${t.clientName}`} onPress={() => toggleFeePaid(t.caseId, t.id.replace(`${t.caseId}-`, ''))} />
+        <Button fill icon="receipt" title="View" label="View invoice" onPress={() => setInvoiceCaseId(t.caseId)} />
+        {!paid && <Button fill icon="chat" title="Remind" busy={!!whatsappBusy[`payment-${t.caseId}`]} onPress={() => sendPaymentReminder(t.caseId)} />}
       </Row>
     </Card>
   )
@@ -60,10 +60,9 @@ function Fees() {
   return (
     <>
       <Stats><Stat label="Total Billed" value={formatCurrency(billed)} /><Stat label="Total Received" value={formatCurrency(received)} tone={c.active} /><Stat label="Total Due" value={formatCurrency(due)} tone={due > 0 ? c.critical : undefined} /></Stats>
-      <SearchBar value={search} onChange={setSearch} placeholder="Search by client name" />
-      <Chips filter options={STATUSES} value={status} onChange={setStatus} />
-      <PeriodFilter filter={period} years={years} />
-      {due > 0 && <Text variant="small">Remind sends the client one WhatsApp message with the total still due on that case.</Text>}
+      <Toolbar><SearchBar value={search} onChange={setSearch} placeholder="Search transactions by client name…" /></Toolbar>
+      <PeriodFilter filter={period} years={years}><Chips options={STATUSES} value={status} onChange={setStatus} /></PeriodFilter>
+      {due > 0 && <Text variant="small"><Text variant="smallStrong" color={c.muted}>Remind</Text> sends the client one WhatsApp message with the total still due on that case.</Text>}
       {rows.length === 0 && (
         <Empty icon="receipt" title="No transactions found" note={transactions.length === 0 ? 'Fee entries added to cases will show up here.' : q ? `No transactions found for "${search.trim()}" in this period or status — try another period, or All Time.` : 'Nothing falls in this period or status — try another period, or All Time.'}
           action={transactions.length === 0 ? '' : q ? 'Clear search' : period.period !== 'all' ? 'Show all time' : status !== 'All' ? 'Show all statuses' : ''} onAction={() => (q ? setSearch('') : period.period !== 'all' ? period.choose('all') : setStatus('All'))} />
@@ -81,8 +80,9 @@ export default function Transactions() {
   const expenses = both && tab === 'expenses'
   return (
     <Screen form>
-      <PageHeader title="Transaction History" subtitle={expenses ? 'Office expenses and what is still to be paid' : 'Fees received and pending across your cases'} />
-      {both && <Segmented options={[{ value: 'transactions', label: 'Fees' }, { value: 'expenses', label: 'Expenses' }]} value={tab} onChange={setTab} />}
+      <PageHeader title="Transaction History" subtitle={expenses ? 'Office expenses and what is still to be paid' : 'Fees received and pending across your cases'}>
+        {both && <Chips options={[{ value: 'transactions', label: 'Fees' }, { value: 'expenses', label: 'Expenses' }]} value={tab} onChange={setTab} />}
+      </PageHeader>
       {expenses ? <ExpensesBody /> : <Fees />}
     </Screen>
   )

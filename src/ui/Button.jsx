@@ -31,10 +31,10 @@ export function Press({ onPress, disabled, style, children, scale = 0.97, feedba
 }
 
 const useStyles = makeStyles(c => ({
-  base: { minHeight: 46, borderRadius: radius.md, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: 'transparent' },
-  small: { minHeight: 38, paddingHorizontal: 13, borderRadius: 10, gap: 6 },
-  gold: { overflow: 'hidden', borderColor: '#b8953a' },
-  outline: { backgroundColor: c.surface, borderColor: c.input },
+  base: { minHeight: 34, borderRadius: radius.md, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderWidth: 1, borderColor: 'transparent' },
+  small: { minHeight: 30, paddingHorizontal: 11, borderRadius: radius.sm, gap: 5 },
+  gold: { borderWidth: 0, backgroundColor: '#C9A84C', shadowColor: '#8a6a1c', shadowOpacity: 0.28, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  outline: { backgroundColor: c.surface, borderColor: c.outline },
   danger: { backgroundColor: c.surface, borderColor: c.criticalLine },
   solidDanger: { backgroundColor: '#A32D2D' },
   navy: { backgroundColor: c.ink },
@@ -43,34 +43,35 @@ const useStyles = makeStyles(c => ({
   disabled: { opacity: 0.5 },
   fill: { flex: 1 },
   grow: { flexGrow: 1 },
-  gradient: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  text: { fontFamily: FONT.semi, fontSize: 15.5, lineHeight: 21, flexShrink: 1 },
-  textSmall: { fontSize: 14, lineHeight: 19 },
-  icon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  iconSmall: { width: 38, height: 38, borderRadius: 10 },
-  bordered: { borderWidth: 1, borderColor: c.line, backgroundColor: c.surface },
+  gradient: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.md },
+  text: { fontFamily: FONT.semi, fontSize: 13, lineHeight: 17, flexShrink: 1 },
+  textSmall: { fontSize: 12, lineHeight: 15 },
+  textGold: { fontFamily: FONT.bold, letterSpacing: 0.1 },
+  icon: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  iconSmall: { width: 30, height: 30, borderRadius: radius.sm },
+  bordered: { borderWidth: 1, borderColor: c.outline, backgroundColor: c.surface },
 }))
 
-export default function Button({ title, icon, kind = 'outline', small, busy, disabled, onPress, fill, grow, style, iconRight, label }) {
+export default function Button({ title, icon, kind = 'outline', small, busy, disabled, onPress, fill, grow, style, iconRight, label, role, selected, tint: ownTint }) {
   const s = useStyles()
   const c = useColors()
-  const tint = { gold: c.navy, outline: c.text, danger: c.critical, solidDanger: '#fff', navy: '#fff', ghost: c.goldText, soft: c.text }[kind]
+  const tint = ownTint || { gold: c.navy, outline: c.text, danger: c.critical, solidDanger: '#fff', navy: '#fff', ghost: c.goldText, soft: c.text }[kind]
   return (
-    <Press onPress={onPress} disabled={disabled || busy} feedback={kind === 'gold' || kind === 'solidDanger'} label={label || title}
+    <Press onPress={onPress} disabled={disabled || busy} hitSlop={small ? 6 : 5} feedback={kind === 'gold' || kind === 'solidDanger'} label={label || title} role={role} state={role === 'tab' ? { selected: !!selected } : undefined}
       style={[s.base, small && s.small, s[kind], fill && s.fill, grow && s.grow, (disabled || busy) && s.disabled, style]}>
-      {kind === 'gold' && <LinearGradient colors={['#e6cf83', '#C9A84C']} style={s.gradient} />}
-      {busy ? <ActivityIndicator size="small" color={tint} /> : icon ? <View><Icon name={icon} size={small ? 17 : 19} color={tint} /></View> : null}
-      {!!title && <Text style={[s.text, small && s.textSmall]} color={tint} numberOfLines={2} center>{title}</Text>}
-      {iconRight && <View><Icon name={iconRight} size={small ? 16 : 18} color={tint} /></View>}
+      {kind === 'gold' && <LinearGradient colors={['#e6cf83', '#C9A84C']} style={[s.gradient, small && { borderRadius: radius.sm }]} />}
+      {busy ? <ActivityIndicator size="small" color={tint} /> : icon ? <View><Icon name={icon} size={small ? 14 : 16} color={tint} /></View> : null}
+      {!!title && <Text style={[s.text, small && s.textSmall, kind === 'gold' && s.textGold]} color={tint} numberOfLines={2} center>{title}</Text>}
+      {iconRight && <View><Icon name={iconRight} size={small ? 14 : 16} color={tint} /></View>}
     </Press>
   )
 }
 
-export function IconButton({ icon, onPress, label, color, size = 21, small, bordered, disabled, busy, style }) {
+export function IconButton({ icon, onPress, label, color, size = 18, small, bordered, disabled, busy, style }) {
   const s = useStyles()
   const c = useColors()
   return (
-    <Press onPress={onPress} disabled={disabled || busy} label={label} hitSlop={6}
+    <Press onPress={onPress} disabled={disabled || busy} label={label} hitSlop={small ? 8 : 6}
       style={[s.icon, small && s.iconSmall, bordered && s.bordered, disabled && s.disabled, style]}>
       {busy ? <ActivityIndicator size="small" color={color || c.muted} /> : <Icon name={icon} size={size} color={color || c.textMid} />}
     </Press>
@@ -78,5 +79,5 @@ export function IconButton({ icon, onPress, label, color, size = 21, small, bord
 }
 
 export function ButtonRow({ children, style }) {
-  return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, style]}>{children}</View>
+  return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, style]}>{children}</View>
 }

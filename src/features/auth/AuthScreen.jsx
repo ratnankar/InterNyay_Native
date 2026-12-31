@@ -8,7 +8,7 @@ import { useApp } from '../../context/AppContext'
 import { AUTH_PATHS, CORPORATE_AUTH_PATHS } from '../../routes/paths'
 import { getAccounts } from '../../utils/accounts'
 import { PASSWORD_HINT } from '../../utils/passwordPolicy'
-import { Badge, Button, Card, Dialog, Divider, Icon, Input, makeStyles, Notice, Press, Row, Screen, Segmented, Text, useColors } from '../../ui'
+import { Badge, Button, Card, Choices, Dialog, Divider, Field, Icon, Input, makeStyles, Notice, Press, Row, Screen, Segmented, Text, useColors } from '../../ui'
 import Brand from '../../shell/Brand'
 import { Avatar } from '../../shell/Drawer'
 import GoogleButton from './GoogleButton'
@@ -24,32 +24,30 @@ const FIELDS = {
 }
 
 const useStyles = makeStyles(c => ({
-  hero: { height: 250, overflow: 'hidden', backgroundColor: '#0a1628' },
-  brand: { position: 'absolute', left: 24, bottom: 58 },
-  sheet: { marginTop: -34, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: c.bg, padding: 20, gap: 16, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+  page: { flex: 1, backgroundColor: '#0a1628' },
+  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 15, gap: 15, maxWidth: 480 },
+  brand: { alignItems: 'center', gap: 7 },
+  corporate: { fontSize: 12, letterSpacing: 2, textTransform: 'uppercase' },
+  sheet: { borderRadius: 15, backgroundColor: c.surface, padding: 17, gap: 12, shadowColor: '#000000', shadowOpacity: 0.28, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 5 },
   or: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  account: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54 },
+  account: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
 }))
 
-export function AuthHero() {
-  const s = useStyles()
-  return (
-    <View style={s.hero}>
-      <Image source={require('../../../assets/images/auth.webp')} style={StyleSheet.absoluteFill} contentFit="cover" />
-      <LinearGradient colors={['rgba(10, 22, 40, 0.45)', 'rgba(10, 22, 40, 0.93)']} style={StyleSheet.absoluteFill} />
-      <View style={s.brand}>
-        <Brand kind="tagline" height={46} onDark />
-      </View>
-    </View>
-  )
-}
+const Backdrop = () => (
+  <>
+    <Image source={require('../../../assets/images/auth.webp')} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={3} />
+    <LinearGradient colors={['rgba(66, 62, 44, 0.86)', 'rgba(12, 36, 56, 0.9)', 'rgba(12, 32, 66, 0.93)', 'rgba(44, 76, 146, 0.93)']} style={StyleSheet.absoluteFill} />
+  </>
+)
 
 const Or = ({ children = 'or' }) => (
   <View style={useStyles().or}><View style={{ flex: 1 }}><Divider /></View><Text variant="small">{children}</Text><View style={{ flex: 1 }}><Divider /></View></View>
 )
 
-const TextLink = ({ title, onPress }) => <Text variant="smallStrong" color={useColors().goldText} onPress={onPress} accessibilityRole="link" style={{ paddingVertical: 6 }}>{title}</Text>
+const LIGHT = '#c5cfe0'
+const Plain = ({ children }) => <Text variant="caption" color={LIGHT} style={{ paddingVertical: 5 }}>{children}</Text>
+const TextLink = ({ title, onPress }) => <Text variant="smallStrong" color="#e6cf83" onPress={onPress} accessibilityRole="link" style={{ fontSize: 12, paddingVertical: 5 }}>{title}</Text>
 
 function useBusy() {
   const [busy, setBusy] = useState(false)
@@ -62,7 +60,7 @@ function Login() {
   const set = key => value => setLoginForm(f => ({ ...f, [key]: key === 'email' ? value.toLowerCase() : value }))
   return (
     <>
-      {!isCorporateRoute && !isAdminRoute && <Segmented label="Sign in as" options={TYPES} value={loginType} onChange={setLoginType} />}
+      {!isCorporateRoute && !isAdminRoute && <Field label="Sign in as"><Choices soft options={TYPES} value={loginType} onChange={setLoginType} /></Field>}
       <Input label={isAdminRoute ? 'Admin email' : 'Email'} value={loginForm.email} onChange={set('email')} placeholder={isAdminRoute ? 'admin@email.com' : 'you@email.com'} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="username" />
       <Input label="Password" secret value={loginForm.password} onChange={set('password')} placeholder="••••••••" autoComplete="current-password" textContentType="password" onSubmitEditing={() => run(handleLogin)} returnKeyType="go" />
       <Button kind="gold" title={isAdminRoute ? 'Sign In as Administrator' : 'Sign In to Practice'} busy={busy} onPress={() => run(handleLogin)} />
@@ -91,7 +89,7 @@ function Forgot() {
   return (
     <>
       <Row><Icon name="key" /><Text variant="title">Reset Your Password</Text></Row>
-      {!isCorporateRoute && <Segmented options={TYPES} value={forgotForm.accountType} onChange={set('accountType')} />}
+      {!isCorporateRoute && <Choices soft options={TYPES} value={forgotForm.accountType} onChange={set('accountType')} />}
       <Input label="Email" value={forgotForm.email} onChange={v => set('email')(v.toLowerCase())} placeholder="you@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
       {!forgotOtpSent ? <Button kind="gold" title={forgotSending ? 'Sending…' : 'Send verification code'} disabled={forgotSending} onPress={handleSendForgotOtp} /> : (
         <>
@@ -144,7 +142,7 @@ function Register() {
   }
   return (
     <>
-      {!isCorporateRoute && <Segmented options={TYPES} value={regForm.accountType} onChange={v => { cancelGooglePending(); set('accountType')(v) }} />}
+      {!isCorporateRoute && <Choices soft options={TYPES} value={regForm.accountType} onChange={v => { cancelGooglePending(); set('accountType')(v) }} />}
       {type === 'ASSOCIATE' && <Notice>Ask your advocate for the code shown on their Profile page. It links your account to their practice — you can work on their cases, clients and documents, but not see fees or transactions.</Notice>}
       {type === 'CORPORATE' && <Notice>For companies and organisations that hire advocates. You create the advocate accounts and allot cases to them. After signing up, a request for the Corporate plan is sent to the InterNyay team, who will activate it for you.</Notice>}
       {FIELDS[type].map(key => <Fragment key={key}>{field(key)}</Fragment>)}
@@ -189,42 +187,49 @@ export default function AuthScreen() {
   const paths = isCorporateRoute ? AUTH_PATHS : CORPORATE_AUTH_PATHS
   const word = authPage === 'register' ? 'registration' : 'sign in'
   return (
-    <Screen form contentStyle={{ padding: 0, gap: 0, maxWidth: 9999 }} clearance={24}>
-      <AuthHero />
-      <View style={[s.sheet, { paddingBottom: insets.bottom + 20 }]}>
-        {isAdminRoute && <Badge label="Restricted access, administrators only" color={c.critical} />}
-        {isCorporateRoute && <Badge label="Corporate Account" />}
-        {!isAdminRoute && authPage !== 'forgot' && <Segmented options={[{ value: 'login', label: 'Sign In' }, { value: 'register', label: 'Register' }]} value={authPage} onChange={setAuthPage} />}
-        {isAdminRoute && <Text variant="title">Administrator Sign In</Text>}
-        {!isAdminRoute && authPage === 'login' && saved.length > 0 && (
+    <View style={s.page}>
+      <Backdrop />
+      <Screen form clear contentStyle={[s.content, { paddingTop: insets.top + 24 }]} clearance={24}>
+        <View style={s.brand}>
+          <Brand kind="tagline" height={42} onDark />
+          {isCorporateRoute && <Text variant="smallStrong" color="#e6cf83" style={s.corporate}>Corporate Account</Text>}
+        </View>
+        <View style={s.sheet}>
+          {isAdminRoute && <Badge label="Restricted access, administrators only" color={c.critical} />}
+          {!isAdminRoute && authPage !== 'forgot' && <Segmented gold options={[{ value: 'login', label: 'Sign In' }, { value: 'register', label: 'Register' }]} value={authPage} onChange={setAuthPage} />}
+          {isAdminRoute && <Text variant="title">Administrator Sign In</Text>}
+          {!isAdminRoute && authPage === 'login' && saved.length > 0 && (
           <Card>
             <Text variant="label">Signed in on this device</Text>
             {saved.map(a => (
               <Press key={a.id} style={s.account} onPress={() => switchAccount(a.id)} label={`Continue as ${a.user?.name || a.user?.email}`}>
-                <Avatar picture={a.user?.profilePicture} size={38} />
+                <Avatar picture={a.user?.profilePicture} size={32} />
                 <View style={{ flex: 1 }}><Text variant="strong" numberOfLines={1}>{a.user?.name || 'Account'}</Text><Text variant="small" numberOfLines={1}>{a.user?.email || ''}</Text></View>
                 <Text variant="smallStrong" color={c.goldText}>Continue</Text>
               </Press>
             ))}
           </Card>
         )}
-        {!!authError && !googlePending && <Notice tone="error">{authError}</Notice>}
-        {isAdminRoute || authPage === 'login' ? <Login /> : authPage === 'forgot' ? <Forgot /> : <Register />}
-        {!isAdminRoute ? (
-          <View style={s.links}>
-            <Text variant="small" style={{ paddingVertical: 6 }}>{isCorporateRoute ? 'Not a corporate account?' : 'Registering a company or organisation?'}</Text>
-            <TextLink title={`${isCorporateRoute ? 'Advocate / Associate' : 'Corporate'} ${word}`} onPress={() => router.replace(paths[authPage] || paths.login)} />
-          </View>
-        ) : <View style={s.links}><TextLink title="Back to advocate sign in" onPress={() => router.replace('/login')} /></View>}
-        <View style={s.links}>
-          {authPage === 'register' && <Text variant="small" style={{ paddingVertical: 6 }}>By creating an account you agree to our</Text>}
-          <TextLink title="Terms of Service" onPress={() => router.push('/terms')} />
-          <Text variant="small" style={{ paddingVertical: 6 }}>{authPage === 'register' ? 'and' : '·'}</Text>
-          <TextLink title="Privacy Policy" onPress={() => router.push('/privacy')} />
-          {!isAdminRoute && <><Text variant="small" style={{ paddingVertical: 6 }}>·</Text><TextLink title="Administrator" onPress={() => router.push('/admin')} /></>}
+          {!!authError && !googlePending && <Notice tone="error">{authError}</Notice>}
+          {isAdminRoute || authPage === 'login' ? <Login /> : authPage === 'forgot' ? <Forgot /> : <Register />}
         </View>
-      </View>
-      {googlePending && <GoogleSignup />}
-    </Screen>
+        <View>
+          {!isAdminRoute ? (
+            <View style={s.links}>
+              <Plain>{isCorporateRoute ? 'Not a corporate account?' : 'Registering a company or organisation?'}</Plain>
+              <TextLink title={`${isCorporateRoute ? 'Advocate / Associate' : 'Corporate'} ${word}`} onPress={() => router.replace(paths[authPage] || paths.login)} />
+            </View>
+        ) : <View style={s.links}><TextLink title="Back to advocate sign in" onPress={() => router.replace('/login')} /></View>}
+          <View style={s.links}>
+            {authPage === 'register' && <Plain>By creating an account you agree to our</Plain>}
+            <TextLink title="Terms of Service" onPress={() => router.push('/terms')} />
+            <Plain>{authPage === 'register' ? 'and' : '·'}</Plain>
+            <TextLink title="Privacy Policy" onPress={() => router.push('/privacy')} />
+            {!isAdminRoute && <><Plain>·</Plain><TextLink title="Administrator" onPress={() => router.push('/admin')} /></>}
+          </View>
+        </View>
+        {googlePending && <GoogleSignup />}
+      </Screen>
+    </View>
   )
 }

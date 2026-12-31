@@ -3,7 +3,7 @@ import { Image } from 'react-native'
 import api from '../../services/api'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { cleanCnr } from '../../utils/text'
-import { Button, IconButton, Input, Loading, Notice, Row, Sheet, Text } from '../../ui'
+import { Button, ButtonRow, IconButton, Input, Loading, Notice, Row, Sheet, Text } from '../../ui'
 
 export function CaptchaField({ image, value, onChange, onRefresh, onSubmit, problem, busy }) {
   return (
@@ -82,8 +82,10 @@ export default function AddModeSheet({ initialCnr = '', hasCnr, onManual, onFetc
     <Sheet title="New Case" onClose={close} subtitle={step === 'choose' ? 'How do you want to add the case?' : step === 'captcha' ? `CNR ${cleanCnr(cnr)}` : ''}>
       {step === 'choose' && (
         <>
-          <Button kind="gold" icon="search" title="Add by CNR" onPress={() => setStep('cnr')} />
-          <Button icon="edit" title="Add manually" onPress={onManual} />
+          <ButtonRow>
+            <Button fill kind="gold" title="Add by CNR" onPress={() => setStep('cnr')} />
+            <Button fill title="Add manually" onPress={onManual} />
+          </ButtonRow>
           <Text variant="small">By CNR, the case details, hearing dates and orders are taken from eCourts, and the order PDFs are downloaded in the background. You type a CAPTCHA only when it cannot be read for you. Manually, you fill in the details yourself and no hearing dates or orders are brought in.</Text>
           <Text variant="small">A case of a Juvenile Justice Board has no CNR and its case number is optional: add it manually and choose the board as the court.</Text>
         </>

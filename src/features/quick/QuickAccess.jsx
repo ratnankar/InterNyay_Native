@@ -3,14 +3,17 @@ import { Linking, View } from 'react-native'
 import { useApp } from '../../context/AppContext'
 import usePersistedState from '../../hooks/usePersistedState'
 import useQuickLinks from '../../hooks/useQuickLinks'
-import { Button, Card, Columns, Empty, Icon, makeStyles, Notice, PageHeader, Row, Screen, Skeleton, Text, useColors } from '../../ui'
+import { Button, Card, Columns, Empty, Icon, makeStyles, Notice, PageHeader, radius, Row, Screen, Skeleton, Text, useColors, useLayout } from '../../ui'
 import Jurisdiction from './Jurisdiction'
 import JudgesList from './JudgesList'
 import Police from './Police'
 import { BailRoster, CourtCalendar, DutyMagistrate } from './Rosters'
 import Successor from './Successor'
 
-const useStyles = makeStyles(c => ({ icon: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.goldTint } }))
+const useStyles = makeStyles(c => ({
+  icon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.goldTint },
+  tile: { borderRadius: radius.card, justifyContent: 'space-between', gap: 14 },
+}))
 const hostOf = url => String(url).replace(/^[a-z]+:\/\//i, '').split(/[/?#]/)[0]
 
 function Links() {
@@ -27,7 +30,7 @@ function Links() {
       <Columns>
         {g.links.map(l => (
           <Card key={l.id} onPress={() => Linking.openURL(l.url).catch(() => addToast('Could not open this link', 'error'))} label={`${l.label}, opens in the browser`}>
-            <Row><View style={s.icon}><Icon name={l.icon} color={c.goldText} /></View><View style={{ flex: 1 }}><Text variant="subheading">{l.label}</Text>{!!l.description && <Text variant="small">{l.description}</Text>}<Text variant="small" color={c.onhold}>{hostOf(l.url)}</Text></View><Icon name="arrow-right" color={c.muted} size={19} /></Row>
+            <Row><View style={s.icon}><Icon name={l.icon} color={c.goldText} /></View><View style={{ flex: 1 }}><Text variant="subheading">{l.label}</Text>{!!l.description && <Text variant="small">{l.description}</Text>}<Text variant="small" color={c.onhold}>{hostOf(l.url)}</Text></View><Icon name="arrow-right" color={c.muted} /></Row>
           </Card>
         ))}
       </Columns>
@@ -49,6 +52,7 @@ const ITEMS = [
 export default function QuickAccess() {
   const c = useColors()
   const s = useStyles()
+  const { wide } = useLayout()
   const { judgeLeaveJumpQuery, setJudgeLeaveJumpQuery } = useApp()
   const [active, setActive] = usePersistedState('qa_active', null, v => v === null || ITEMS.some(m => m.id === v))
   const [jump, setJump] = useState('')
@@ -71,10 +75,11 @@ export default function QuickAccess() {
   return (
     <Screen>
       <PageHeader title="Quick Access" subtitle="Delhi District Courts — rosters & duty schedules" />
-      <Columns>
+      <Columns columns={wide ? 4 : 2}>
         {ITEMS.map(m => (
-          <Card key={m.id} onPress={() => { setJump(''); setActive(m.id) }} label={m.label}>
-            <Row><View style={s.icon}><Icon name={m.icon} size={24} color={c.goldText} /></View><View style={{ flex: 1 }}><Text variant="subheading">{m.label}</Text><Text variant="small">{m.note}</Text></View><Icon name="chevron-right" color={c.muted} /></Row>
+          <Card key={m.id} onPress={() => { setJump(''); setActive(m.id) }} label={`${m.label}, ${m.note}`} style={s.tile}>
+            <Row style={{ alignItems: 'flex-start', justifyContent: 'space-between' }}><View style={s.icon}><Icon name={m.icon} size={16} color={c.goldText} /></View><Icon name="chevron-right" size={16} color={c.goldText} /></Row>
+            <View><Text variant="heading" style={{ fontSize: 14, lineHeight: 19 }}>{m.label}</Text>{wide && <Text variant="caption">{m.note}</Text>}</View>
           </Card>
         ))}
       </Columns>

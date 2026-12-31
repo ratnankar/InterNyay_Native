@@ -6,13 +6,13 @@ import usePersistedState from '../../hooks/usePersistedState'
 import useSessionState from '../../hooks/useSessionState'
 import api from '../../services/api'
 import { nameSearchMatches, sameJudge } from '../../utils/judgeMatch'
-import { Button, Chip, Columns, Empty, Icon, makeStyles, Notice, Press, Row, SearchBar, SeeMore, Skeleton, Text, useColors } from '../../ui'
+import { Button, Chip, Columns, Empty, Icon, makeStyles, Notice, Press, Row, SearchBar, SeeMore, Skeleton, Text, Toolbar, useColors } from '../../ui'
 import JudgeCard from './JudgeCard'
 import { courtKey, districtKey, placeKey, sortByPlace } from './judgeOrder'
 import { CourtFilter, DistrictPdf, placeParams, useLoader } from './shared'
 
 const useStyles = makeStyles(c => ({
-  head: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 46, paddingHorizontal: 13, borderRadius: 12 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 34, paddingHorizontal: 13, borderRadius: 12 },
   court: { backgroundColor: c.ink },
   district: { backgroundColor: c.surface2 },
   place: { borderBottomWidth: 1, borderBottomColor: c.gold, borderRadius: 0, paddingHorizontal: 4 },
@@ -26,7 +26,7 @@ function Head({ level, title, count, open, onPress }) {
     <Press style={[s.head, s[level]]} scale={0.99} onPress={onPress} state={{ expanded: open }} label={`${title}, ${count}`}>
       <Text variant={level === 'place' ? 'strong' : 'subheading'} color={color} style={{ flex: 1 }}>{title}</Text>
       <Text variant="smallStrong" color={level === 'court' ? '#e6cf83' : c.goldText}>{count}</Text>
-      <Icon name={open ? 'chevron-down' : 'chevron-right'} size={19} color={level === 'court' ? '#fff' : c.muted} />
+      <Icon name={open ? 'chevron-down' : 'chevron-right'} size={16} color={level === 'court' ? '#fff' : c.muted} />
     </Press>
   )
 }
@@ -103,7 +103,7 @@ export default function JudgesList({ jump }) {
     <>
       <CourtFilter court={court} setCourt={setCourt} district={district} setDistrict={setDistrict} withAll />
       <DistrictPdf section="JUDGES_LIST" district={district} />
-      <SearchBar value={query} onChange={setQuery} placeholder="Search by name, designation, court or jurisdiction" />
+      <Toolbar><SearchBar value={query} onChange={setQuery} placeholder="Search by name, designation, court or jurisdiction" /></Toolbar>
       {!!(vacant > 0 || vacantOnly) && <Row><Chip label="Vacant courts" count={vacant} active={vacantOnly} onPress={() => setVacantOnly(v => !v)} /></Row>}
       {loading ? <Skeleton count={3} height={150} /> : error ? <Notice tone="error" action="Retry" onAction={() => load()}>{error}</Notice> : visible.length === 0 ? <Empty icon="scale" title="No judges found." />
         : <JudgeGroups judges={visible} courtLevel={court === 'All'} districtLevel={district === 'All'} searching={!!query.trim()} stateKey="quick_judges_closed" resetKey={`${court}|${district}|${query}|${vacantOnly}`} renderCard={j => <JudgeCard key={j.id} judge={j} />} />}

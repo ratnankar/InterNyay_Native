@@ -2,7 +2,7 @@ import { View } from 'react-native'
 import usePersistedState from '../../hooks/usePersistedState'
 import { formatDisplayDate } from '../../utils/dateUtils'
 import { PERIOD_PRESETS, periodRange } from '../../utils/txnPeriods'
-import { Card, DateField, Select } from '../../ui'
+import { Card, Chips, DateField, Row, Text, useColors } from '../../ui'
 
 export function usePeriod(prefix, initial) {
   const [period, setPeriod] = usePersistedState(`${prefix}_period`, initial, v => ['all', 'year', 'custom'].includes(v) || PERIOD_PRESETS.some(p => p.key === v))
@@ -24,17 +24,23 @@ function describe({ from, to }) {
   return to ? `Up to ${formatDisplayDate(to)}` : 'All dates'
 }
 
-export default function PeriodFilter({ filter: f, years }) {
-  const options = [...PERIOD_PRESETS.map(p => ({ value: p.key, label: p.label })), { value: 'all', label: 'All Time' }, { value: 'custom', label: 'Custom Range' }, ...years.map(y => ({ value: `year:${y}`, label: String(y), group: 'Year' }))]
+export default function PeriodFilter({ filter: f, years, children }) {
+  const c = useColors()
+  const options = [...PERIOD_PRESETS.map(p => ({ value: p.key, label: p.label })), ...years.map(y => ({ value: `year:${y}`, label: String(y) })), { value: 'custom', label: 'Custom Range' }, { value: 'all', label: 'All Time' }]
   return (
-    <Card>
-      <Select label="Period" icon="calendar" searchable={false} value={f.period === 'year' ? `year:${f.year}` : f.period} options={options} onChange={f.choose} hint={`Showing ${describe(f.range)}`} />
+    <Card style={{ overflow: 'hidden' }}>
+      {children}
+      <View style={{ gap: 5 }}>
+        <Text variant="label" color={c.muted}>Period</Text>
+        <Chips filter inCard options={options} value={f.period === 'year' ? `year:${f.year}` : f.period} onChange={f.choose} />
+      </View>
       {f.period === 'custom' && (
-        <View style={{ gap: 12 }}>
-          <DateField label="From" value={f.from} max={f.to || undefined} onChange={f.setFrom} />
-          <DateField label="To" value={f.to} min={f.from || undefined} onChange={f.setTo} />
-        </View>
+        <Row gap={8}>
+          <View style={{ flex: 1 }}><DateField label="From" value={f.from} max={f.to || undefined} onChange={f.setFrom} /></View>
+          <View style={{ flex: 1 }}><DateField label="To" value={f.to} min={f.from || undefined} onChange={f.setTo} /></View>
+        </Row>
       )}
+      <Text variant="small">Showing {describe(f.range)}</Text>
     </Card>
   )
 }

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { APPLICATION_CHOICES, isValidCnr, resolveApplicationType } from '../../components/misc/miscUtils'
+import { APPLICATION_CHOICES, isValidCnr, isMiscCaseNo, resolveApplicationType, splitApplicationType } from '../../components/misc/miscUtils'
 import { hasNamedDistricts, useDefaultCourt } from '../../constants/courts'
 import { MISC_TYPE_MANUAL } from '../../constants/data'
 import { useApp } from '../../context/AppContext'
 import api from '../../services/api'
+import { hasCorporatePanelClient } from '../../utils/caseClients'
 import { cnrCaseTitle, cnrDetailToForm } from '../../utils/cnrPrefill'
 import { formatDate } from '../../utils/dateUtils'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { cleanCnr } from '../../utils/text'
-import { Button, DateField, HearingDateField, Input, Segmented, Select, Sheet } from '../../ui'
+import { Button, Choices, DateField, HearingDateField, InfoGrid, Input, Select, Sheet } from '../../ui'
 import AddModeSheet from '../cases/CnrLookup'
 import CourtFields from '../cases/CourtFields'
 import { FileField } from './FileSection'
@@ -16,23 +17,56 @@ import { CasePick, ClientPick } from './RecordPick'
 
 const blank = () => ({
   mode: 'EXISTING', caseId: null, linkedCaseId: null, clientId: null, caseTitle: '', caseNo: '', cnrNo: '', court: '', district: '', courtNo: '', building: '', floor: '',
-  applicationChoice: '', applicationCustom: '', filingDate: formatDate(new Date()), hearingDate: '',
+  applicationChoice: '', applicationCustom: '', fileNo: null, filingDate: formatDate(new Date()), hearingDate: '',
 })
 
-export default function AddApplication({ onClose, onCreated }) {
+function fetchedFields(detail, cnr, token) {
+  const d = cnrDetailToForm(detail)
+  const at = key => (d.court ? d[key] || '' : '')
+  return {
+    cnr: cleanCnr(cnr), token: detail.decisionDate || /dispos/i.test(detail.status || '') ? '' : token || '', caseTitle: cnrCaseTitle(detail) || '', caseNo: detail.caseNo || '',
+    court: d.court || '', district: at('district'), courtNo: at('courtNo'), building: at('building'), floor: at('floor'), filingDate: detail.filingDate || '', hearingDate: detail.nextHearing || '',
+  }
+}
+
+function formFields(next, f) {
+  const { court, district, courtNo, building, floor } = next
+  return { caseTitle: next.caseTitle || f.caseTitle, caseNo: next.caseNo || f.caseNo, filingDate: next.filingDate || f.filingDate, hearingDate: next.hearingDate || f.hearingDate, ...(court ? { court, district, courtNo, building, floor } : {}) }
+}
+
+function openingForm(initial) {
+  const form = blank()
+  if (!initial) return form
+  const { detail } = initial
+  const type = isMiscCaseNo(detail.caseNo) ? String(detail.caseType || '').trim() : ''
+  const { choice, custom } = type ? splitApplicationType(type) : { choice: '', custom: '' }
+  return { ...form, ...formFields(fetchedFields(detail, detail.cnr, ''), form), mode: 'NEW', cnrNo: detail.cnr, applicationChoice: choice, applicationCustom: custom }
+}
+
+export default function AddApplication({ initial, onClose, onCreated }) {
   const { cases, clients, setCases, bumpHearings, addToast, setShowAddClient } = useApp()
   const preferred = useDefaultCourt()
-  const [form, setForm] = useState(blank)
+  const [form, setForm] = useState(() => openingForm(initial))
   const [files, setFiles] = useState([])
   const [saving, setSaving] = useState(false)
   const [looking, setLooking] = useState('')
-  const [fetched, setFetched] = useState(null)
+  const [fetched, setFetched] = useState(() => (initial ? fetchedFields(initial.detail, initial.detail.cnr, initial.token) : null))
+  const [nextFileNo, setNextFileNo] = useState('')
   const start = useRef(JSON.stringify(form))
-  const asked = useRef('')
+  const asked = useRef(initial ? cleanCnr(initial.detail.cnr) : '')
   const prefilled = useRef(false)
   const waiting = useRef(null)
   const set = patch => setForm(f => ({ ...f, ...patch }))
   const isNew = form.mode === 'NEW'
+  const chosenCase = cases.find(c => Number(c.id) === Number(form.caseId))
+  const panelClient = hasCorporatePanelClient(clients.filter(c => Number(c.id) === Number(form.clientId)))
+  const fileNo = form.fileNo ?? (panelClient ? '' : nextFileNo)
+
+  useEffect(() => {
+    let alive = true
+    api.cases.fileNumbers().then(res => { if (alive && res?.nextNumber) setNextFileNo(String(res.nextNumber)) }).catch(() => {})
+    return () => { alive = false }
+  }, [])
   const type = resolveApplicationType(form.applicationChoice, form.applicationCustom)
 
   useEffect(() => {
@@ -60,6 +94,8 @@ export default function AddApplication({ onClose, onCreated }) {
       if (fetched && next !== fetched.cnr) {
         if (f.caseTitle === fetched.caseTitle) patch.caseTitle = ''
         if (f.caseNo === fetched.caseNo) patch.caseNo = ''
+        if (fetched.filingDate && f.filingDate === fetched.filingDate) patch.filingDate = formatDate(new Date())
+        if (f.hearingDate === fetched.hearingDate) patch.hearingDate = ''
         if (fetched.court && f.court === fetched.court && f.district === fetched.district) Object.assign(patch, { court: preferred.court || '', district: preferred.court ? preferred.district : '', courtNo: '', building: '', floor: '' })
       }
       return { ...f, ...patch }
@@ -68,11 +104,10 @@ export default function AddApplication({ onClose, onCreated }) {
     if (next !== asked.current) asked.current = ''
     if (isValidCnr(next) && next !== asked.current && next !== fetched?.cnr) { asked.current = next; setLooking(next) }
   }
-  function onFetched(detail) {
-    const d = cnrDetailToForm(detail)
-    const next = { caseTitle: cnrCaseTitle(detail) || '', caseNo: detail.caseNo || '', court: d.court || '', district: d.court ? d.district || '' : '', courtNo: d.court ? d.courtNo || '' : '', building: d.court ? d.building || '' : '', floor: d.court ? d.floor || '' : '' }
-    setForm(f => ({ ...f, caseTitle: next.caseTitle || f.caseTitle, caseNo: next.caseNo || f.caseNo, ...(next.court ? { court: next.court, district: next.district, courtNo: next.courtNo, building: next.building, floor: next.floor } : {}) }))
-    setFetched({ cnr: looking, ...next })
+  function onFetched(detail, token) {
+    const next = fetchedFields(detail, looking, token)
+    setForm(f => ({ ...f, ...formFields(next, f) }))
+    setFetched(next)
     setLooking('')
   }
   function problem() {
@@ -98,11 +133,12 @@ export default function AddApplication({ onClose, onCreated }) {
     const issue = problem()
     if (issue) { addToast(issue, 'error'); return }
     setSaving(true)
+    const lookupToken = isNew && fetched?.cnr === cleanCnr(form.cnrNo) ? fetched.token : ''
     let app
     try {
       const own = value => (isNew ? value : null)
       app = await api.miscApplications.create({
-        caseMode: form.mode, caseId: isNew ? null : form.caseId, clientId: own(form.clientId), caseTitle: own(form.caseTitle.trim()), caseNo: own(form.caseNo.trim() || null), cnrNo: own(form.cnrNo.trim() || null),
+        caseMode: form.mode, caseId: isNew ? null : form.caseId, clientId: own(form.clientId), caseTitle: own(form.caseTitle.trim()), caseNo: own(form.caseNo.trim() || null), cnrNo: own(form.cnrNo.trim() || null), fileNo: own(fileNo.trim() || null), lookupToken: lookupToken || null,
         court: own(form.court), district: own(form.district), courtNo: own(form.courtNo || null), building: own(form.building || null), floor: own(form.floor || null), linkedCaseId: own(form.linkedCaseId),
         applicationType: type, filingDate: form.filingDate || null, hearingDate: form.hearingDate || null,
       })
@@ -116,8 +152,8 @@ export default function AddApplication({ onClose, onCreated }) {
       try { app = await api.miscApplications.uploadDoc(app.id, files[0], 'APPLICATION') } catch { note = 'Application added, but the file could not be uploaded. Open it to add it again.' }
     }
     if (isNew) await addNewCase(app)
-    if (form.hearingDate) bumpHearings(app.caseId)
-    if (isNew && app.portalSynced) {
+    if (form.hearingDate || lookupToken) bumpHearings(app.caseId)
+    if (isNew && app.portalSynced && !(lookupToken && app.hearings?.length)) {
       try {
         await api.cases.refreshHearing(app.caseId)
         app = await api.miscApplications.get(app.id)
@@ -134,8 +170,9 @@ export default function AddApplication({ onClose, onCreated }) {
   return (
     <Sheet title="Add Application" tall onClose={onClose} onSave={save} dirty={JSON.stringify(form) !== start.current || files.length > 0}
       footer={<><Button fill title="Cancel" disabled={saving} onPress={onClose} /><Button fill kind="gold" title="Add Application" busy={saving} onPress={save} /></>}>
-      <Segmented options={[{ value: 'EXISTING', label: 'Existing case' }, { value: 'NEW', label: 'New case' }]} value={form.mode} onChange={mode => set({ mode })} />
-      {!isNew && <CasePick required value={form.caseId} onChange={caseId => set({ caseId, hearingDate: '' })} hint={cases.length ? '' : 'You have no cases yet. Use New case to add the application with its case.'} />}
+      <Choices options={[{ value: 'EXISTING', label: 'Existing case' }, { value: 'NEW', label: 'New application' }]} value={form.mode} onChange={mode => set({ mode })} />
+      {!isNew && <CasePick required value={form.caseId} onChange={caseId => set({ caseId, hearingDate: '' })} hint={cases.length ? '' : 'You have no cases yet. Use New application to add the application with its case.'} />}
+      {!isNew && !!chosenCase && <InfoGrid rows={[{ label: 'File number', value: chosenCase.fileNo || '—', wide: true }]} />}
       {isNew && (
         <>
           <ClientPick required value={form.clientId} onChange={clientId => set({ clientId })} />
@@ -143,6 +180,7 @@ export default function AddApplication({ onClose, onCreated }) {
           <Input label="CNR number" value={form.cnrNo} onChange={changeCnr} maxLength={24} placeholder="16-character CNR" autoCapitalize="characters" autoCorrect={false} hint={fetched ? 'Details taken from eCourts. Check them before adding.' : 'The case details are read from eCourts once the CNR is complete.'} />
           <Input label="Case title" required multiline rows={2} value={form.caseTitle} onChange={caseTitle => set({ caseTitle })} maxLength={500} placeholder="e.g. Ramesh Kumar vs State" />
           <Input label="Case number" value={form.caseNo} onChange={caseNo => set({ caseNo })} maxLength={255} placeholder="e.g. CC 1234/2026" />
+          <Input label="File number" value={fileNo} onChange={v => set({ fileNo: v })} maxLength={255} placeholder="No file number" hint={panelClient ? 'Type the file number of this client.' : 'Next free number. Change it, or leave it empty for none.'} />
           <CasePick label="Linked case (optional)" value={form.linkedCaseId} onChange={linkedCaseId => set({ linkedCaseId })} />
           <CourtFields form={form} patch={set} />
         </>

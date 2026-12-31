@@ -7,8 +7,8 @@ import { documentTitle, documentTypeLabel, evidenceTitle, isEvidenceDocument, is
 import { Button, ButtonRow, Card, Icon, IconButton, makeStyles, Row, Text, useColors } from '../../ui'
 
 const useStyles = makeStyles(c => ({
-  icon: { width: 42, height: 42, borderRadius: 11, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
-  flat: { gap: 8, paddingVertical: 6 },
+  icon: { width: 32, height: 32, borderRadius: 8, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
+  flat: { gap: 7, paddingVertical: 4 },
 }))
 
 const TINT = { pdf: 'critical', word: 'onhold', sheet: 'active', image: 'pending' }
@@ -27,12 +27,12 @@ export default function DocRow({ doc, onDelete, flat, compact }) {
   const body = (
     <>
       <Row style={{ alignItems: 'flex-start' }}>
-        <View style={s.icon}><Icon name={icon} size={23} color={c[TINT[icon]] || c.muted} /></View>
+        <View style={s.icon}><Icon name={icon} size={17} color={c[TINT[icon]] || c.muted} /></View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="strong">{title}</Text>
-          <Text variant="small">{[label, doc.size || 'Unknown size', doc.date && formatDisplayDate(String(doc.date).slice(0, 10))].filter(Boolean).join(' • ')}</Text>
+          <Text variant="caption">{[label, doc.size || 'Unknown size', doc.date && formatDisplayDate(String(doc.date).slice(0, 10))].filter(Boolean).join(' • ')}</Text>
         </View>
-        {!isOrderDocument(doc) && <IconButton small icon="edit" label={`Rename ${title}`} color={c.muted} size={18} onPress={() => setRenameDocTarget({ ...doc, _edit: true })} />}
+        {!isOrderDocument(doc) && <IconButton small icon="edit" label={`Rename ${title}`} color={c.muted} size={15} onPress={() => setRenameDocTarget({ ...doc, _edit: true })} />}
       </Row>
       <ButtonRow>
         <Button fill small icon="eye" title="Open" onPress={() => handleViewDocument(doc)} />

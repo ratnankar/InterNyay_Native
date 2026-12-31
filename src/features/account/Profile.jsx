@@ -14,7 +14,7 @@ import { confirmDialog } from '../../utils/confirmDialog'
 import { formatDisplayDate } from '../../utils/dateUtils'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { PASSWORD_HINT } from '../../utils/passwordPolicy'
-import { Button, ButtonRow, Card, Chips, Divider, Field, InfoGrid, Input, Notice, PageHeader, PinInput, Row, Screen, Sheet, Split, Text, Toggle, useColors } from '../../ui'
+import { Button, ButtonRow, Card, Chips, Divider, Field, Icon, InfoGrid, Input, Notice, PageHeader, PinInput, Press, Row, Screen, Sheet, Split, Text, Toggle, useColors } from '../../ui'
 import { ZoomImage } from '../../ui/FileViewer'
 import CourtPicker from '../auth/CourtPicker'
 import { googleEnabled } from '../auth/google'
@@ -284,15 +284,16 @@ export default function Profile({ extra }) {
       <Split left={(
         <>
           <Card>
-            <Row gap={15}>
-              <Pressable onPress={() => (user?.profilePicture ? setPhoto(true) : picker.open())} accessibilityRole="button" accessibilityLabel={user?.profilePicture ? 'View profile photo' : 'Upload a profile photo'}><Avatar picture={user?.profilePicture} size={82} /></Pressable>
-              <View style={{ flex: 1, gap: 3 }}><Text variant="title">{user?.name || role}</Text><Text variant="small">{user?.email}</Text></View>
+            <Row gap={12}>
+              <Pressable onPress={() => (user?.profilePicture ? setPhoto(true) : picker.open())} accessibilityRole="button" accessibilityLabel={user?.profilePicture ? 'View profile photo' : 'Upload a profile photo'}><Avatar picture={user?.profilePicture} size={48} /></Pressable>
+              <View style={{ flex: 1, gap: 1 }}><Text variant="title">{user?.name || role}</Text><Text variant="small">{user?.email}</Text></View>
+              <Press onPress={startEditProfile} hitSlop={6} label="Edit profile" style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center' }}><Icon name="edit" size={15} color="#0a1628" /></Press>
             </Row>
-            <InfoGrid rows={[...fields.map(([label, key]) => ({ label, value: user?.[key] || '—', wide: ['specialization', 'chamber'].includes(key) })), { label: 'Email', value: user?.email || '—', wide: true }]} />
+            <Divider />
+            <InfoGrid rows={fields.flatMap(([label, key]) => [{ label, value: user?.[key] || '—', wide: key === 'name' }, key === 'name' && { label: 'Email', value: user?.email || '—', wide: true }])} />
             <ButtonRow>
-              <Button small grow icon="edit" title="Edit Profile" onPress={startEditProfile} />
-              <Button small grow icon="camera-photo" title={user?.profilePicture ? 'Change photo' : 'Add photo'} onPress={picker.open} />
-              {!!user?.profilePicture && <Button small grow title="Remove photo" onPress={() => handleUpdateProfilePicture('')} />}
+              <Button small icon="camera-photo" title={user?.profilePicture ? 'Change photo' : 'Add photo'} onPress={picker.open} />
+              {!!user?.profilePicture && <Button small title="Remove photo" onPress={() => handleUpdateProfilePicture('')} />}
             </ButtonRow>
           </Card>
           {extra}

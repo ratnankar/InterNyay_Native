@@ -7,7 +7,7 @@ import useSeeMore from '../../hooks/useSeeMore'
 import useSessionState from '../../hooks/useSessionState'
 import { confirmDialog } from '../../utils/confirmDialog'
 import { formatDay, isPastDate } from '../../utils/dateUtils'
-import { Badge, Button, Card, Check, Chips, Columns, DateField, Divider, Empty, Icon, IconButton, Input, LinkText, PageHeader, Press, Row, Screen, SearchBar, SeeMore, Select, Sheet, Stat, Stats, Text, useColors } from '../../ui'
+import { Badge, Button, Card, Check, Chips, Columns, DateField, Divider, Empty, Icon, IconButton, Input, LinkText, PageHeader, Press, Row, Screen, SearchBar, SeeMore, Select, Sheet, Stat, Stats, Text, Toolbar, useColors } from '../../ui'
 import { CasePick } from '../misc/RecordPick'
 
 const GENERAL = 'General'
@@ -117,13 +117,21 @@ export default function Todos() {
     <Screen form>
       <PageHeader title="To-Do List" subtitle="Manage tasks and action items"><Button kind="gold" icon="plus" title="Add Task" onPress={() => setForm({})} /></PageHeader>
       <Stats><Stat label="Total" value={todos.length} /><Stat label="Pending" value={pending} tone={c.pending} /><Stat label="Completed" value={done} tone={c.active} /></Stats>
-      <SearchBar value={search} onChange={setSearch} placeholder="Search tasks" />
-      <Chips filter options={['All', 'Pending', 'Completed']} value={status} onChange={setStatus} />
-      <Row gap={8}>
-        <View style={{ flex: 1 }}><Select compact title="Category" value={chosen} onChange={setChosen} options={[{ value: 'All', label: `All Tasks (${base.length})` }, ...list.map(x => ({ value: x.name, label: `${x.name} (${x.count})` }))]} /></View>
-        <View style={{ flex: 1 }}><Select compact title="Sort by" value={sortBy} onChange={setSortBy} options={[{ value: 'date', label: 'Newest First' }, { value: 'oldest', label: 'Oldest First' }, { value: 'dueDate', label: 'Due Date' }]} /></View>
-        <IconButton bordered icon="tag" label="Manage categories" onPress={() => setManaging(true)} />
-      </Row>
+      <Toolbar>
+        <SearchBar value={search} onChange={setSearch} placeholder="Search tasks…" />
+        <Row gap={8}>
+          <View style={{ flex: 1 }}><Select compact title="Status" value={status} onChange={setStatus} options={['All', 'Pending', 'Completed']} /></View>
+          <View style={{ flex: 1 }}><Select compact title="Sort by" value={sortBy} onChange={setSortBy} options={[{ value: 'date', label: 'Newest First' }, { value: 'oldest', label: 'Oldest First' }, { value: 'dueDate', label: 'Due Date' }]} /></View>
+        </Row>
+      </Toolbar>
+      <Card style={{ overflow: 'hidden', borderRadius: 13 }}>
+        <Row gap={7}>
+          <Text variant="subheading" color={c.muted}>Categories</Text>
+          <View style={{ flex: 1, alignItems: 'flex-start' }}><Badge label={list.length} /></View>
+          <Button small title="+ Add" label="Add or remove categories" onPress={() => setManaging(true)} />
+        </Row>
+        <Chips filter inCard gold value={chosen} onChange={setChosen} options={[{ value: 'All', label: 'All Tasks', count: base.length, icon: 'folders' }, ...list.map(x => ({ value: x.name, label: x.name, count: x.count, icon: x.name === GENERAL ? 'pin' : 'tag' }))]} />
+      </Card>
       {rows.length === 0 && <Empty icon="check" title={todos.length === 0 ? 'No tasks yet' : 'No matching tasks'} note={todos.length === 0 ? 'Add a task to keep track of your work.' : 'No tasks match your filters.'} action={todos.length === 0 ? 'Add Task' : ''} onAction={() => setForm({})} />}
       <Columns>
         {visible.map(t => {
@@ -131,25 +139,26 @@ export default function Todos() {
           const linked = byId.get(t.caseId)
           const overdue = !complete && isPastDate(String(t.dueDate || '').slice(0, 10))
           return (
-            <Card key={t.id}>
-              <Check checked={complete} label={t.title} onChange={() => updateTodo(t.id, { status: complete ? 'Pending' : 'Completed' })}><Text variant="subheading" color={complete ? c.muted : c.text} style={[{ flex: 1 }, complete && { textDecorationLine: 'line-through' }]}>{t.title}</Text></Check>
-              <View style={{ gap: 9, paddingLeft: 35, marginTop: -6 }}>
-                {!!t.description && <LinkText text={t.description} />}
+            <Card key={t.id} style={[{ borderRadius: 13, gap: 7 }, complete && { backgroundColor: c.surface2 }]}>
+              <Check checked={complete} label={t.title} onChange={() => updateTodo(t.id, { status: complete ? 'Pending' : 'Completed' })}><Text variant="heading" color={complete ? c.muted : c.text} style={[{ flex: 1, fontSize: 14 }, complete && { textDecorationLine: 'line-through' }]}>{t.title}</Text></Check>
+              <View style={{ gap: 7, paddingLeft: 28, marginTop: -5 }}>
+                {!!t.description && <LinkText variant="small" text={t.description} />}
                 <Row wrap gap={6}><Badge label={t.status} color={complete ? '#0F6E56' : '#B7791F'} />{chosen === 'All' && <Badge label={categoryOf(t)} />}</Row>
-                {linked && (
-                  <Press role="link" scale={0.99} hitSlop={5} label={`Open case ${linked.title}`} onPress={() => router.push(`/cases/${linked.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Icon name="clip" size={16} color={c.muted} />
-                    <Text variant="smallStrong" color={c.onhold} numberOfLines={2} style={{ flex: 1 }}>{linked.title}</Text>
-                  </Press>
-                )}
+                <Row wrap gap={9} style={{ rowGap: 5 }}>
+                  {linked && (
+                    <Press role="link" scale={0.99} hitSlop={5} label={`Open case ${linked.title}`} onPress={() => router.push(`/cases/${linked.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', borderWidth: 1, borderColor: c.line, borderRadius: 11, paddingHorizontal: 8, paddingVertical: 2 }}>
+                      <Icon name="clip" size={12} color={c.muted} />
+                      <Text variant="smallStrong" numberOfLines={1} style={{ fontSize: 12, flexShrink: 1 }}>{linked.title}</Text>
+                    </Press>
+                  )}
+                  {!!t.dueDate && <Row gap={5}><Icon name="calendar" size={12} color={overdue ? c.critical : c.muted} /><Text variant={overdue ? 'smallStrong' : 'caption'} color={overdue ? c.critical : c.muted} style={{ fontSize: 12 }}>{formatDay(t.dueDate)}</Text></Row>}
+                </Row>
               </View>
               <View style={{ flexGrow: 1, justifyContent: 'flex-end', gap: 4 }}>
                 <Divider />
-                <Row gap={6} style={{ marginBottom: -8 }}>
-                  <Icon name="calendar" size={17} color={overdue ? c.critical : c.muted} />
-                  <Text variant={overdue ? 'smallStrong' : 'small'} color={overdue ? c.critical : undefined} style={{ flex: 1 }}>{t.dueDate ? `${overdue ? 'Overdue since' : 'Due'} ${formatDay(t.dueDate)}` : 'No due date'}</Text>
-                  <IconButton small icon="edit" size={19} label={`Edit ${t.title}`} onPress={() => setForm({ todo: t })} />
-                  <IconButton small icon="trash" size={19} color={c.critical} label={`Delete ${t.title}`} onPress={() => deleteTodo(t.id)} />
+                <Row gap={6} style={{ marginBottom: -7, justifyContent: 'flex-end' }}>
+                  <IconButton small icon="edit" size={16} label={`Edit ${t.title}`} onPress={() => setForm({ todo: t })} />
+                  <IconButton small icon="trash" size={16} color={c.critical} label={`Delete ${t.title}`} onPress={() => deleteTodo(t.id)} />
                 </Row>
               </View>
             </Card>

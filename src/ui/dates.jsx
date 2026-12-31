@@ -11,18 +11,18 @@ import Text from './Text'
 import { FONT, makeStyles, radius, useColors } from './theme'
 
 const useStyles = makeStyles(c => ({
-  box: { minHeight: 48, borderRadius: radius.md, borderWidth: 1.2, borderColor: c.input, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', paddingLeft: 13, paddingRight: 8, gap: 9 },
-  opener: { flex: 1, minHeight: 45, flexDirection: 'row', alignItems: 'center', gap: 9, paddingRight: 5 },
-  value: { flex: 1, fontSize: 16 },
+  box: { minHeight: 38, borderRadius: radius.md, borderWidth: 1, borderColor: c.input, backgroundColor: c.surfaceAlt, flexDirection: 'row', alignItems: 'center', paddingLeft: 11, paddingRight: 5, gap: 8 },
+  opener: { flex: 1, minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 5 },
+  value: { flex: 1, fontSize: 14.5 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   dow: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 6 },
-  cell: { width: `${100 / 7}%`, height: 46, alignItems: 'center', justifyContent: 'center' },
-  day: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  cell: { width: `${100 / 7}%`, height: 40, alignItems: 'center', justifyContent: 'center' },
+  day: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   today: { borderWidth: 1.4, borderColor: c.gold },
-  selected: { backgroundColor: c.ink },
+  selected: { backgroundColor: c.gold },
   years: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  year: { width: '23%', minHeight: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface, borderWidth: 1, borderColor: c.line },
+  year: { width: '23%', minHeight: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface, borderWidth: 1, borderColor: c.line },
 }))
 
 const startOfMonth = value => {
@@ -54,13 +54,13 @@ function MonthPicker({ value, onPick, dayState, min, max }) {
         <View style={s.years}>
           {Array.from({ length: 24 }, (_, i) => now + 3 - i).map(y => (
             <Pressable key={y} style={[s.year, y === year && s.selected]} onPress={() => { setView(new Date(y, month, 1)); setYears(false) }}>
-              <Text variant="strong" color={y === year ? '#fff' : c.text}>{y}</Text>
+              <Text variant="strong" color={y === year ? c.navy : c.text}>{y}</Text>
             </Pressable>
           ))}
         </View>
       ) : (
         <View style={s.grid}>
-          {WEEKDAYS.map((d, i) => <View key={d} style={s.dow}><Text variant="smallStrong" color={i === 0 ? c.critical : c.muted}>{d}</Text></View>)}
+          {WEEKDAYS.map((d, i) => <View key={d} style={s.dow}><Text variant="smallStrong" color={i === 0 ? c.sunday : c.muted}>{d}</Text></View>)}
           {Array.from({ length: getFirstDayOfMonth(year, month) }, (_, i) => <View key={`e${i}`} style={s.cell} />)}
           {Array.from({ length: getDaysInMonth(year, month) }, (_, i) => {
             const ds = formatDate(new Date(year, month, i + 1))
@@ -71,9 +71,9 @@ function MonthPicker({ value, onPick, dayState, min, max }) {
               <Pressable key={ds} style={s.cell} disabled={!!off} onPress={() => onPick(ds)} accessibilityRole="button" accessibilityState={{ selected: on, disabled: !!off }}
                 accessibilityLabel={`${formatDisplayDate(ds)}${note ? `, ${note}` : ''}`}>
                 <View style={[s.day, ds === today && s.today, on && s.selected, full && { backgroundColor: c.criticalTint }]}>
-                  <Text style={{ fontFamily: on ? FONT.bold : FONT.semi, fontSize: 15.5 }}
-                    color={on ? '#fff' : off ? c.faint : isSunday(ds) ? c.critical : c.text}>{i + 1}</Text>
-                  {!!crossed && <View style={{ position: 'absolute' }}><Icon name="close" size={36} color="rgba(198, 40, 40, 0.42)" /></View>}
+                  <Text style={{ fontFamily: on ? FONT.bold : FONT.body, fontSize: 14 }}
+                    color={on ? c.navy : off ? c.faint : isSunday(ds) ? c.sunday : c.text}>{i + 1}</Text>
+                  {!!crossed && <View style={{ position: 'absolute' }}><Icon name="close" size={30} color="rgba(198, 40, 40, 0.42)" /></View>}
                 </View>
               </Pressable>
             )
@@ -94,7 +94,7 @@ export function DateField({ label, required, hint, error, side, value, onChange,
       <View style={[s.box, error && { borderColor: c.critical }, disabled && { opacity: 0.6 }]}>
         <Press style={s.opener} scale={0.985} disabled={disabled} onPress={() => setOpen(true)} label={`${label || placeholder}${value ? `, ${formatDisplayDate(value)}` : ''}`}>
           <Text style={s.value} color={value ? c.text : c.faint}>{value ? formatDisplayDate(value) : placeholder}</Text>
-          <Icon name="calendar" color={c.muted} />
+          <Icon name="calendar" size={16} color={c.muted} />
         </Press>
         {clearable && !!value && !disabled && <IconButton small icon="close" label="Clear date" onPress={() => onChange('')} />}
       </View>
@@ -139,7 +139,7 @@ export function TimeField({ label, value, onChange, required }) {
     if (open && m) { setHour(Number(m[1])); setMinute(Number(m[2])) }
   }, [open, value])
   const cell = (on, text, press) => (
-    <Pressable key={text} style={[s.year, on && s.selected]} onPress={press} accessibilityRole="button" accessibilityState={{ selected: on }}><Text variant="strong" color={on ? '#fff' : c.text}>{text}</Text></Pressable>
+    <Pressable key={text} style={[s.year, on && s.selected]} onPress={press} accessibilityRole="button" accessibilityState={{ selected: on }}><Text variant="strong" color={on ? c.navy : c.text}>{text}</Text></Pressable>
   )
   return (
     <Field label={label} required={required}>

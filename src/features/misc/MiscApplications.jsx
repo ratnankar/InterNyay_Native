@@ -9,7 +9,7 @@ import usePersistedState from '../../hooks/usePersistedState'
 import useSessionState from '../../hooks/useSessionState'
 import api from '../../services/api'
 import { getErrorMessage } from '../../utils/errorMessages'
-import { Button, Cell, Chips, Empty, NAV_CLEARANCE, PAGE_MAX, PAGE_PAD, PageHeader, readable, SearchBar, Segmented, Skeleton, useColors, useLayout, useScrollTop } from '../../ui'
+import { Button, Cell, Chips, Empty, NAV_CLEARANCE, PAGE_MAX, PAGE_PAD, PageHeader, readable, SearchBar, Skeleton, Tabs, Toolbar, useColors, useLayout, useScrollTop } from '../../ui'
 import AddApplication from './AddApplication'
 import ApplicationSheet from './ApplicationSheet'
 import { ApplicationCard, MediationCard, TINTS } from './cards'
@@ -19,14 +19,14 @@ import usePagedList from './usePagedList'
 
 const VIEWS = {
   applications: {
-    source: api.miscApplications, store: 'misc', disposed: MISC_DISPOSED, pending: MISC_PENDING, add: 'Add Application', noun: 'applications', placeholder: 'Search by application, case, number or client',
+    source: api.miscApplications, store: 'misc', disposed: MISC_DISPOSED, pending: MISC_PENDING, add: 'Add Application', noun: 'applications', placeholder: 'Search by application, case, case or file number, or client…',
     subtitle: 'Applications filed in your cases, with their hearing dates, orders and documents',
     status: [['', 'All', 'all'], [MISC_PENDING, 'Pending', 'pending'], [MISC_DISPOSED, 'Disposed Off', 'disposed']],
     outcome: [['', 'All', 'disposed'], [MISC_ALLOWED, 'Allowed', 'allowed'], [MISC_DISALLOWED, 'Disallowed', 'disallowed'], [MISC_WITHDRAWN, 'Withdrawn', 'withdrawn']],
     count: (counts, key) => counts[key] ?? 0,
   },
   mediations: {
-    source: api.mediations, store: 'mediation', disposed: MEDIATION_DISPOSED, pending: MEDIATION_PENDING, add: 'Add Mediation', noun: 'mediations', placeholder: 'Search by title, case, client or mediator',
+    source: api.mediations, store: 'mediation', disposed: MEDIATION_DISPOSED, pending: MEDIATION_PENDING, add: 'Add Mediation', noun: 'mediations', placeholder: 'Search by title, case, client or mediator…',
     subtitle: 'Mediations with their hearing dates, mediators, outcomes and documents',
     status: [['', 'All', 'all'], [MEDIATION_PENDING, 'Pending', 'pending'], [MEDIATION_DISPOSED, 'Disposed Off', 'disposed']],
     outcome: [['', 'All', 'disposed'], [MEDIATION_SETTLED, 'Settled', 'settled'], [MEDIATION_FAILED, 'Failed', 'failed']],
@@ -73,16 +73,16 @@ function RecordList({ name, wanted, header }) {
   const filtered = !!search || !!status
   return (
     <>
-      <FlatList key={columns} ref={top.ref} onScroll={top.onScroll} scrollEventThrottle={64} data={list.items} numColumns={columns} columnWrapperStyle={columns > 1 ? { gap: 12 } : undefined} keyExtractor={x => String(x.id)} style={{ backgroundColor: c.bg }}
-        contentContainerStyle={{ padding: PAGE_PAD, gap: 12, paddingBottom: insets.bottom + NAV_CLEARANCE, width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center' }} keyboardShouldPersistTaps="handled"
+      <FlatList key={columns} ref={top.ref} onScroll={top.onScroll} scrollEventThrottle={64} data={list.items} numColumns={columns} columnWrapperStyle={columns > 1 ? { gap: 10 } : undefined} keyExtractor={x => String(x.id)} style={{ backgroundColor: c.bg }}
+        contentContainerStyle={{ padding: PAGE_PAD, gap: 10, paddingBottom: insets.bottom + NAV_CLEARANCE, width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center' }} keyboardShouldPersistTaps="handled"
         onEndReached={list.more} onEndReachedThreshold={0.6} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await list.reload(); setRefreshing(false) }} tintColor={c.gold} colors={[c.gold]} />}
         renderItem={({ item }) => <Cell columns={columns}>{apps ? <ApplicationCard app={item} onOpen={setOpenId} onUpdate={setUpdating} /> : <MediationCard mediation={item} onOpen={setOpenId} />}</Cell>}
         ListHeaderComponent={(
-          <View style={{ gap: 14 }}>
+          <View style={{ gap: 11 }}>
             {header(v, () => setAdding(true))}
             <Chips filter options={chips(v.status)} value={status} onChange={x => { setStatus(x); if (x !== v.disposed) setOutcome('') }} />
             {status === v.disposed && <Chips filter options={chips(v.outcome)} value={outcome} onChange={setOutcome} />}
-            <SearchBar value={search} onChange={setSearch} placeholder={v.placeholder} />
+            <Toolbar><SearchBar value={search} onChange={setSearch} placeholder={v.placeholder} /></Toolbar>
           </View>
         )}
         ListFooterComponent={list.loading && list.items.length > 0 ? <ActivityIndicator color={c.gold} style={{ padding: 18 }} /> : null}
@@ -106,7 +106,7 @@ export default function MiscApplications() {
       header={(v, add) => (
         <>
           <PageHeader title={MISC_APP_NAME.full} subtitle={v.subtitle}><Button kind="gold" icon="plus" title={v.add} onPress={add} /></PageHeader>
-          <Segmented options={[{ value: 'applications', label: 'Applications' }, { value: 'mediations', label: 'Mediations' }]} value={current} onChange={setView} />
+          <Tabs options={[{ value: 'applications', label: 'Applications' }, { value: 'mediations', label: 'Mediations' }]} value={current} onChange={setView} />
         </>
       )} />
   )

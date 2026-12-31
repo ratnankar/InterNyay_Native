@@ -46,6 +46,7 @@ export function miscShareFields(a) {
     field('Court No', a.courtNo),
     field('Filing Date', date(a.filingDate)),
     field('Status', [a.status, a.disposalOutcome].filter(Boolean).join(' — ')),
+    field('File No', a.fileNo, true),
     field('Client', a.clientName, true),
   ].filter(f => f.value)
 }

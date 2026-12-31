@@ -45,16 +45,16 @@ const useStyles = makeStyles(c => ({
   scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: c.scrim },
   bottom: { flex: 1, justifyContent: 'flex-end' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 22 },
-  sheet: { backgroundColor: c.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden', width: '100%', flexShrink: 1 },
+  sheet: { backgroundColor: c.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden', width: '100%', flexShrink: 1 },
   sheetWide: { alignSelf: 'center', maxWidth: 680, borderRadius: 24, marginBottom: 24 },
-  handleArea: { paddingTop: 9, paddingBottom: 4, alignItems: 'center' },
-  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: c.input },
-  header: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingLeft: 18, paddingRight: 8, paddingBottom: 10 },
-  headerText: { flex: 1, paddingTop: 7, gap: 2 },
-  body: { paddingHorizontal: 18, paddingTop: 4, gap: 14 },
-  footer: { flexDirection: 'row', gap: 10, paddingHorizontal: 18, paddingTop: 12, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.bg },
-  dialog: { backgroundColor: c.surface, borderRadius: 22, padding: 22, gap: 12, width: '100%', maxWidth: 420 },
-  dialogIcon: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  handleArea: { paddingTop: 7, paddingBottom: 2, alignItems: 'center' },
+  handle: { width: 34, height: 4, borderRadius: 2, backgroundColor: c.input },
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingLeft: 16, paddingRight: 8, paddingBottom: 8 },
+  headerText: { flex: 1, paddingTop: 5, gap: 2 },
+  body: { paddingHorizontal: 16, paddingTop: 4, gap: 11 },
+  footer: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.surface },
+  dialog: { backgroundColor: c.surface, borderRadius: 18, padding: 18, gap: 10, width: '100%', maxWidth: 420 },
+  dialogIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 }))
 
 function UnsavedDialog({ onKeep, onDiscard, onSave }) {
@@ -141,7 +141,7 @@ function DialogBody({ title, message, icon, danger, onClose, children }) {
       </Animated.View>
       <KeyboardAvoidingView behavior="padding" style={s.center} pointerEvents="box-none">
         <Animated.View entering={ZoomIn.duration(170)} exiting={FadeOut.duration(120)} style={s.dialog} accessibilityViewIsModal>
-          {icon && <View style={[s.dialogIcon, { backgroundColor: danger ? c.criticalTint : c.goldTint }]}><Icon name={icon} size={23} color={danger ? c.critical : c.goldText} /></View>}
+          {icon && <View style={[s.dialogIcon, { backgroundColor: danger ? c.criticalTint : c.goldTint }]}><Icon name={icon} size={19} color={danger ? c.critical : c.goldText} /></View>}
           {!!title && <Text variant="title">{title}</Text>}
           {!!message && <Text>{message}</Text>}
           {children}

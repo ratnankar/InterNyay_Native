@@ -23,9 +23,9 @@ export default function CaseScreen() {
         {!c && (dataLoaded ? <Empty icon="folder" title="Case not found" note="It may have been deleted or moved." action="All cases" onAction={() => router.replace('/cases')} /> : <Skeleton count={4} height={130} />)}
         {c && (
           <>
-            <View style={{ gap: 9 }}>
+            <View style={{ gap: 7 }}>
               <Badge dot label={[c.status, disposalOutcomeOf(c)].filter(Boolean).join(' · ')} color={STATUS_COLORS[c.status]} />
-              <Text variant="display" style={{ fontSize: 24, lineHeight: 31 }} selectable>{c.title}</Text>
+              <Text variant="display" style={{ fontSize: 18, lineHeight: 24, letterSpacing: -0.2 }} selectable>{c.title}</Text>
             </View>
             {!!c.nextHearing && !isClosedCase(c) && <NextHearingBox date={c.nextHearing} onRefresh={() => refresh(c)} busyPath={`/cases/${c.id}/refresh-hearing`} />}
             <CaseDetail key={c.id} caseItem={c} />

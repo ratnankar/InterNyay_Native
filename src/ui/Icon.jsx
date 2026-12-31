@@ -3,7 +3,7 @@ import Svg, { Path } from 'react-native-svg'
 import { ICON_PATHS } from './iconPaths'
 import { useColors } from './theme'
 
-export default memo(function Icon({ name, size = 20, color }) {
+export default memo(function Icon({ name, size = 17, color }) {
   const c = useColors()
   const d = ICON_PATHS[name]
   if (!d) return null

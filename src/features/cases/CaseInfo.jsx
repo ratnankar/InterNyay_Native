@@ -18,19 +18,17 @@ const day = v => (v ? formatDisplayDate(v) : '')
 export function summaryRows(c) {
   const { district, court } = caseCourtParts(c)
   return [
-    { label: 'Case No', value: c.caseNo || '—', always: true },
-    { label: 'Court', value: court },
-    { label: 'Court No', value: c.courtNo },
     { label: 'File No', value: c.fileNo },
+    { label: 'Filing Date', value: day(c.filingDate) },
+    { label: 'Case Stage', value: c.caseStage },
+    { label: 'Case Nature', value: caseNatureOf(c) },
     { label: 'Case Type', value: c.caseType },
     { label: 'Relief Sought', value: c.reliefSought },
-    { label: 'Case Nature', value: caseNatureOf(c) },
+    { label: 'Court', value: court },
     { label: 'District', value: district },
-    { label: 'Building', value: roomLabel(c) },
-    { label: 'CNR No', value: c.cnrNo, mono: true },
-    { label: 'Case Stage', value: c.caseStage },
-    { label: 'Filing Date', value: day(c.filingDate) },
+    { label: 'Court No', value: c.courtNo },
     { label: 'Opposite Party', value: c.opposingParty },
+    { label: 'Building', value: roomLabel(c), wide: true },
   ]
 }
 

@@ -14,7 +14,7 @@ import { nameSearchMatches } from '../../utils/judgeMatch'
 import { leavesByDate } from '../../utils/leaveCounts'
 import { onLiveRefresh } from '../../utils/liveRefresh'
 import { sessionStore } from '../../utils/sessionStore'
-import { alpha, Badge, Button, Card, FONT, IconButton, InfoGrid, makeStyles, Notice, PageHeader, Row, Screen, SearchBar, SeeMore, Segmented, Sheet, Skeleton, Split, Text, useColors } from '../../ui'
+import { alpha, Badge, Button, Card, Chip, FONT, IconButton, InfoGrid, makeStyles, Notice, PageHeader, Row, Screen, SearchBar, SeeMore, Sheet, Skeleton, Split, Text, Toolbar, useColors } from '../../ui'
 import { ZoomImage } from '../../ui/FileViewer'
 import { WEEKDAYS } from '../../utils/text'
 import ArchiveTree from '../documents/ArchiveTree'
@@ -27,12 +27,16 @@ const period = j => (j.leaveFrom === j.leaveTo ? shown(j.leaveFrom) : `${shown(j
 const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null }
 
 const useStyles = makeStyles(c => ({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 3 },
-  cell: { width: `${100 / 7}%`, height: 48, alignItems: 'center', justifyContent: 'center' },
-  day: { width: 41, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  today: { borderWidth: 1.6, borderColor: c.gold },
-  selected: { backgroundColor: '#0a1628', borderWidth: c.dark ? 1.4 : 0, borderColor: c.gold },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 1 },
+  cell: { width: `${100 / 7}%`, height: 40, alignItems: 'center', justifyContent: 'center' },
+  day: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  today: { borderWidth: 1.4, borderColor: c.gold },
+  selected: { backgroundColor: '#C9A84C' },
+  dot: { width: 9, height: 9, borderRadius: 3, overflow: 'hidden', flexDirection: 'row' },
+  half: { flex: 1 },
+  mark: { width: 7, height: 7, borderRadius: 4 },
+  when: { borderRadius: 10, backgroundColor: c.surface2, paddingHorizontal: 8, paddingVertical: 2 },
+  row: { paddingVertical: 10, borderRadius: 13, backgroundColor: c.surfaceAlt, shadowOpacity: 0, elevation: 0 },
 }))
 
 function byMonth(j, status) {
@@ -48,19 +52,22 @@ function byMonth(j, status) {
 }
 
 function LeaveRow({ judge: j, status, onOpen, badge }) {
+  const s = useStyles()
+  const c = useColors()
   return (
-    <Card onPress={() => onOpen(j, status)} label={j.name} style={{ paddingVertical: 12 }}>
-      <Row style={{ alignItems: 'flex-start' }}><JudgePhoto uri={j.photo} name={j.name} size={46} /><View style={{ flex: 1, gap: 2 }}><Text variant="subheading">{j.name}</Text><Text variant="small">{courtDistrictLabel(j.court, j.district)}</Text><Text variant="smallStrong">{period(j)}</Text>{!!(j.reason || badge) && <Row wrap gap={6} style={{ marginTop: 3 }}>{badge && <Badge label={badge} color="#8a6b1c" />}{!!j.reason && <Badge label={j.reason} />}</Row>}</View></Row>
+    <Card onPress={() => onOpen(j, status)} label={j.name} style={s.row}>
+      <Row style={{ alignItems: 'flex-start' }}><JudgePhoto uri={j.photo} name={j.name} size={36} /><View style={{ flex: 1, gap: 1 }}><Text variant="subheading">{j.name}</Text><Text variant="caption">{courtDistrictLabel(j.court, j.district)}</Text><Row wrap gap={6} style={{ marginTop: 4 }}>{badge && <Badge label={badge} color="#8a6b1c" />}{!!j.reason && <Badge label={j.reason} color="#A32D2D" />}<View style={s.when}><Text variant="caption" color={c.textMid}>{period(j)}</Text></View></Row></View></Row>
     </Card>
   )
 }
 
-function LeaveList({ title, items, empty, resetKey, onOpen }) {
+function LeaveList({ title, items, empty, resetKey, onOpen, color }) {
+  const s = useStyles()
   const { visible, remaining, showMore } = useSeeMore(items, resetKey, 20)
   return (
-    <View style={{ gap: 10 }}>
-      <Text variant="heading">{title} ({items.length})</Text>
-      {items.length === 0 && <Text>{empty}</Text>}
+    <View style={{ gap: 8 }}>
+      <Row gap={7}><View style={[s.mark, { backgroundColor: color }]} /><Text variant="smallStrong">{title} ({items.length})</Text></Row>
+      {items.length === 0 && <Text variant="small">{empty}</Text>}
       {visible.map(({ j, status }) => <LeaveRow key={j.id} judge={j} status={status} onOpen={onOpen} />)}
       <SeeMore remaining={remaining} onPress={showMore} />
     </View>
@@ -75,7 +82,7 @@ function Detail({ judge: j, status, onClose }) {
   return (
     <Sheet title="Judge on Leave" onClose={onClose} footer={<><Button fill title="Close" onPress={onClose} /><Button fill kind="gold" title="View in Judges List" onPress={() => { onClose(); setJudgeLeaveJumpQuery(j.name); router.navigate('/quick-access') }} /></>}>
       <Row gap={14}>
-        <Pressable disabled={!j.photo} onPress={() => setPhoto(true)} accessibilityRole="button" accessibilityLabel="View full size"><JudgePhoto uri={j.photo} name={j.name} size={76} /></Pressable>
+        <Pressable disabled={!j.photo} onPress={() => setPhoto(true)} accessibilityRole="button" accessibilityLabel="View full size"><JudgePhoto uri={j.photo} name={j.name} size={56} /></Pressable>
         <View style={{ flex: 1, gap: 3 }}><Text variant="title">{j.name}</Text><Text>{courtDistrictLabel(j.court, j.district)}</Text></View>
       </Row>
       <Badge label={label} color={color} />
@@ -102,13 +109,13 @@ function LeaveCalendar({ leaves, holidays, upcoming, searching, resetKey, onOpen
   const calendar = (
     <Card>
       <Row gap={4}>
-        <Text variant="title" style={{ flex: 1 }}>{view.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</Text>
-        <Button small kind="ghost" title="Today" onPress={() => { setView(new Date(new Date().getFullYear(), new Date().getMonth(), 1)); setSelected(today) }} />
-        <IconButton icon="chevron-left" label="Previous month" onPress={() => move(-1)} />
-        <IconButton icon="chevron-right" label="Next month" onPress={() => move(1)} />
+        <Text variant="heading" style={{ flex: 1, fontSize: 16 }}>{view.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</Text>
+        <Button small title="Today" onPress={() => { setView(new Date(new Date().getFullYear(), new Date().getMonth(), 1)); setSelected(today) }} />
+        <IconButton small bordered icon="chevron-left" label="Previous month" onPress={() => move(-1)} />
+        <IconButton small bordered icon="chevron-right" label="Next month" onPress={() => move(1)} />
       </Row>
       <View style={s.grid}>
-        {WEEKDAYS.map((d, i) => <View key={d} style={[s.cell, { height: 26 }]}><Text variant="smallStrong" color={i === 0 ? c.critical : c.muted}>{d}</Text></View>)}
+        {WEEKDAYS.map((d, i) => <View key={d} style={[s.cell, { height: 26 }]}><Text variant="smallStrong" color={i === 0 ? c.sunday : c.muted}>{d}</Text></View>)}
         {Array.from({ length: getFirstDayOfMonth(year, month) }, (_, i) => <View key={`e${i}`} style={s.cell} />)}
         {Array.from({ length: getDaysInMonth(year, month) }, (_, i) => {
           const d = new Date(year, month, i + 1)
@@ -120,22 +127,22 @@ function LeaveCalendar({ leaves, holidays, upcoming, searching, resetKey, onOpen
           return (
             <Pressable key={ds} style={s.cell} onPress={() => setSelected(ds)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={[d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }), count && `${count} judge${count === 1 ? '' : 's'} on leave`, h && `${h.label} holiday`].filter(Boolean).join(', ')}>
               <View style={[s.day, h && { backgroundColor: alpha(tone(h), 0.14) }, count > 0 && { backgroundColor: alpha(c.gold, level) }, ds === today && s.today, on && s.selected]}>
-                <Text style={{ fontFamily: on ? FONT.bold : FONT.semi, fontSize: 16, lineHeight: 20 }} color={on ? '#fff' : h ? tone(h) : d.getDay() === 0 ? c.critical : c.text}>{i + 1}</Text>
-                {count > 0 && <Text style={{ fontFamily: FONT.bold, fontSize: 11.5, lineHeight: 14 }} color={on ? '#e6cf83' : c.goldText}>{count}</Text>}
+                <Text style={{ fontFamily: on ? FONT.bold : h || d.getDay() === 0 ? FONT.semi : FONT.body, fontSize: 14, lineHeight: 17 }} color={on ? '#0a1628' : h ? tone(h) : d.getDay() === 0 ? c.sunday : c.text}>{i + 1}</Text>
+                {count > 0 && <Text style={{ fontFamily: FONT.bold, fontSize: 11, lineHeight: 12 }} color={on ? '#0a1628' : c.goldText}>{count}</Text>}
               </View>
             </Pressable>
           )
         })}
       </View>
-      <Row wrap gap={14}>{[['District Court holiday', c.district], ['High Court holiday', c.high], ['Both', c.both]].map(([label, color]) => <Row key={label} gap={6}><View style={[s.dot, { backgroundColor: color }]} /><Text variant="small">{label}</Text></Row>)}</Row>
+      <Row wrap gap={12} style={{ rowGap: 3 }}>{[['District Court holiday', [c.district]], ['High Court holiday', [c.high]], ['Both', [c.district, c.high]]].map(([label, colors]) => <Row key={label} gap={5}><View style={s.dot}>{colors.map(color => <View key={color} style={[s.half, { backgroundColor: color }]} />)}</View><Text variant="caption">{label}</Text></Row>)}</Row>
     </Card>
   )
   const lists = (
     <>
-      <Text variant="title">{date ? date.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }) : selected}{selected === today ? ' — Today' : ''}</Text>
+      <Text variant="heading">{date ? date.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }) : selected}{selected === today ? ' — Today' : ''}</Text>
       {holiday ? <Notice tone="gold" icon="beach">{`${holiday.label} — ${holidayCourtLabel(holiday)} holiday`}</Notice> : date?.getDay() === 0 && <Notice>Sunday — courts are closed.</Notice>}
-      <LeaveList title={selected === today ? 'On Leave Today' : 'On Leave'} items={day} resetKey={`${selected}|${resetKey}`} empty={selected === today ? (searching ? 'No matching judges on leave today.' : 'No judges on leave today.') : 'No judges on leave on this day.'} onOpen={onOpen} />
-      {selected === today && <LeaveList title="Upcoming Leave" items={upcoming} resetKey={`upcoming|${resetKey}`} empty={searching ? 'No matching upcoming leave.' : 'No upcoming leave.'} onOpen={onOpen} />}
+      <LeaveList title={selected === today ? 'On Leave Today' : 'On Leave'} items={day} resetKey={`${selected}|${resetKey}`} empty={selected === today ? (searching ? 'No matching judges on leave today.' : 'No judges on leave today.') : 'No judges on leave on this day.'} onOpen={onOpen} color={c.critical} />
+      {selected === today && <LeaveList title="Upcoming Leave" items={upcoming} resetKey={`upcoming|${resetKey}`} empty={searching ? 'No matching upcoming leave.' : 'No upcoming leave.'} onOpen={onOpen} color={c.sunday} />}
     </>
   )
   return <Split ratio={1.1} left={calendar} right={lists} />
@@ -177,9 +184,8 @@ export default function JudgesOnLeave() {
   return (
     <Screen form onRefresh={load}>
       <PageHeader title="Judges on Leave" subtitle="Current, upcoming & past judicial leave — Delhi District Courts" />
-      <SearchBar value={query} onChange={setQuery} placeholder="Search by judge, court, district or reason" />
-      <CourtFilter {...place} />
-      <Segmented options={[{ value: 'current', label: 'Calendar' }, { value: 'archive', label: `Leave archive${data ? ` (${all.length})` : ''}` }]} value={view} onChange={setView} />
+      <Toolbar><SearchBar value={query} onChange={setQuery} placeholder="Search by judge name, court, district or reason" /></Toolbar>
+      <CourtFilter {...place} right={<Chip label={view === 'archive' ? 'Back to calendar' : `Leave archive${data ? ` (${all.length})` : ''}`} icon={view === 'archive' ? 'arrow-left' : undefined} onPress={() => setView(view === 'archive' ? 'current' : 'archive')} />} />
       {error ? <Notice tone="error" action="Retry" onAction={load}>{error}</Notice> : !data ? <Skeleton count={3} height={120} /> : (
         <>
           {court === 'Rouse Avenue' && <Text variant="small">Rouse Avenue publishes no leave list of its own. These are the judges on the Central and New Delhi lists who also sit at Rouse Avenue, matched against the Rouse Avenue Judges List.</Text>}

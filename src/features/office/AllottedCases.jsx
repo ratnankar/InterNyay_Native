@@ -5,7 +5,7 @@ import api from '../../services/api'
 import { formatDay } from '../../utils/dateUtils'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { onLiveRefresh } from '../../utils/liveRefresh'
-import { Badge, Button, Card, Chips, Columns, Empty, InfoGrid, Notice, PageHeader, Row, Screen, SearchBar, SeeMore, Skeleton, Text } from '../../ui'
+import { Badge, Button, Card, Chips, Columns, Empty, InfoGrid, Notice, PageHeader, Row, Screen, SearchBar, SeeMore, Skeleton, Text, Toolbar } from '../../ui'
 
 export default function AllottedCases() {
   const { currentUser, openAddCase } = useApp()
@@ -24,7 +24,7 @@ export default function AllottedCases() {
     <Screen onRefresh={load}>
       <PageHeader title="Allotted Cases" subtitle={`Cases ${currentUser?.corporateName || 'your corporate'} allotted to you${loaded ? ` • ${pending} not added yet` : ''}`} />
       <Chips filter options={[{ value: 'pending', label: 'Not added yet' }, { value: 'added', label: 'Added' }, { value: 'all', label: 'All' }]} value={only} onChange={setOnly} />
-      <SearchBar value={search} onChange={setSearch} placeholder="Search CNR, CC no., accused or court" />
+      <Toolbar><SearchBar value={search} onChange={setSearch} placeholder="Search CNR, CC no., accused or court" /></Toolbar>
       {!!error && <Notice tone="error" action="Try again" onAction={load}>{error}</Notice>}
       {!loaded && <Skeleton count={3} />}
       {loaded && shown.length === 0 && !error && <Empty icon="folder" title="Nothing here." />}

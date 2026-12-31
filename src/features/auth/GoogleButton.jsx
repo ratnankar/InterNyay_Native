@@ -5,7 +5,7 @@ import { makeStyles, Notice, Press, radius, Text, useColors } from '../../ui'
 import { googleIdToken } from './google'
 
 const useStyles = makeStyles(c => ({
-  button: { minHeight: 48, borderRadius: radius.md, borderWidth: 1.2, borderColor: c.input, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  button: { minHeight: 38, borderRadius: radius.md, borderWidth: 1.2, borderColor: c.input, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
 }))
 
 export default function GoogleButton({ onCredential }) {

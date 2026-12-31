@@ -3,16 +3,18 @@ import { Linking, Text as RNText } from 'react-native'
 import { FONT, makeStyles, useColors } from './theme'
 
 const useStyles = makeStyles(c => ({
-  display: { fontFamily: FONT.headingBold, fontVariant: ['lining-nums'], fontSize: 27, lineHeight: 34, color: c.text },
-  title: { fontFamily: FONT.headingBold, fontVariant: ['lining-nums'], fontSize: 21, lineHeight: 28, color: c.text },
-  heading: { fontFamily: FONT.heading, fontVariant: ['lining-nums'], fontSize: 17, lineHeight: 23, color: c.text },
-  subheading: { fontFamily: FONT.semi, fontSize: 16, lineHeight: 22, color: c.text },
-  body: { fontFamily: FONT.body, fontSize: 15.5, lineHeight: 22, color: c.textMid },
-  strong: { fontFamily: FONT.semi, fontSize: 15.5, lineHeight: 22, color: c.text },
-  label: { fontFamily: FONT.semi, fontSize: 14, lineHeight: 19, color: c.textMid },
-  small: { fontFamily: FONT.body, fontSize: 13.5, lineHeight: 19, color: c.muted },
-  smallStrong: { fontFamily: FONT.semi, fontSize: 13.5, lineHeight: 19, color: c.textMid },
-  error: { fontFamily: FONT.semi, fontSize: 13.5, lineHeight: 19, color: c.critical },
+  display: { fontFamily: FONT.heading, fontVariant: ['lining-nums'], fontSize: 22.5, lineHeight: 28, letterSpacing: -0.4, color: c.text },
+  title: { fontFamily: FONT.heading, fontVariant: ['lining-nums'], fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: c.text },
+  heading: { fontFamily: FONT.heading, fontVariant: ['lining-nums'], fontSize: 15.5, lineHeight: 21, letterSpacing: -0.15, color: c.text },
+  subheading: { fontFamily: FONT.semi, fontSize: 14, lineHeight: 20, color: c.text },
+  body: { fontFamily: FONT.body, fontSize: 14, lineHeight: 20, color: c.textMid },
+  strong: { fontFamily: FONT.semi, fontSize: 13.5, lineHeight: 19, color: c.text },
+  label: { fontFamily: FONT.semi, fontSize: 13, lineHeight: 18, color: c.textMid },
+  small: { fontFamily: FONT.body, fontSize: 13, lineHeight: 18, color: c.muted },
+  smallStrong: { fontFamily: FONT.semi, fontSize: 13, lineHeight: 18, color: c.textMid },
+  caption: { fontFamily: FONT.body, fontSize: 12, lineHeight: 16.5, color: c.muted },
+  value: { fontFamily: FONT.semi, fontSize: 13, lineHeight: 18, color: c.text },
+  error: { fontFamily: FONT.semi, fontSize: 13, lineHeight: 18, color: c.critical },
 }))
 
 export default function Text({ variant = 'body', color, center, style, children, ...rest }) {

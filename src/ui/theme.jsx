@@ -6,9 +6,9 @@ const light = {
   dark: false,
   navy: '#0a1628', gold: '#C9A84C', goldText: '#7a5d14', goldLight: '#e6cf83',
   goldTint: '#fbf5e4', goldLine: '#ead9a8',
-  bg: '#f4f7fb', surface: '#ffffff', surfaceAlt: '#f7f9fc', surface2: '#eef2f8',
+  bg: '#f4f7fb', surface: '#ffffff', surfaceAlt: '#f7f9fc', surface2: '#f1f4f9',
   text: '#0f1b30', textMid: '#3d4859', muted: '#566176', faint: '#7b869b',
-  line: '#dde4ee', lineSoft: '#e9eef5', input: '#d3dbe8',
+  line: '#dde4ee', lineSoft: '#e9eef5', input: '#d3dbe8', outline: '#c3cfe0', sunday: '#b45309', natureTint: '#e4eaf5', natureText: '#16386f',
   active: '#0F6E56', pending: '#BA7517', onhold: '#185FA5', critical: '#A32D2D', criticalTint: '#fbeeee', criticalLine: '#efcccc',
   successTint: '#e8f5f0', infoTint: '#e9f1fa', warnTint: '#fdf3e2',
   district: '#2e7d32', high: '#c62828', both: '#6A4C93',
@@ -21,7 +21,7 @@ const dark = {
   goldTint: '#2a2717', goldLine: '#4b431f',
   bg: '#0a1020', surface: '#121c30', surfaceAlt: '#0f1829', surface2: '#1a2740',
   text: '#e8edf6', textMid: '#c3cde0', muted: '#9aa7bf', faint: '#8793ab',
-  line: '#212d46', lineSoft: '#1b2640', input: '#2d3b58',
+  line: '#212d46', lineSoft: '#1b2640', input: '#2d3b58', outline: '#34435f', sunday: '#e8ab5b', natureTint: '#1d2f52', natureText: '#a9c4f2',
   active: '#34c79a', pending: '#e5a540', onhold: '#62a6ea', critical: '#f07f7f', criticalTint: '#2c1a24', criticalLine: '#573039',
   successTint: '#10302d', infoTint: '#14283f', warnTint: '#2f2617',
   district: '#6fcf74', high: '#f07878', both: '#b79be0',
@@ -30,13 +30,14 @@ const dark = {
 
 export const FONT = {
   body: 'SourceSans3_400Regular',
+  medium: 'SourceSans3_500Medium',
   semi: 'SourceSans3_600SemiBold',
   bold: 'SourceSans3_700Bold',
   heading: 'PlayfairDisplay_600SemiBold',
   headingBold: 'PlayfairDisplay_700Bold',
 }
 
-export const radius = { md: 12, lg: 16, pill: 999 }
+export const radius = { sm: 8, md: 10, card: 13, lg: 18, pill: 999 }
 
 const KEY = 'internyay_theme'
 const ThemeContext = createContext({ c: light, theme: 'light', toggleTheme: () => {} })
@@ -73,7 +74,7 @@ export const cardShadow = c => ({
 
 const WIDE = 768
 export const PAGE_MAX = 1180
-export const PAGE_PAD = 16
+export const PAGE_PAD = 12
 
 export function useLayout() {
   const { width, height } = useWindowDimensions()

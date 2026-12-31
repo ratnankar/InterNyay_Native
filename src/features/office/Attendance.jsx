@@ -8,22 +8,29 @@ import { confirmDialog } from '../../utils/confirmDialog'
 import { formatDate, formatDisplayDate } from '../../utils/dateUtils'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { onLiveRefresh } from '../../utils/liveRefresh'
-import { alpha, Button, ButtonRow, Card, Columns, DateField, Empty, IconButton, Input, makeStyles, Notice, PageHeader, readable, Row, Screen, SearchBar, Section, Segmented, Skeleton, Stat, Stats, Text, useColors, useLayout } from '../../ui'
+import { alpha, Button, Card, DateField, Empty, FONT, IconButton, Input, makeStyles, Notice, PageHeader, readable, Row, Screen, SearchBar, Section, Segmented, Skeleton, Stat, Stats, Text, useColors } from '../../ui'
 
 const TONES = { present: '#0F6E56', half: '#B7791F', leave: '#2B6CB0', absent: '#A32D2D' }
 const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 const useStyles = makeStyles(c => ({
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.goldTint, alignItems: 'center', justifyContent: 'center' },
-  meter: { height: 7, borderRadius: 4, backgroundColor: c.surface2, overflow: 'hidden', flex: 1 },
-  fill: { height: 7, borderRadius: 4, backgroundColor: c.gold },
+  avatar: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#0a1628', alignItems: 'center', justifyContent: 'center' },
+  meter: { height: 6, borderRadius: 4, backgroundColor: c.surface2, overflow: 'hidden', flex: 1 },
+  fill: { height: 6, borderRadius: 4, backgroundColor: c.active },
   weeks: { flexDirection: 'row', flexWrap: 'wrap' },
-  day: { width: `${100 / 7}%`, padding: 3 },
-  cell: { minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: c.lineSoft, alignItems: 'center', justifyContent: 'center' },
+  day: { width: `${100 / 7}%`, padding: 2 },
+  cell: { minHeight: 40, borderRadius: 9, borderWidth: 1, borderColor: c.lineSoft, alignItems: 'center', justifyContent: 'center' },
   today: { borderColor: c.gold, borderWidth: 1.6 },
-  name: { width: 116, height: 44, justifyContent: 'center', paddingRight: 8 },
-  mark: { width: 40, height: 40, margin: 2, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface2 },
+  name: { width: 92, height: 32, justifyContent: 'center', paddingRight: 8 },
+  person: { gap: 7, paddingTop: 11, borderTopWidth: 1, borderTopColor: c.line },
+  legend: { width: 22, height: 22, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  table: { padding: 0, gap: 0, overflow: 'hidden' },
+  tr: { flexDirection: 'row', alignItems: 'center', minHeight: 40, paddingHorizontal: 11, borderTopWidth: 1, borderTopColor: c.line },
+  th: { minHeight: 34, backgroundColor: c.surface2, borderTopWidth: 0 },
+  who: { flex: 1.9, paddingRight: 6 },
+  num: { flex: 1, textAlign: 'center' },
+  mark: { width: 28, height: 28, margin: 2, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface2 },
 }))
 
 const tint = (status, c) => { const info = statusInfo(status); return info ? readable(TONES[info.tone], c) : null }
@@ -61,10 +68,10 @@ function MonthNav({ month, onChange }) {
   const now = monthKeyOf(new Date())
   return (
     <Row gap={6}>
-      <IconButton bordered icon="chevron-left" label="Previous month" onPress={() => onChange(shiftMonth(month, -1))} />
-      <Text variant="heading" center style={{ flex: 1 }}>{monthLabel(month)}</Text>
+      <IconButton small bordered icon="chevron-left" label="Previous month" onPress={() => onChange(shiftMonth(month, -1))} />
+      <Text variant="subheading" center style={{ flex: 1 }}>{monthLabel(month)}</Text>
       {month !== now && <Button small title="This month" onPress={() => onChange(now)} />}
-      <IconButton bordered icon="chevron-right" label="Next month" onPress={() => onChange(shiftMonth(month, 1))} />
+      <IconButton small bordered icon="chevron-right" label="Next month" onPress={() => onChange(shiftMonth(month, 1))} />
     </Row>
   )
 }
@@ -72,6 +79,19 @@ function MonthNav({ month, onChange }) {
 function Meter({ percent }) {
   const s = useStyles()
   return <Row gap={9}><View style={s.meter}><View style={[s.fill, { width: `${percent ?? 0}%` }]} /></View><Text variant="smallStrong">{percent === null ? '—' : `${percent}%`}</Text></Row>
+}
+
+function Legend() {
+  const s = useStyles()
+  const c = useColors()
+  return (
+    <Row wrap gap={10} style={{ rowGap: 5 }}>
+      {ATTENDANCE_STATUSES.map(x => {
+        const color = readable(TONES[x.tone], c)
+        return <Row key={x.key} gap={5}><View style={[s.legend, { backgroundColor: alpha(color, 0.16) }]}><Text variant="smallStrong" color={color} style={{ fontSize: 12 }}>{x.short}</Text></View><Text variant="small">{x.label}</Text></Row>
+      })}
+    </Row>
+  )
 }
 
 function Summary({ summary: x }) {
@@ -85,7 +105,6 @@ function AdvocateView() {
   const s = useStyles()
   const c = useColors()
   const { addToast } = useApp()
-  const { wide } = useLayout()
   const today = formatDate(new Date())
   const scroll = useRef(null)
   const markAt = useRef(0)
@@ -155,56 +174,65 @@ function AdvocateView() {
   }
   return (
     <Screen form scrollRef={scroll}>
-      <PageHeader title="Attendance" subtitle="Mark who came in each day and see every associate’s month at a glance."><Button icon="download" title="Export CSV" disabled={team.length === 0 || loading} onPress={exportCsv} /></PageHeader>
-      <MonthNav month={month} onChange={changeMonth} />
+      <PageHeader title="Attendance" subtitle="Mark who came in each day and see every associate’s month at a glance.">
+        <View style={{ minWidth: 200 }}><MonthNav month={month} onChange={changeMonth} /></View>
+        <Button icon="download" title="Export CSV" disabled={team.length === 0 || loading} onPress={exportCsv} />
+      </PageHeader>
       {associates === null ? <Skeleton count={3} /> : team.length === 0 ? <Empty icon="user" title="No associates yet" note={problem || 'Share your advocate code from Profile. Associates who register with it will appear here.'} /> : (
         <>
           <Summary summary={summary} />
           <View onLayout={e => { markAt.current = e.nativeEvent.layout.y }}>
             <Card>
               <Row gap={6}>
-                <IconButton bordered icon="chevron-left" label="Previous day" onPress={() => pick(addDays(date, -1))} />
-                <View style={{ flex: 1 }}><Text variant="heading" center>{NAMES[weekdayOf(date)]}</Text><Text variant="small" center>{formatDisplayDate(date)}{date === today ? ' · Today' : ''}</Text></View>
-                <IconButton bordered icon="chevron-right" label="Next day" onPress={() => pick(addDays(date, 1))} />
+                <IconButton small bordered icon="chevron-left" label="Previous day" onPress={() => pick(addDays(date, -1))} />
+                <View style={{ flex: 1 }}><Text variant="subheading" center style={{ fontFamily: FONT.bold, fontSize: 15 }}>{NAMES[weekdayOf(date)]}</Text><Text variant="small" center>{formatDisplayDate(date)}{date === today ? ' · Today' : ''}</Text></View>
+                <IconButton small bordered icon="chevron-right" label="Next day" onPress={() => pick(addDays(date, 1))} />
               </Row>
               <DateField value={date} clearable={false} onChange={pick} />
               {date !== today && <Button small title="Go to today" onPress={() => pick(today)} />}
               {future && <Notice>This day hasn’t come yet — only leave can be marked in advance.</Notice>}
               {team.length > 6 && <SearchBar value={query} onChange={setQuery} placeholder="Search associate" />}
-              <Meter percent={Math.round((marked / team.length) * 100)} />
-              <Text variant="small">{marked} of {team.length} marked</Text>
-              <Button small icon="check" title={future ? 'Mark remaining on leave' : 'Mark remaining present'} disabled={saving || marked === team.length} onPress={() => markRest(future ? 'LEAVE' : 'PRESENT')} />
-            </Card>
-          </View>
-          {shown.length === 0 && <Text center>No associate matches “{query}”.</Text>}
-          <Columns columns={wide ? 2 : 1}>
-            {shown.map(a => {
+              <Row gap={9}><Text variant="small">{marked} of {team.length} marked</Text><View style={s.meter}><View style={[s.fill, { width: `${Math.round((marked / team.length) * 100)}%` }]} /></View></Row>
+              <Button icon="check" title={future ? 'Mark remaining on leave' : 'Mark remaining present'} disabled={saving || marked === team.length} onPress={() => markRest(future ? 'LEAVE' : 'PRESENT')} />
+              {shown.length === 0 && <Text center>No associate matches “{query}”.</Text>}
+              {shown.map(a => {
               const row = rowFor(a.id)
               return (
-                <Card key={a.id} accent={tint(row.status, c) || undefined}>
-                  <Row><View style={s.avatar}><Text variant="smallStrong" color={c.goldText}>{initials(a.name)}</Text></View><Text variant="subheading" style={{ flex: 1 }}>{a.name}</Text>{!!edits[a.id] && <Text variant="small" color={c.goldText}>Not saved</Text>}</Row>
+                <View key={a.id} style={s.person}>
+                  <Row><View style={s.avatar}><Text variant="smallStrong" color="#fff" style={{ fontSize: 12 }}>{initials(a.name)}</Text></View><Text variant="subheading" style={{ flex: 1 }}>{a.name}</Text>{!!edits[a.id] && <Text variant="small" color={c.goldText}>Not saved</Text>}</Row>
                   <Segmented clearable options={options(c, future)} value={row.status} onChange={v => edit(a.id, { status: row.status === v ? '' : v })} />
                   {row.note || notes[a.id] ? <Input value={row.note} onChange={note => edit(a.id, { note })} maxLength={255} placeholder="Note (optional)" /> : <Button small kind="ghost" icon="plus" title="Add note" style={{ alignSelf: 'flex-start' }} onPress={() => setNotes(n => ({ ...n, [a.id]: true }))} />}
-                </Card>
+                </View>
               )
             })}
-          </Columns>
-          <ButtonRow><Button fill title="Reset" disabled={!changed || saving} onPress={reset} /><Button fill kind="gold" title="Save attendance" disabled={!changed} busy={saving} onPress={save} /></ButtonRow>
+              <Row gap={8} style={s.person}><Button fill title="Reset" disabled={!changed || saving} onPress={reset} /><Button fill kind="gold" title="Save attendance" disabled={!changed} busy={saving} onPress={save} /></Row>
+            </Card>
+          </View>
           {error ? <Notice tone="error" action="Try again" onAction={() => load()}>{error}</Notice> : (
             <>
-              <Section icon="chart" title={`${monthLabel(month)} summary`} summary="Every associate this month">
+              <Text variant="heading">{monthLabel(month)} summary</Text>
+              <Card style={s.table}>
+                <View style={[s.tr, s.th]}><Text variant="caption" style={s.who}>Associate</Text>{['Present', 'Half', 'Leave', 'Absent', 'Rate'].map(h => <Text key={h} variant="caption" style={s.num} numberOfLines={1}>{h}</Text>)}</View>
                 {team.map(a => {
                   const x = summarize([...(index.get(a.id)?.values() || [])])
-                  return <View key={a.id} style={{ gap: 4 }}><Text variant="strong">{a.name}</Text><Text variant="small">{x.present} present · {x.halfDay} half day · {x.leave} leave · {x.absent} absent</Text><Meter percent={x.percent} /></View>
+                  return (
+                    <View key={a.id} style={s.tr} accessible accessibilityLabel={`${a.name}, ${x.present} present, ${x.halfDay} half day, ${x.leave} leave, ${x.absent} absent`}>
+                      <Text variant="smallStrong" color={c.text} style={s.who}>{a.name}</Text>
+                      {[x.present, x.halfDay, x.leave].map((n, i) => <Text key={i} color={c.text} style={s.num}>{n}</Text>)}
+                      <Text variant="strong" color={x.absent ? c.critical : c.text} style={s.num}>{x.absent}</Text>
+                      <Text variant="strong" style={s.num}>{x.percent === null ? '—' : `${x.percent}%`}</Text>
+                    </View>
+                  )
                 })}
-              </Section>
-              <Section icon="calendar" title="Register" summary="Tap a day to mark or change it">
-                <Text variant="small">{ATTENDANCE_STATUSES.map(x => `${x.short} ${x.label}`).join(' · ')}</Text>
+              </Card>
+              <Card>
+                <View><Text variant="heading">Register</Text><Text variant="small">Tap a day to mark or change it.</Text></View>
+                <Legend />
                 <Row gap={0} style={{ alignItems: 'flex-start' }}>
-                  <View><View style={s.name}><Text variant="small">Associate</Text></View>{team.map(a => <View key={a.id} style={s.name}><Text variant="smallStrong" numberOfLines={2}>{a.name}</Text></View>)}</View>
+                  <View><View style={s.name}><Text variant="smallStrong" style={{ fontSize: 12 }}>Associate</Text></View>{team.map(a => <View key={a.id} style={s.name}><Text variant="smallStrong" numberOfLines={2}>{a.name}</Text></View>)}</View>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
                     <View>
-                      <Row gap={0}>{days.map(d => <View key={d} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text variant="smallStrong" color={d === today ? c.goldText : undefined}>{Number(d.slice(8))}</Text><Text style={{ fontSize: 11, lineHeight: 14 }} color={c.muted}>{LETTERS[weekdayOf(d)]}</Text></View>)}</Row>
+                      <Row gap={0}>{days.map(d => <View key={d} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}><Text variant="smallStrong" color={d === today ? c.goldText : undefined}>{Number(d.slice(8))}</Text><Text style={{ fontSize: 11, lineHeight: 13 }} color={c.muted}>{LETTERS[weekdayOf(d)]}</Text></View>)}</Row>
                       {team.map(a => (
                         <Row key={a.id} gap={0}>
                           {days.map(d => {
@@ -217,7 +245,7 @@ function AdvocateView() {
                     </View>
                   </ScrollView>
                 </Row>
-              </Section>
+              </Card>
             </>
           )}
         </>
@@ -262,7 +290,7 @@ function AssociateView() {
                 return <View key={d} style={s.day}><View accessible accessibilityLabel={`${formatDisplayDate(d)}, ${info ? info.label : 'not marked'}`} style={[s.cell, d === today && s.today, color && { backgroundColor: alpha(color, 0.16) }]}><Text variant="small">{Number(d.slice(8))}</Text>{info && <Text variant="smallStrong" color={color}>{info.short}</Text>}</View></View>
               })}
             </View>
-            <Text variant="small">{ATTENDANCE_STATUSES.map(x => `${x.short} ${x.label}`).join(' · ')}</Text>
+            <Legend />
           </Card>
           {notes.length > 0 && <Section icon="note" title="Notes from the advocate" summary={`${notes.length} this month`}>{notes.map(r => <View key={r.id}><Text variant="smallStrong" color={tint(r.status, c)}>{formatDisplayDate(r.date)} · {statusInfo(r.status)?.label}</Text><Text>{r.note}</Text></View>)}</Section>}
         </>

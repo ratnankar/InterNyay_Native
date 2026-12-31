@@ -1,49 +1,60 @@
 import { forwardRef, useMemo, useRef, useState } from 'react'
 import { FlatList, Pressable, ScrollView, Switch, TextInput, View } from 'react-native'
 import { haptic } from '../utils/haptics'
-import { IconButton, Press } from './Button'
+import Button, { IconButton, Press } from './Button'
 import Icon from './Icon'
 import { Sheet } from './overlay'
 import Text from './Text'
 import { alpha, FONT, makeStyles, PAGE_PAD, radius, useColors, useLayout } from './theme'
 
 const useStyles = makeStyles(c => ({
-  field: { gap: 6 },
+  field: { gap: 5 },
   labelRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 6 },
-  box: { minHeight: 48, borderRadius: radius.md, borderWidth: 1.2, borderColor: c.input, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13, gap: 9 },
-  boxCompact: { minHeight: 46, paddingHorizontal: 11 },
-  opener: { flex: 1, minHeight: 45, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  openerCompact: { minHeight: 43 },
-  valueCompact: { fontSize: 15 },
+  box: { minHeight: 38, borderRadius: radius.md, borderWidth: 1, borderColor: c.input, backgroundColor: c.surfaceAlt, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 11, gap: 8 },
+  boxCompact: { minHeight: 34, paddingHorizontal: 10, backgroundColor: c.surface, borderColor: c.line },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  inlineBox: { flex: 1 },
+  opener: { flex: 1, minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  openerCompact: { minHeight: 32 },
+  valueCompact: { fontSize: 13.5, lineHeight: 18 },
   boxFocus: { borderColor: c.gold },
   boxError: { borderColor: c.critical },
   boxOff: { backgroundColor: c.surface2, opacity: 0.75 },
   boxTall: { alignItems: 'flex-start', paddingVertical: 4 },
-  input: { flex: 1, fontFamily: FONT.body, fontSize: 16, color: c.text, paddingVertical: 9, minHeight: 43, outlineStyle: 'none' },
-  value: { flex: 1, fontFamily: FONT.body, fontSize: 16, lineHeight: 22, color: c.text },
+  input: { flex: 1, fontFamily: FONT.body, fontSize: 14.5, color: c.text, paddingVertical: 4, minHeight: 36, outlineStyle: 'none' },
+  value: { flex: 1, fontFamily: FONT.body, fontSize: 14.5, lineHeight: 20, color: c.text },
   placeholder: { color: c.faint },
-  search: { minHeight: 46 },
-  option: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.lineSoft },
+  search: { minHeight: 36 },
+  option: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: c.lineSoft },
   optionOn: { backgroundColor: c.goldTint },
   optionText: { flex: 1, gap: 1 },
-  group: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 6, backgroundColor: c.bg },
-  sheetSearch: { paddingHorizontal: 18, paddingBottom: 10 },
-  chip: { minHeight: 38, borderRadius: radius.pill, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  group: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6, backgroundColor: c.bg },
+  sheetSearch: { paddingHorizontal: 16, paddingBottom: 10 },
+  chip: { minHeight: 30, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.surface2, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chipTile: { minHeight: 28, paddingHorizontal: 10, borderColor: c.line, backgroundColor: c.surface },
   chipOn: { borderColor: c.dark ? c.gold : c.ink, backgroundColor: c.ink },
-  chipDot: { width: 9, height: 9, borderRadius: 5 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chipGold: { backgroundColor: c.gold, borderColor: c.gold },
+  chipDot: { width: 7, height: 7, borderRadius: 4 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   strip: { marginHorizontal: -PAGE_PAD, flexGrow: 0 },
-  stripBody: { paddingHorizontal: PAGE_PAD, gap: 8 },
-  segments: { flexDirection: 'row', backgroundColor: c.surface2, borderRadius: radius.md, padding: 4, gap: 4 },
-  segment: { flex: 1, minHeight: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  stripBody: { paddingHorizontal: PAGE_PAD, gap: 6 },
+  stripCard: { marginHorizontal: -13 },
+  segments: { flexDirection: 'row', backgroundColor: c.surface2, borderRadius: radius.pill, padding: 3, gap: 3 },
+  segment: { flex: 1, minHeight: 32, borderRadius: radius.pill, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   segmentTight: { paddingHorizontal: 2 },
-  segmentOn: { backgroundColor: c.dark ? c.input : c.surface, shadowColor: c.shadow, shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
-  toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
-  check: { width: 23, height: 23, borderRadius: 7, borderWidth: 1.6, borderColor: c.input, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface },
+  segmentOn: { backgroundColor: c.ink },
+  segmentsGold: { borderRadius: 10, borderWidth: 1, borderColor: c.line },
+  segmentGold: { borderRadius: 8 },
+  segmentGoldOn: { backgroundColor: '#d8b856' },
+  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: c.line },
+  tab: { flex: 1, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
+  tabOn: { borderBottomColor: c.gold },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 },
+  check: { width: 18, height: 18, borderRadius: 5, borderWidth: 1.4, borderColor: c.input, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface },
   checkOn: { backgroundColor: c.gold, borderColor: c.gold },
   round: { borderRadius: 12 },
   pins: { flexDirection: 'row', gap: 12, alignItems: 'center', alignSelf: 'center' },
-  pin: { width: 52, height: 58, borderRadius: 14, borderWidth: 1.4, borderColor: c.input, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
+  pin: { width: 44, height: 50, borderRadius: 12, borderWidth: 1.2, borderColor: c.input, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
   pinOn: { borderColor: c.gold },
   hidden: { position: 'absolute', opacity: 0.01, top: 0, left: 0, right: 0, bottom: 0 },
 }))
@@ -73,7 +84,7 @@ export const Input = forwardRef(function Input({ label, required, hint, error, s
   return (
     <Field label={label} required={required} hint={hint} error={error} side={side}>
       <View style={[s.box, multiline && s.boxTall, focus && s.boxFocus, !!error && s.boxError, disabled && s.boxOff, style]}>
-        {icon && <Icon name={icon} size={19} color={c.muted} />}
+        {icon && <Icon name={icon} size={16} color={c.muted} />}
         {prefix && <Text variant="strong">{prefix}</Text>}
         <TextInput
           ref={ref}
@@ -92,7 +103,7 @@ export const Input = forwardRef(function Input({ label, required, hint, error, s
           {...rest}
           onFocus={e => { setFocus(true); rest.onFocus?.(e) }}
           onBlur={e => { setFocus(false); rest.onBlur?.(e) }}
-          style={[s.input, multiline && { minHeight: rows * 24 + 18 }]}
+          style={[s.input, multiline && { minHeight: rows * 20 + 16 }]}
         />
         {secret && <IconButton small icon={shown ? 'eye-off' : 'eye'} label={shown ? 'Hide password' : 'Show password'} onPress={() => setShown(v => !v)} />}
         {right}
@@ -165,21 +176,22 @@ function OptionList({ title, options, value, onPick, onClose, searchable, multip
   )
 }
 
-export function Select({ label, required, hint, error, side, value, onChange, options, placeholder = 'Select', title, disabled, searchable, allowCustom, icon, compact, clearable }) {
+export function Select({ label, required, hint, error, side, value, onChange, options, placeholder = 'Select', title, disabled, searchable, allowCustom, icon, compact, clearable, inline }) {
   const s = useStyles()
   const c = useColors()
+  const { narrow } = useLayout()
   const [open, setOpen] = useState(false)
   const list = useMemo(() => toOptions(options), [options])
   const chosen = list.find(o => String(o.value) === String(value ?? ''))
   const text = chosen?.label ?? (value === '' || value == null ? '' : String(value))
   const canClear = clearable && !!text && !disabled
-  return (
-    <Field label={label} required={required} hint={hint} error={error} side={side}>
-      <View style={[s.box, compact && s.boxCompact, !!error && s.boxError, disabled && s.boxOff]}>
-        <Press onPress={() => setOpen(true)} disabled={disabled} scale={0.985} label={`${label || title || placeholder}${text ? `, ${text}` : ''}`} style={[s.opener, compact && s.openerCompact]}>
-          {!!(chosen?.icon || icon) && <Icon name={chosen?.icon || icon} size={18} color={c.muted} />}
-          <Text style={[s.value, compact && s.valueCompact, !text && s.placeholder]} numberOfLines={1}>{text || placeholder}</Text>
-          {!canClear && <Icon name="chevron-down" size={20} color={c.muted} />}
+  const body = (
+    <>
+      <View style={[s.box, (compact || inline) && s.boxCompact, inline && s.inlineBox, !!error && s.boxError, disabled && s.boxOff]}>
+        <Press onPress={() => setOpen(true)} disabled={disabled} scale={0.985} label={`${label || title || placeholder}${text ? `, ${text}` : ''}`} style={[s.opener, (compact || inline) && s.openerCompact]}>
+          {!!(chosen?.icon || icon) && !(inline && narrow) && <Icon name={chosen?.icon || icon} size={15} color={c.muted} />}
+          <Text style={[s.value, (compact || inline) && s.valueCompact, !text && s.placeholder]} numberOfLines={1}>{text || placeholder}</Text>
+          {!canClear && <Icon name="chevron-down" size={17} color={c.muted} />}
         </Press>
         {!!canClear && <IconButton small icon="close" label={`Clear ${label || title || ''}`.trim()} onPress={() => onChange('')} />}
       </View>
@@ -187,8 +199,10 @@ export function Select({ label, required, hint, error, side, value, onChange, op
         <OptionList title={title || label || placeholder} options={list} value={value} searchable={searchable} allowCustom={allowCustom}
           onClose={() => setOpen(false)} onPick={o => { setOpen(false); onChange(o.value) }} />
       )}
-    </Field>
+    </>
   )
+  if (inline) return <View style={s.inline}><Text variant="smallStrong" color={c.text} style={{ fontSize: 12 }}>{label}:</Text>{body}</View>
+  return <Field label={label} required={required} hint={hint} error={error} side={side}>{body}</Field>
 }
 
 export function MultiSelect({ label, value, onChange, options, placeholder = 'Select', summary }) {
@@ -211,50 +225,80 @@ export function MultiSelect({ label, value, onChange, options, placeholder = 'Se
   )
 }
 
-export function Chip({ label, count, active, color, icon, onPress, onRemove, filter }) {
+export function Chip({ label, count, active, color, icon, onPress, onRemove, filter, gold }) {
   const s = useStyles()
   const c = useColors()
   const tinted = active && color && !filter
   const solid = active && !tinted
+  const ink = gold ? c.navy : c.onInk
   return (
-    <Press onPress={onPress || onRemove} label={count == null ? label : `${label}, ${count}`} state={{ selected: !!active }} hitSlop={4}
-      style={[s.chip, solid && s.chipOn, tinted && { borderColor: color, backgroundColor: alpha(color, c.dark ? 0.24 : 0.1) }]}>
+    <Press onPress={onPress || onRemove} label={count == null ? label : `${label}, ${count}`} state={{ selected: !!active }} hitSlop={7}
+      style={[s.chip, count != null && s.chipTile, solid && (gold ? s.chipGold : s.chipOn), tinted && { borderColor: color, backgroundColor: alpha(color, c.dark ? 0.24 : 0.1) }]}>
       {color && <View style={[s.chipDot, { backgroundColor: color }]} />}
-      {icon && <Icon name={icon} size={16} color={solid ? c.goldLight : c.muted} />}
-      <Text variant="smallStrong" color={solid ? c.onInk : active ? c.text : c.textMid} style={{ fontSize: 14 }}>{label}</Text>
-      {count != null && <Text variant="smallStrong" color={solid ? c.onInk : c.text} style={{ fontFamily: FONT.bold, fontSize: 14 }}>{count}</Text>}
-      {onRemove && <Icon name="close" size={15} color={solid ? c.onInk : c.muted} />}
+      {icon && <Icon name={icon} size={14} color={solid ? (gold ? c.navy : c.goldLight) : c.muted} />}
+      <Text variant="value" color={solid ? ink : active ? c.text : count != null ? c.muted : c.textMid} style={count != null && { fontSize: 12 }}>{label}</Text>
+      {count != null && <Text variant="smallStrong" color={solid ? ink : c.text} style={{ fontFamily: FONT.bold, fontSize: 12 }}>{count}</Text>}
+      {onRemove && <Icon name="close" size={13} color={solid ? c.onInk : c.muted} />}
     </Press>
   )
 }
 
-export function Chips({ options, value, onChange, filter }) {
+export function Chips({ options, value, onChange, filter, inCard, gold }) {
   const s = useStyles()
   const { wide } = useLayout()
-  const chips = toOptions(options).map(o => <Chip key={String(o.value)} filter={filter} label={o.label} count={o.count} color={o.color} icon={o.icon} active={o.value === value} onPress={() => { haptic('snap'); onChange(o.value) }} />)
-  if (filter && !wide) return <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.strip} contentContainerStyle={s.stripBody}>{chips}</ScrollView>
+  const chips = toOptions(options).map(o => <Chip key={String(o.value)} filter={filter} gold={gold} label={o.label} count={o.count} color={o.color} icon={o.icon} active={o.value === value} onPress={() => { haptic('snap'); onChange(o.value) }} />)
+  if (filter && !wide) return <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={[s.strip, inCard && s.stripCard]} contentContainerStyle={s.stripBody}>{chips}</ScrollView>
   return <View style={s.chips}>{chips}</View>
 }
 
-export function Segmented({ options, value, onChange, disabled, label, clearable }) {
+export function Choices({ options, value, onChange, soft }) {
+  const c = useColors()
+  const picked = { borderColor: c.gold, backgroundColor: c.goldTint }
+  return (
+    <View style={{ flexDirection: 'row', gap: 7 }} accessibilityRole="tablist">
+      {options.map(o => <Button key={o.value} fill role="tab" selected={o.value === value} kind={o.value === value && !soft ? 'gold' : 'outline'} style={o.value === value && soft ? picked : undefined} title={o.label} onPress={() => onChange(o.value)} />)}
+    </View>
+  )
+}
+
+export function Segmented({ options, value, onChange, disabled, label, clearable, gold }) {
   const s = useStyles()
   const c = useColors()
   const { narrow } = useLayout()
   const tight = options.length > 3
   return (
     <Field label={label}>
-      <View style={s.segments} accessibilityRole="tablist">
+      <View style={[s.segments, gold && s.segmentsGold]} accessibilityRole="tablist">
         {toOptions(options).map(o => {
           const on = o.value === value
           return (
             <Pressable key={String(o.value)} accessibilityRole="tab" accessibilityState={{ selected: on, disabled: !!disabled }} disabled={disabled}
-              onPress={() => { if (!on || clearable) { haptic('snap'); onChange(o.value) } }} style={[s.segment, tight && s.segmentTight, on && s.segmentOn, on && o.color && { backgroundColor: alpha(o.color, c.dark ? 0.28 : 0.14), shadowOpacity: 0, elevation: 0 }]}>
-              <Text variant="smallStrong" center numberOfLines={tight ? 1 : 2} adjustsFontSizeToFit={tight} minimumFontScale={0.8} color={on ? o.color || c.text : c.muted} style={{ fontSize: tight ? (narrow ? 12 : 13.5) : 14 }}>{o.label.replace(/\//g, '/\u200b')}</Text>
+              onPress={() => { if (!on || clearable) { haptic('snap'); onChange(o.value) } }} style={[s.segment, tight && s.segmentTight, on && s.segmentOn, gold && s.segmentGold, gold && on && s.segmentGoldOn, on && o.color && { backgroundColor: alpha(o.color, c.dark ? 0.28 : 0.14) }]}>
+              {!!o.icon && <Icon name={o.icon} size={15} color={on ? c.goldLight : c.muted} />}
+              <Text variant="value" center numberOfLines={tight ? 1 : 2} adjustsFontSizeToFit={tight} minimumFontScale={0.8} color={on ? o.color || (gold ? c.navy : c.onInk) : c.textMid} style={{ fontSize: tight && narrow ? 12 : 13 }}>{o.label.replace(/\//g, '/\u200b')}</Text>
             </Pressable>
           )
         })}
       </View>
     </Field>
+  )
+}
+
+export function Tabs({ options, value, onChange }) {
+  const s = useStyles()
+  const c = useColors()
+  return (
+    <View style={s.tabs} accessibilityRole="tablist">
+      {toOptions(options).map(o => {
+        const on = o.value === value
+        return (
+          <Pressable key={String(o.value)} accessibilityRole="tab" accessibilityState={{ selected: on }} hitSlop={{ top: 4, bottom: 4 }}
+            onPress={() => { if (!on) { haptic('snap'); onChange(o.value) } }} style={[s.tab, on && s.tabOn]}>
+            <Text variant={on ? 'label' : 'value'} color={on ? c.text : c.muted}>{o.label}</Text>
+          </Pressable>
+        )
+      })}
+    </View>
   )
 }
 
@@ -279,7 +323,7 @@ export function Check({ label, checked, onChange, round, children }) {
   return (
     <Pressable style={s.toggle} hitSlop={4} onPress={() => { haptic('snap'); onChange(!checked) }}
       accessibilityRole={round ? 'radio' : 'checkbox'} accessibilityState={{ checked: !!checked }} accessibilityLabel={label}>
-      <View style={[s.check, round && s.round, checked && s.checkOn]}>{checked && <Icon name="check" size={17} color="#0a1628" />}</View>
+      <View style={[s.check, round && s.round, checked && s.checkOn]}>{checked && <Icon name="check" size={13} color="#0a1628" />}</View>
       {children || (!!label && <Text style={{ flex: 1 }}>{label}</Text>)}
     </Pressable>
   )

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
+import { isMiscCaseNo } from '../../components/misc/miscUtils'
 import { isFresh, restartIfExpired } from '../../components/ecourts/freshness'
 import { useApp } from '../../context/AppContext'
 import useSeeMore from '../../hooks/useSeeMore'
@@ -9,13 +10,15 @@ import { downloadFile, releaseFile } from '../../platform/files'
 import api from '../../services/api'
 import { copyText } from '../../utils/clipboard'
 import { formatDay } from '../../utils/dateUtils'
-import { savedResult, saveResult } from '../../utils/ecourtSaved'
+import { recentCases, savedResult, saveResult } from '../../utils/ecourtSaved'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { cleanCnr } from '../../utils/text'
-import { Badge, Button, Card, Divider, IconButton, InfoGrid, Input, Notice, Row, SeeMore, Section, Text } from '../../ui'
+import { Badge, Button, ButtonRow, Card, Divider, Icon, IconButton, InfoGrid, Input, Notice, Row, SeeMore, Section, Text, useColors } from '../../ui'
+import AddApplication from '../misc/AddApplication'
 import { CaptchaSheet, SavedNote, Working } from './parts'
 
 const dash = v => (v == null || String(v).trim() === '' ? '—' : v)
+const caseName = ({ petitioners, respondents, caseNo, cnr }) => (petitioners?.[0] || respondents?.[0] ? `${petitioners?.[0] || '…'} v. ${respondents?.[0] || '…'}` : caseNo || cnr)
 const orderWord = o => (o.kind === 'FINAL' ? 'Judgment' : 'Order')
 const orderName = o => `${orderWord(o).toLowerCase()}-${o.number}.pdf`
 
@@ -41,6 +44,7 @@ function Party({ title, names, advocates }) {
 
 export default function CnrSearch({ picked, onBack }) {
   const { currentUser, cases, openAddFetchedCase, addToast, setDocPreview } = useApp()
+  const [adding, setAdding] = useState(null)
   const [cnr, setCnr] = useSessionState('ecs.cnr.input', '')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
@@ -89,19 +93,28 @@ export default function CnrSearch({ picked, onBack }) {
     search(picked.cnr)
   }, [picked])
 
+  const c = useColors()
   const d = result?.detail
+  const recent = useMemo(() => (d ? [] : recentCases(currentUser?.id)), [d, currentUser?.id])
   const view = result?.view
   const stale = !!result?.stale
   const mine = d && (cases || []).find(c => cleanCnr(c.cnrNo) === cleanCnr(d.cnr))
   const existing = mine?.id ?? view?.existingCaseId
   const orders = useMemo(() => [...(view?.orders || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || b.number - a.number), [view])
-  function add() {
+  const misc = isMiscCaseNo(d?.caseNo)
+  function add(asApplication) {
     if (!isFresh(result)) {
       addToast('This result is old. Searching again so the hearing history is saved with the case.', 'error')
       search(d.cnr)
       return
     }
-    openAddFetchedCase(d, result.sessionId)
+    if (asApplication) setAdding({ detail: d, token: result.sessionId })
+    else openAddFetchedCase(d, result.sessionId)
+  }
+  function applicationAdded(app) {
+    setAdding(null)
+    setResult(r => r && ({ ...r, view: { ...r.view, existingCaseId: app.caseId, existingMisc: true } }))
+    router.navigate({ pathname: '/misc-applications', params: { openId: app.id } })
   }
   async function order(o, save) {
     setFetching(`${o.index}:${save}`)
@@ -122,11 +135,28 @@ export default function CnrSearch({ picked, onBack }) {
   const fir = String(d?.firNo || '')
   const cut = fir.lastIndexOf('/')
   return (
-    <View style={{ gap: 14 }}>
-      <Input label="CNR number" icon="search" placeholder="16-character CNR, e.g. DLND020047882015" maxLength={30} value={cnr} autoCapitalize="characters" autoCorrect={false} returnKeyType="search"
-        onChange={v => { setCnr(v.toUpperCase()); setProblem('') }} onSubmitEditing={() => { if (!busy) { setOrigin(null); search(cnr) } }} hint={busy || problem ? '' : 'Case status, hearing history and order PDFs straight from eCourts'} />
-      <Button kind="gold" icon="search" title={busy ? 'Fetching…' : 'Search case'} busy={busy} onPress={() => { setOrigin(null); search(cnr) }} />
-      {problem ? <Notice tone="error">{problem}</Notice> : busy && !result && <Working>Fetching the case from eCourts, this can take a few seconds…</Working>}
+    <View style={{ gap: 11 }}>
+      {adding && <AddApplication initial={adding} onClose={() => setAdding(null)} onCreated={applicationAdded} />}
+      <Card>
+        <Input accessibilityLabel="CNR number" icon="search" placeholder="Enter 16-character CNR, e.g. DLND020047882015" maxLength={30} value={cnr} autoCapitalize="characters" autoCorrect={false} returnKeyType="search"
+        onChange={v => { setCnr(v.toUpperCase()); setProblem('') }} onSubmitEditing={() => { if (!busy) { setOrigin(null); search(cnr) } }} />
+        <Button kind="gold" title={busy ? 'Fetching…' : 'Search case'} busy={busy} onPress={() => { setOrigin(null); search(cnr) }} />
+        {problem ? <Notice tone="error">{problem}</Notice> : busy && !result ? <Working>Fetching the case from eCourts, this can take a few seconds…</Working> : <Text variant="small">Case status, hearing history and order PDFs straight from eCourts</Text>}
+      </Card>
+      {recent.length > 0 && !busy && !captcha && (
+        <View style={{ gap: 8 }}>
+          <Text variant="label" color={c.muted}>Recent searches</Text>
+          {recent.map(item => (
+            <Card key={item.cnr} label={caseName(item)} onPress={() => { setOrigin(null); setCnr(item.cnr); search(item.cnr) }} style={{ paddingVertical: 10, borderRadius: 13 }}>
+              <Row>
+                <Icon name="folder" color={c.muted} />
+                <View style={{ flex: 1 }}><Text variant="strong" numberOfLines={1}>{caseName(item)}</Text><Text variant="caption" numberOfLines={1}>{[item.cnr, item.nextHearing && `Next hearing ${formatDay(item.nextHearing)}`].filter(Boolean).join(' • ')}</Text></View>
+                <Icon name="chevron-right" color={c.muted} />
+              </Row>
+            </Card>
+          ))}
+        </View>
+      )}
       {captcha && <CaptchaSheet image={captcha.captchaImage} message={captcha.message} busy={busy} onSubmit={text => run(() => api.cases.cnrAnswer(captcha.sessionId, text))} onRefresh={() => run(() => api.cases.cnrRefresh(captcha.sessionId))} onCancel={() => setCaptcha(null)} />}
       {d && (
         <>
@@ -134,11 +164,16 @@ export default function CnrSearch({ picked, onBack }) {
           {origin && <Button small icon="arrow-left" title={origin.label} onPress={() => onBack(origin)} style={{ alignSelf: 'flex-start' }} />}
           <Card>
             <Row wrap gap={7}><Badge label={d.status || (disposed ? 'Disposed' : 'Pending')} color={disposed ? '#6b7385' : '#0B7A75'} />{!!d.caseStage && <Badge label={d.caseStage} />}</Row>
-            <Text variant="title" selectable>{d.petitioners?.[0] || d.respondents?.[0] ? `${d.petitioners?.[0] || '…'} v. ${d.respondents?.[0] || '…'}` : d.caseNo || d.cnr}</Text>
+            <Text variant="title" selectable>{caseName(d)}</Text>
             <Row gap={4}><Text variant="smallStrong" selectable>CNR {d.cnr}</Text><IconButton small icon="copy" label="Copy CNR" onPress={async () => addToast((await copyText(d.cnr)) ? 'CNR copied' : 'Could not copy the CNR')} /></Row>
             {existing
-              ? (view?.existingMisc || mine?.miscPortal ? <Button title="Already in Misc. Applications" onPress={() => router.navigate('/misc-applications')} /> : <Button title="Open my case" onPress={() => router.push(`/cases/${existing}`)} />)
-              : <Button kind="gold" icon="plus" title="Add this case" disabled={stale} onPress={add} />}
+              ? (view?.existingMisc || mine?.miscApplication ? <Button title="Already in Misc. Applications" onPress={() => router.navigate('/misc-applications')} /> : <Button title="Open my case" onPress={() => router.push(`/cases/${existing}`)} />)
+              : (
+                <ButtonRow>
+                  {!misc && <Button fill kind="gold" icon="plus" title="Add this case" disabled={stale} onPress={() => add(false)} />}
+                  <Button fill kind={misc ? 'gold' : 'outline'} icon="plus" title="Add as application" disabled={stale} onPress={() => add(true)} />
+                </ButtonRow>
+              )}
             <Divider />
             <InfoGrid rows={[
               { label: 'Next hearing', value: dash(formatDay(d.nextHearing) || (disposed ? 'Case disposed' : '')), wide: true }, { label: 'Court', value: dash([d.courtNo && `Court ${d.courtNo}`, d.courtName].filter(Boolean).join(' · ')), wide: true }, { label: 'Judge', value: dash(d.judge), wide: true },

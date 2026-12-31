@@ -1,5 +1,6 @@
 import { Fragment, memo, useMemo, useState } from 'react'
 import { View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { formatTime, isMediationDisposed, mediationStatusText } from '../../components/mediation/mediationUtils'
 import { isDisposed } from '../../components/misc/miscUtils'
@@ -16,21 +17,28 @@ import { formatDisplayDate, isPastDate } from '../../utils/dateUtils'
 import { greetingName } from '../../utils/nameUtils'
 import { caseShareFields, miscShareFields } from '../../utils/shareText'
 import { plural } from '../../utils/text'
-import { Badge, Button, ButtonRow, Card, Divider, Empty, Icon, IconButton, InfoGrid, makeStyles, Notice, Press, readable, Row, Screen, Select, Skeleton, Text, useColors, useLayout } from '../../ui'
+import { alpha, Badge, Button, ButtonRow, Card, Divider, Empty, Icon, IconButton, InfoGrid, makeStyles, Notice, Press, readable, Row, Screen, Select, Skeleton, Text, useColors, useLayout } from '../../ui'
 import CaseHearings from '../cases/CaseHearings'
 import { CaseFields } from '../cases/CaseInfo'
-import { CauseListButton, HearingLink } from '../cases/HearingBits'
+import { CauseListButton, HearingLink, Tag } from '../cases/HearingBits'
 import ShareButton from '../cases/ShareSheet'
 import { MiscHearingPanel } from '../misc/MiscHearings'
 import HearingCalendar from './HearingCalendar'
 import { NotificationRow, NotificationSheet } from './notifications'
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles(c => ({
   hello: { gap: 1 },
-  head: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
-  court: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 4 },
-  split: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
-  facts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 7 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  court: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 2 },
+  courtIcon: { width: 23, height: 23, borderRadius: 12, backgroundColor: '#0a1628', alignItems: 'center', justifyContent: 'center' },
+  courtLine: { flex: 1, height: 1, backgroundColor: c.line },
+  courtCount: { borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface2, paddingHorizontal: 9, paddingVertical: 1 },
+  hearing: { borderRadius: 13, paddingVertical: 10, paddingLeft: 13, paddingRight: 10, gap: 7, shadowOpacity: 0, elevation: 0 },
+  side: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 7 },
+  bell: { width: 32, height: 32, borderRadius: 16 },
+  bellOn: { borderColor: c.active, backgroundColor: c.successTint },
+  split: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },
 }))
 
 function greeting() {
@@ -44,21 +52,23 @@ function dayWord(date) {
   return diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : ''
 }
 
-const Fact = ({ children }) => <Badge label={children} />
+const Fact = Tag
 
 function CardHead({ title, open, onToggle, badges, children, right }) {
   const c = useColors()
   return (
     <>
       <Row style={{ alignItems: 'flex-start' }} gap={2}>
-        <Press style={{ flex: 1, gap: 8, paddingTop: 7 }} scale={0.99} onPress={onToggle} label={title} state={{ expanded: open }}>
-          <Text variant="heading" color={c.text}>{title}</Text>
-          <Row wrap gap={7}>{badges}</Row>
+        <Press style={{ flex: 1, gap: 6 }} scale={0.99} onPress={onToggle} label={title} state={{ expanded: open }}>
+          <Row gap={3} style={{ alignItems: 'flex-start' }}>
+            <View style={{ paddingTop: 3, transform: [{ rotate: open ? '90deg' : '0deg' }] }}><Icon name="chevron-right" size={14} color={c.text} /></View>
+            <Text variant="subheading" color={c.text} style={{ flex: 1 }}>{title}</Text>
+          </Row>
+          <Row wrap gap={5} style={{ paddingLeft: 17 }}>{badges}</Row>
         </Press>
         {right}
-        <IconButton small icon="chevron-down" label={open ? 'Hide details' : 'Show details'} onPress={onToggle} color={c.muted} style={open && { transform: [{ rotate: '180deg' }] }} />
       </Row>
-      {children}
+      <View style={{ paddingLeft: 17, gap: 7 }}>{children}</View>
     </>
   )
 }
@@ -75,11 +85,20 @@ const HearingCard = memo(function HearingCard({ c, info, dateKey, open, onToggle
   const remindersOn = caseRemindersOn(c)
   const vc = info?.vcLink || c.vcLink
   const room = roomLabel(c)
+  const vcShown = !past && !!vc
+  const canRemind = scheduled && !past && !closed
+  const reminders = (
+    <View style={s.side}>
+      <IconButton bordered icon={remindersOn ? 'bell' : 'bell-off'} size={16} color={remindersOn ? colors.active : colors.muted} style={[s.bell, remindersOn && s.bellOn]}
+        label={remindersOn ? 'Automatic reminder on, turn off' : 'Automatic reminder off, turn on'} disabled={!!whatsappBusy[`case-${c.id}`]} onPress={() => toggleCaseReminders(c)} />
+      <Button small title="Remind" busy={!!whatsappBusy[`hearing-${c.id}`]} onPress={() => sendHearingReminder(c)} />
+    </View>
+  )
   return (
-    <Card accent={readable(caseAccentColor(c), colors)}>
+    <Card accent={readable(caseAccentColor(c), colors)} style={s.hearing}>
       <CardHead title={c.title} open={open} onToggle={onToggle}
         right={<ShareButton title={c.title} getFields={() => caseShareFields(c)} />}
-        badges={<>{caseNatureOf(c) ? <Badge label={caseNatureOf(c)} /> : null}{!!c.caseType && <Badge label={c.caseType} color="#8a6b1c" />}{!scheduled && <Badge label="Heard" color={colors.active} />}</>}>
+        badges={<>{caseNatureOf(c) ? <Badge label={caseNatureOf(c)} nature /> : null}{!!c.caseType && <Badge label={c.caseType} color="#8a6b1c" />}{!scheduled && <Badge label="Heard" color={colors.active} />}</>}>
         {!!info?.onLeave && (
           <Notice tone="error">{`Judge is on leave${info.leaveFrom && info.leaveTo ? ` (${formatDisplayDate(info.leaveFrom)} – ${formatDisplayDate(info.leaveTo)})` : ''}${info.reason ? ` · ${info.reason}` : ''}`}</Notice>
         )}
@@ -90,21 +109,21 @@ const HearingCard = memo(function HearingCard({ c, info, dateKey, open, onToggle
               {!!c.courtNo && <Fact>{`Court No. ${c.courtNo}`}</Fact>}
               {!!room && <Fact>{room}</Fact>}
               {!!c.fileNo && <Fact>{`File No. ${c.fileNo}`}</Fact>}
-              {hasNumber && <Badge label={`Cause List No. ${number}`} color={colors.onhold} />}
+              {hasNumber && <Tag tone="plain">{`Cause List No. ${number}`}</Tag>}
               {!past && !closed && <CauseListButton caseId={c.id} dateKey={dateKey} onDone={reload} hasNumber={hasNumber} />}
             </View>
-            {!!info?.judgeName && <Text>Judge: <Text variant="strong">{info.judgeName}</Text></Text>}
-            {!past && !!vc && <HearingLink grow href={vc} />}
+            {!!info?.judgeName && <Text variant="small" color={colors.textMid}>Judge: <Text variant="smallStrong" color={colors.text}>{info.judgeName}</Text></Text>}
+            {(vcShown || canRemind) && (
+              <Row style={{ justifyContent: 'space-between' }} gap={6}>
+                {vcShown ? <HearingLink href={vc} /> : <View />}
+                {canRemind && reminders}
+              </Row>
+            )}
           </>
         )}
       </CardHead>
-      {scheduled && !past && !closed && (
-        <ButtonRow>
-          <Button small grow icon={remindersOn ? 'bell' : 'bell-off'} title={remindersOn ? 'Reminder on' : 'Reminder off'} disabled={!!whatsappBusy[`case-${c.id}`]} onPress={() => toggleCaseReminders(c)} />
-          <Button small grow icon="chat" title="Remind" busy={!!whatsappBusy[`hearing-${c.id}`]} onPress={() => sendHearingReminder(c)} />
-          {!caseHasReminderNumber(c) && <Text variant="small" style={{ alignSelf: 'center' }}>No phone number saved</Text>}
-        </ButtonRow>
-      )}
+      {canRemind && !caseHasReminderNumber(c) && <Text variant="caption" style={{ paddingLeft: 17 }}>No phone number saved</Text>}
+      {open && canRemind && reminders}
       {open && (
         <>
           <Divider />
@@ -135,16 +154,16 @@ function MiscCard({ app, dateKey, caseItem }) {
   const room = caseItem && roomLabel(caseItem)
   const done = () => bumpHearings(app.caseId)
   return (
-    <Card accent={readable('#7E57C2', colors)}>
+    <Card accent={readable('#7E57C2', colors)} style={s.hearing}>
       <CardHead title={app.applicationType} open={open} onToggle={() => setOpen(v => !v)} right={<ShareButton title={app.caseTitle} getFields={() => miscShareFields(app)} />}
         badges={<><Badge label="Misc. Application" color="#6A4C93" /><Badge label={app.status} />{disposed && !!app.disposalOutcome && <Badge label={app.disposalOutcome} />}{!!heard && <Badge label="Heard" color={colors.active} />}</>}>
         {!open && (
           <View style={s.facts}>
             {!!(caseItem?.courtNo || app.courtNo) && <Fact>{`Court No. ${caseItem?.courtNo || app.courtNo}`}</Fact>}
-            {!!app.portalSynced && number != null && <Badge label={`Cause List No. ${number}`} color={colors.onhold} />}
+            {!!app.portalSynced && number != null && <Tag tone="plain">{`Cause List No. ${number}`}</Tag>}
             {lookUp && <CauseListButton caseId={app.caseId} dateKey={dateKey} hasNumber={number != null} onDone={done} />}
             {!!room && <Fact>{room}</Fact>}
-            {!!caseItem?.fileNo && <Fact>{`File No. ${caseItem.fileNo}`}</Fact>}
+            {!!app.fileNo && <Fact>{`File No. ${app.fileNo}`}</Fact>}
           </View>
         )}
         {!!(app.caseTitle || app.caseNo) && <Text>Filed in: <Text variant="strong">{[app.caseTitle, app.caseNo].filter(Boolean).join(' • ')}</Text></Text>}
@@ -176,6 +195,7 @@ function MiscCard({ app, dateKey, caseItem }) {
 }
 
 function MediationHearing({ m, dateKey }) {
+  const s = useStyles()
   const colors = useColors()
   const [open, setOpen] = useState(false)
   const hearing = (m.hearings || []).find(h => h.date === dateKey)
@@ -183,7 +203,7 @@ function MediationHearing({ m, dateKey }) {
   const mediator = hearing?.mediatorName || m.mediatorName
   const heard = isMediationDisposed(m) || m.hearingDate !== dateKey
   return (
-    <Card accent={readable('#00897B', colors)}>
+    <Card accent={readable('#00897B', colors)} style={s.hearing}>
       <CardHead title={m.title} open={open} onToggle={() => setOpen(v => !v)} badges={<><Badge label="Mediation" color="#00897B" /><Badge label={m.status} />{!!time && <Badge label={time} />}{!!heard && <Badge label="Heard" color={colors.active} />}</>}>
         {!open && !!mediator && <Text>Mediator: <Text variant="strong">{mediator}</Text></Text>}
         {!!(m.caseTitle || m.caseNo) && <Text>Filed in: <Text variant="strong">{[m.caseTitle, m.caseNo].filter(Boolean).join(' • ')}</Text></Text>}
@@ -221,24 +241,22 @@ function Hearings() {
   const headings = new Set(rows.map(r => r.court)).size > 1
   const word = dayWord(calendarDate)
   return (
-    <View style={{ gap: 12 }}>
+    <Card style={{ padding: 11, gap: 10 }}>
       <View style={s.head}>
-        <View style={{ flex: 1 }}>
-          <Text variant="title">Hearings</Text>
-          <Text color={colors.muted}>{word || calendarDate.toLocaleDateString('en-IN', { weekday: 'long' })}, {calendarDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
-        </View>
-        <Badge label={plural(rows.length, 'hearing')} color="#8a6b1c" />
+        <Text variant="heading" style={{ flex: 1 }}>Hearings <Text variant="value" color={colors.muted}>— {word || calendarDate.toLocaleDateString('en-IN', { weekday: 'long' })}, {calendarDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text></Text>
+        <Badge label={plural(rows.length, 'hearing')} nature />
       </View>
       {rows.length === 0 && (dataLoaded
-        ? <Card><Empty icon="scale" title={`No hearings scheduled for ${word.toLowerCase() || 'this date'}`} /></Card>
+        ? <Empty icon="scale" title={`No hearings scheduled for ${word.toLowerCase() || 'this date'}`} />
         : <Skeleton count={3} height={120} />)}
       {rows.map((row, i) => (
         <Fragment key={row.key}>
           {headings && (i === 0 || rows[i - 1].court !== row.court) && (
             <View style={s.court}>
-              <Icon name="scale" size={18} color={colors.goldText} />
-              <Text variant="subheading" style={{ flex: 1 }}>{row.court || 'No court'}</Text>
-              <Text variant="small">{plural(rows.filter(r => r.court === row.court).length, 'hearing')}</Text>
+              <View style={s.courtIcon}><Icon name="scale" size={13} color="#C9A84C" /></View>
+              <Text variant="subheading">{row.court || 'No court'}</Text>
+              <View style={s.courtLine} />
+              <View style={s.courtCount}><Text variant="caption">{plural(rows.filter(r => r.court === row.court).length, 'hearing')}</Text></View>
             </View>
           )}
           {row.m ? <MediationHearing m={row.m} dateKey={calendarDateKey} />
@@ -246,7 +264,7 @@ function Hearings() {
               : <HearingCard c={row.item} info={info[row.item.id]} dateKey={calendarDateKey} open={expandedHearingCaseId === row.item.id} showCourt={!headings} reload={reload} onToggle={() => setExpandedHearingCaseId(expandedHearingCaseId === row.item.id ? null : row.item.id)} />}
         </Fragment>
       ))}
-    </View>
+    </Card>
   )
 }
 
@@ -254,15 +272,15 @@ function RecentNotifications() {
   const { source, setSource, items, loading, error, refetch } = useNotifications()
   const [selected, setSelected] = useState(null)
   return (
-    <View style={{ gap: 12 }}>
-      <Row><Text variant="title" style={{ flex: 1 }}>Notifications & Circulations</Text><Text variant="small">{items.length} update{items.length !== 1 ? 's' : ''}</Text></Row>
+    <Card>
+      <Row><Text variant="heading" style={{ flex: 1 }}>Notifications & Circulations</Text><Badge label={`${items.length} update${items.length !== 1 ? 's' : ''}`} /></Row>
       <Select title="Source" compact value={source} onChange={setSource} options={NOTIFICATION_SOURCES} />
       {loading ? <Skeleton count={3} height={76} /> : error ? <Notice tone="error" action="Retry" onAction={refetch}>{error}</Notice>
         : items.length === 0 ? <Empty icon="bell" title="No notifications for this filter" />
           : items.slice(0, 5).map(n => <NotificationRow key={n.id} item={n} onPress={() => setSelected(n)} />)}
       <Button small title="See more" iconRight="arrow-right" onPress={() => router.navigate('/notifications')} />
       {selected && <NotificationSheet item={selected} onClose={() => setSelected(null)} />}
-    </View>
+    </Card>
   )
 }
 
@@ -275,6 +293,7 @@ export default function Dashboard() {
     <View style={s.hello}>
       <Text variant="display" adjustsFontSizeToFit numberOfLines={1} minimumFontScale={0.7}>{greeting()}, {greetingName(currentUser?.name) || 'Counsel'}</Text>
       <Text color={c.muted}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</Text>
+      <LinearGradient colors={[c.gold, c.goldLight, alpha(c.gold, 0)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 2, marginTop: 9, marginBottom: 4 }} />
     </View>
   )
   if (!wide) return <Screen>{hello}<HearingCalendar /><Hearings /><RecentNotifications /></Screen>
@@ -283,7 +302,7 @@ export default function Dashboard() {
       {hello}
       <View style={s.split}>
         <View style={{ flex: 1.35 }}><Hearings /></View>
-        <View style={{ flex: 1, gap: 16 }}><HearingCalendar /><RecentNotifications /></View>
+        <View style={{ flex: 1, gap: 12 }}><HearingCalendar /><RecentNotifications /></View>
       </View>
     </Screen>
   )

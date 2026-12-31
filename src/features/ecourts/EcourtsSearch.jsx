@@ -32,10 +32,10 @@ export default function EcourtsSearch() {
   return (
     <Screen form scrollRef={scroll}>
       <PageHeader title="eCourts Search" subtitle="Search a case by CNR, party, number, advocate, FIR or act, or read the cause list of any district court" />
-      <Segmented options={[{ value: 'case', label: 'Case Status' }, { value: 'list', label: 'Cause List' }]} value={tab} onChange={setTab} />
+      <Segmented options={[{ value: 'case', label: 'Case Status', icon: 'search' }, { value: 'list', label: 'Cause List', icon: 'court' }]} value={tab} onChange={setTab} />
       <Pane on={tab === 'case'}>
-        <View style={{ gap: 16 }}>
-          <Chips options={MODES.map(([value, label]) => ({ value, label }))} value={mode} onChange={setMode} />
+        <View style={{ gap: 11 }}>
+          <Chips filter options={MODES.map(([value, label]) => ({ value, label }))} value={mode} onChange={setMode} />
           <Pane on={mode === 'cnr'}><CnrSearch picked={picked} onBack={goBack} /></Pane>
           {!!seen.current.status && <Pane on={mode !== 'cnr'}><StatusSearch mode={mode} onViewCase={cnr => view(cnr, { mode, label: `Back to ${MODES.find(([id]) => id === mode)?.[1]} results` })} /></Pane>}
         </View>

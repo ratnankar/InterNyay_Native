@@ -102,7 +102,7 @@ export default function ClientScreen() {
       <Screen clearance={28}>
         <Card>
           <Row gap={14}>
-            <Pressable onPress={() => (x.profilePicture ? setPhotoOpen(true) : photo.open())} accessibilityRole="button" accessibilityLabel={x.profilePicture ? 'View photo' : 'Add a photo'}><Avatar picture={x.profilePicture} size={76} /></Pressable>
+            <Pressable onPress={() => (x.profilePicture ? setPhotoOpen(true) : photo.open())} accessibilityRole="button" accessibilityLabel={x.profilePicture ? 'View photo' : 'Add a photo'}><Avatar picture={x.profilePicture} size={48} /></Pressable>
             <View style={{ flex: 1, gap: 7 }}><Text variant="title">{x.name}</Text><Row wrap gap={6}><Badge label={clientTypeLabel(x.type)} color="#185FA5" />{!!x.customLabel && <Badge label={x.customLabel} color="#8a6b1c" />}</Row></View>
           </Row>
           <InfoGrid rows={[

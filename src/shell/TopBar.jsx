@@ -9,12 +9,12 @@ import Brand from './Brand'
 import { useShell } from './ShellContext'
 
 const useStyles = makeStyles(c => ({
-  bar: { backgroundColor: c.surface, borderBottomWidth: 1, borderBottomColor: c.line },
-  row: { height: 58, flexDirection: 'row', alignItems: 'center', paddingRight: 8, gap: 12 },
-  tab: { width: 38, height: 44, borderTopRightRadius: 22, borderBottomRightRadius: 22, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center' },
+  bar: { backgroundColor: c.surface },
+  row: { height: 48, flexDirection: 'row', alignItems: 'center', paddingRight: 6, gap: 11 },
+  tab: { width: 20, height: 34, borderTopRightRadius: 17, borderBottomRightRadius: 17, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1 },
   offline: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: c.warnTint, paddingHorizontal: 16, paddingVertical: 7 },
-  dot: { position: 'absolute', top: 9, right: 9, width: 10, height: 10, borderRadius: 5, backgroundColor: '#C62828', borderWidth: 1.5, borderColor: c.surface },
+  dot: { position: 'absolute', top: 7, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: '#C62828', borderWidth: 1.5, borderColor: c.surface },
 }))
 
 function OfflineStrip() {
@@ -39,12 +39,12 @@ export function AppBar({ onMenu, onHome, action }) {
   return (
     <View style={[s.bar, { paddingTop: insets.top }]}>
       <View style={s.row}>
-        <Press style={s.tab} label="Open menu" onPress={onMenu} hitSlop={8}>
-          <Icon name="chevron-right" size={24} color="#0a1628" />
+        <Press style={s.tab} label="Open menu" onPress={onMenu} hitSlop={{ top: 8, bottom: 8, left: 0, right: 10 }}>
+          <Icon name="chevron-right" size={17} color="#0a1628" />
         </Press>
-        <Press label="Go to the first page" onPress={onHome} style={s.title}><Brand height={31} /></Press>
+        <Press label="Go to the first page" onPress={onHome} style={s.title}><Brand height={26} /></Press>
         <View>
-          <IconButton icon={action.icon} label={action.label} onPress={action.onPress} color={c.text} size={23} />
+          <IconButton icon={action.icon} label={action.label} onPress={action.onPress} color={c.text} size={20} />
           {!!action.dot && <View style={s.dot} pointerEvents="none" />}
         </View>
       </View>
@@ -65,7 +65,7 @@ export function DetailBar({ title, subtitle, right, onBack }) {
   return (
     <View style={[s.bar, { paddingTop: insets.top }]}>
       <View style={[s.row, { paddingLeft: 6, gap: 4 }]}>
-        <IconButton icon="arrow-left" label="Back" color={c.text} size={23} onPress={onBack || (() => (router.canGoBack() ? router.back() : router.replace('/dashboard')))} />
+        <IconButton icon="arrow-left" label="Back" color={c.text} size={20} onPress={onBack || (() => (router.canGoBack() ? router.back() : router.replace('/dashboard')))} />
         <View style={s.title}>
           <Text variant="heading" numberOfLines={1}>{title}</Text>
           {!!subtitle && <Text variant="small" numberOfLines={1}>{subtitle}</Text>}

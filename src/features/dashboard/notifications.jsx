@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { useApp } from '../../context/AppContext'
 import api from '../../services/api'
 import { formatDisplayDate, formatShortDate, formatTimestamp } from '../../utils/dateUtils'
-import { Badge, Button, Card, IconButton, LinkText, Row, Sheet, Text, useColors } from '../../ui'
+import { Badge, Button, Card, LinkText, Row, Sheet, Text, useColors } from '../../ui'
 
 function useNotificationPdf() {
   const { setDocPreview, addToast } = useApp()
@@ -30,16 +30,16 @@ export function NotificationRow({ item: n, onPress, full }) {
   const c = useColors()
   const viewPdf = useNotificationPdf()
   return (
-    <Card nested={!!n.hasPdf} onPress={onPress} label={n.title} style={{ padding: 13, gap: 6 }} accent={n.important ? c.critical : undefined}>
-      <Row style={{ alignItems: 'flex-start' }}>
-        <View style={{ flex: 1, gap: 5 }}>
-          <Row wrap gap={7}><Badge label={n.source} color="#8a6b1c" />{!!n.important && <Badge label="Important" color={c.critical} />}</Row>
-          <Text variant="strong" numberOfLines={full ? undefined : 2}>{n.title}</Text>
-          {full && !!n.message && <Text variant="small" numberOfLines={3}>{n.message}</Text>}
-          <Text variant="small">{n.createdAt ? formatTimestamp(n.createdAt) : n.date ? formatShortDate(n.date) : ''}</Text>
-        </View>
-        {!!n.hasPdf && <IconButton icon="pdf" label={`View PDF of ${n.title}`} color={c.critical} size={25} onPress={() => viewPdf(n)} />}
+    <Card nested={!!(full && n.hasPdf)} onPress={onPress} label={n.title} style={{ gap: 4 }}>
+      <Row wrap gap={9} style={{ rowGap: 3 }}>
+        <Text variant="smallStrong" color={c.goldText}>{n.source}</Text>
+        {!!n.date && <Text variant="caption">{formatShortDate(n.date)}</Text>}
+        {!!n.important && <View style={{ borderRadius: 12, backgroundColor: '#A32D2D', paddingHorizontal: 8, paddingVertical: 1 }}><Text variant="smallStrong" color="#fff" style={{ fontSize: 12 }}>Important</Text></View>}
       </Row>
+      <Text variant="heading" numberOfLines={full ? undefined : 2} style={{ fontSize: 14, lineHeight: 20 }}>{n.title}</Text>
+      {!!n.createdAt && <Text variant="caption">Published {formatTimestamp(n.createdAt)}</Text>}
+      {full && !!n.message && <Text variant="small" color={c.textMid} numberOfLines={3}>{n.message}</Text>}
+      {full && !!n.hasPdf && <Button small icon="pdf" title="View PDF" label={`View PDF of ${n.title}`} style={{ alignSelf: 'flex-start', marginTop: 5 }} onPress={() => viewPdf(n)} />}
     </Card>
   )
 }

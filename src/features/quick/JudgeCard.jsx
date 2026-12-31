@@ -5,17 +5,16 @@ import { buildingWithFloor, courtDistrictLabel } from '../../constants/courts'
 import { Badge, Button, Card, Icon, InfoGrid, makeStyles, Row, Text, useColors } from '../../ui'
 import { HearingLink } from '../cases/HearingBits'
 
-const useStyles = makeStyles(c => ({
-  photo: { alignItems: 'center', justifyContent: 'center', backgroundColor: c.goldTint, overflow: 'hidden' },
+const useStyles = makeStyles(() => ({
+  photo: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#0a1628', borderWidth: 1, borderColor: '#C9A84C', overflow: 'hidden' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
 }))
 
-export function JudgePhoto({ uri, name, size = 54 }) {
+export function JudgePhoto({ uri, name, size = 42 }) {
   const s = useStyles()
-  const c = useColors()
   const [failed, setFailed] = useState(false)
   const shape = { width: size, height: size, borderRadius: size / 2 }
-  return <View style={[s.photo, shape]}>{uri && !failed ? <Image source={{ uri }} style={shape} contentFit="cover" accessibilityLabel={name} onError={() => setFailed(true)} /> : <Icon name="scale" size={size * 0.46} color={c.goldText} />}</View>
+  return <View style={[s.photo, shape]}>{uri && !failed ? <Image source={{ uri }} style={shape} contentFit="cover" accessibilityLabel={name} onError={() => setFailed(true)} /> : <Icon name="scale" size={size * 0.44} color="#C9A84C" />}</View>
 }
 
 export default function JudgeCard({ judge: j, tags, note, actions }) {

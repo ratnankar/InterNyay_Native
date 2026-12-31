@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CONTACT_CATEGORY_PLANS } from '../../constants/contact'
 import { setCourtPreferences, useCourts } from '../../constants/courts'
 import { advocatePlans, isFreePlan, priceText } from '../../constants/plans'
@@ -7,20 +8,21 @@ import { useApp } from '../../context/AppContext'
 import api, { plansApi } from '../../services/api'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { greetingName } from '../../utils/nameUtils'
-import { Button, Card, Loading, Notice, Screen, Text, useColors } from '../../ui'
-import { AuthHero } from './AuthScreen'
+import { Button, Card, Loading, Notice, Screen, Text } from '../../ui'
+import Brand from '../../shell/Brand'
 import CourtPicker from './CourtPicker'
 import PricingCards from './PricingCards'
 
 function Frame({ title, text, children }) {
+  const insets = useSafeAreaInsets()
   return (
-    <Screen contentStyle={{ padding: 0, gap: 0, maxWidth: 9999 }} clearance={30}>
-      <AuthHero />
-      <View style={{ padding: 18, gap: 16, width: '100%', maxWidth: 1100, alignSelf: 'center' }}>
+    <Screen contentStyle={{ paddingTop: insets.top + 20, gap: 13 }} clearance={30}>
+      <View style={{ alignItems: 'center', paddingBottom: 6 }}><Brand kind="tagline" height={40} /></View>
+      <View style={{ gap: 3 }}>
         <Text variant="display">{title}</Text>
-        <Text color={useColors().muted}>{text}</Text>
-        {children}
+        <Text variant="small">{text}</Text>
       </View>
+      {children}
     </Screen>
   )
 }

@@ -7,7 +7,7 @@ import { confirmDialog } from '../../utils/confirmDialog'
 import { formatDay } from '../../utils/dateUtils'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { plural } from '../../utils/text'
-import { Badge, Button, ButtonRow, Card, Check, Columns, Divider, Empty, IconButton, Input, Notice, PageHeader, Row, Screen, SearchBar, Section, SeeMore, Segmented, Select, Sheet, Skeleton, Stat, Stats, Text } from '../../ui'
+import { Badge, Button, ButtonRow, Card, Check, Chips, Columns, Divider, Empty, IconButton, Input, Notice, PageHeader, Row, Screen, SearchBar, Section, SeeMore, Select, Sheet, Skeleton, Stat, Stats, Text, Toolbar } from '../../ui'
 
 const SHEETS = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel', 'text/csv', 'text/comma-separated-values', 'application/octet-stream']
 
@@ -168,7 +168,7 @@ function Allotments({ advocates }) {
   return (
     <>
       <Text variant="title">Allotments ({rows.length})</Text>
-      <SearchBar value={search} onChange={setSearch} placeholder="Search CNR, CC no., accused, court or advocate" />
+      <Toolbar><SearchBar value={search} onChange={setSearch} placeholder="Search CNR, CC no., accused, court or advocate" /></Toolbar>
       <Select title="Advocate" value={advocateId} onChange={setAdvocateId} options={[{ value: '', label: 'All advocates' }, ...advocates.map(a => ({ value: a.id, label: a.name }))]} placeholder="All advocates" />
       {rows.length > 0 && <Text variant="small">{rows.filter(r => r.added).length} of {rows.length} already added by the advocates</Text>}
       {!!error && <Notice tone="error">{error}</Notice>}
@@ -201,7 +201,7 @@ export default function CorporateHub() {
   return (
     <Screen form onRefresh={load}>
       <PageHeader title="Corporate Hub" subtitle="Create accounts for your hired advocates and allot cases to them in bulk from your MIS spreadsheets" />
-      <Segmented options={[{ value: 'advocates', label: 'Advocates' }, { value: 'allot', label: 'Allot cases' }, { value: 'allotments', label: 'Allotments' }]} value={tab} onChange={setTab} />
+      <Chips filter options={[{ value: 'advocates', label: 'Advocates' }, { value: 'allot', label: 'Allot cases' }, { value: 'allotments', label: 'Allotments' }]} value={tab} onChange={setTab} />
       {!!error && tab === 'advocates' && <Notice tone="error" action="Try again" onAction={load}>{error}</Notice>}
       {tab === 'advocates' && <Advocates advocates={advocates} loaded={loaded} reload={load} />}
       {tab === 'allot' && <Allot advocates={advocates} onDone={load} />}

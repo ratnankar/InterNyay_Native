@@ -40,6 +40,19 @@ export function saveResult(user, name, data) {
   } catch {}
 }
 
+export function recentCases(user, limit = 6) {
+  try {
+    const start = resultKey(user, 'cnr.')
+    return resultKeys()
+      .filter(k => k.startsWith(start))
+      .map(k => read(k, RESULT_LIFE))
+      .filter(hit => hit?.data?.detail?.cnr)
+      .sort((a, b) => b.at - a.at)
+      .slice(0, limit)
+      .map(hit => hit.data.detail)
+  } catch { return [] }
+}
+
 export function dropResult(user, name) {
   try { localStorage.removeItem(resultKey(user, name)) } catch {}
 }

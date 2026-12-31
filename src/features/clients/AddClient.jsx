@@ -32,7 +32,7 @@ function Form() {
       footer={<><Button fill title="Cancel" onPress={close} /><Button fill kind="gold" title="Register Client" busy={saving} disabled={exact} onPress={save} /></>}>
       {marking && <Text>The details given for {markTarget?.nonClient?.name || 'this person'} are filled in below. Registering saves them in your clients and puts them on the case as a client.</Text>}
       <Row gap={14}>
-        <Avatar picture={form.profilePicture} size={68} />
+        <Avatar picture={form.profilePicture} size={48} />
         <View style={{ flex: 1, gap: 6 }}>
           <Text variant="label">Photo (optional)</Text>
           <Row gap={8}><Button small title={form.profilePicture ? 'Change' : 'Add photo'} onPress={photo.open} />{!!form.profilePicture && <Button small kind="danger" title="Remove" onPress={() => setForm(f => ({ ...f, profilePicture: '' }))} />}</Row>
