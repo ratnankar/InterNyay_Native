@@ -128,7 +128,7 @@ function LeaveCalendar({ leaves, holidays, upcoming, searching, resetKey, onOpen
       {selected === today && <LeaveList title="Upcoming Leave" items={upcoming} resetKey={`upcoming|${resetKey}`} empty={searching ? 'No matching upcoming leave.' : 'No upcoming leave.'} onOpen={onOpen} color={c.sunday} />}
     </>
   )
-  return <Split ratio={1.1} left={calendar} right={lists} />
+  return <Split ratio={1.1} from={768} left={calendar} right={lists} />
 }
 
 const monthOf = e => e.monthStart

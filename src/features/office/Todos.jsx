@@ -7,12 +7,22 @@ import useSeeMore from '../../hooks/useSeeMore'
 import useSessionState from '../../hooks/useSessionState'
 import { confirmDialog } from '../../utils/confirmDialog'
 import { formatDay, isPastDate } from '../../utils/dateUtils'
-import { Badge, Button, Card, Check, Chips, Columns, DateField, Divider, Empty, Icon, IconButton, Input, LinkText, PageHeader, Press, Row, Screen, SearchBar, SeeMore, Select, Sheet, Stat, Stats, Text, Toolbar, useColors } from '../../ui'
+import { Badge, Button, Card, Check, Chips, Columns, DateField, Divider, Empty, Icon, IconButton, Input, LinkText, makeStyles, PageHeader, Press, Row, Screen, SearchBar, SeeMore, Select, Sheet, Stat, Stats, Text, Toolbar, useColors, useLayout } from '../../ui'
 import { CasePick } from '../misc/RecordPick'
 
 const GENERAL = 'General'
 const lower = v => String(v || '').trim().toLowerCase()
 const created = t => new Date(t.createdAt).getTime() || 0
+
+const useStyles = makeStyles(c => ({
+  panes: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  side: { width: 196 },
+  main: { flex: 1, gap: 10 },
+  flow: { gap: 12 },
+  category: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 34, paddingHorizontal: 9, borderRadius: 9 },
+  categoryOn: { backgroundColor: c.gold },
+  noRemove: { width: 30 },
+}))
 
 function TaskForm({ todo, category, categories, onClose }) {
   const { addTodo, updateTodo, addTaskCategory } = useApp()
@@ -71,6 +81,9 @@ function CategorySheet({ list, onPick, onAdd, onRemove, onClose }) {
 
 export default function Todos() {
   const c = useColors()
+  const s = useStyles()
+  const { width, columns } = useLayout()
+  const aside = width >= 700
   const { todos, updateTodo, deleteTodo, taskCategories, addTaskCategory, deleteTaskCategory, cases } = useApp()
   const [status, setStatus] = usePersistedState('todos_status', 'All')
   const [chosen, setChosen] = usePersistedState('todos_category', 'All')
@@ -124,16 +137,29 @@ export default function Todos() {
           <View style={{ flex: 1 }}><Select compact title="Sort by" value={sortBy} onChange={setSortBy} options={[{ value: 'date', label: 'Newest First' }, { value: 'oldest', label: 'Oldest First' }, { value: 'dueDate', label: 'Due Date' }]} /></View>
         </Row>
       </Toolbar>
+      <View style={aside && s.panes}>
+        <View style={aside && s.side}>
       <Card style={{ overflow: 'hidden', borderRadius: 13 }}>
         <Row gap={7}>
           <Text variant="subheading" color={c.muted}>Categories</Text>
           <View style={{ flex: 1, alignItems: 'flex-start' }}><Badge label={list.length} /></View>
           <Button small title="+ Add" label="Add or remove categories" onPress={() => setManaging(true)} />
         </Row>
-        <Chips filter inCard gold value={chosen} onChange={setChosen} options={[{ value: 'All', label: 'All Tasks', count: base.length, icon: 'folders' }, ...list.map(x => ({ value: x.name, label: x.name, count: x.count, icon: x.name === GENERAL ? 'pin' : 'tag' }))]} />
+        {aside ? [{ value: 'All', label: 'All Tasks', count: base.length, icon: 'folders' }, ...list.map(x => ({ value: x.name, label: x.name, count: x.count, icon: x.name === GENERAL ? 'pin' : 'tag' }))].map(o => (
+          <Row key={o.value} gap={4}>
+            <Press style={[s.category, chosen === o.value && s.categoryOn]} scale={0.98} label={`${o.label}, ${o.count}`} state={{ selected: chosen === o.value }} onPress={() => setChosen(o.value)}>
+              <Icon name={o.icon} size={16} color={chosen === o.value ? '#0a1628' : c.muted} />
+              <Text variant="smallStrong" color={chosen === o.value ? '#0a1628' : c.textMid} numberOfLines={1} style={{ flex: 1 }}>{o.label}</Text>
+              <Text variant="caption" color={chosen === o.value ? '#0a1628' : c.muted}>{o.count}</Text>
+            </Press>
+            {o.value === 'All' || o.value === GENERAL ? <View style={s.noRemove} /> : <IconButton small icon="trash" size={15} color={c.critical} label={`Remove category ${o.label}`} onPress={() => removeCategory(o.value)} />}
+          </Row>
+        )) : <Chips filter inCard gold value={chosen} onChange={setChosen} options={[{ value: 'All', label: 'All Tasks', count: base.length, icon: 'folders' }, ...list.map(x => ({ value: x.name, label: x.name, count: x.count, icon: x.name === GENERAL ? 'pin' : 'tag' }))]} />}
       </Card>
+        </View>
+        <View style={aside ? s.main : s.flow}>
       {rows.length === 0 && <Empty icon="check" title={todos.length === 0 ? 'No tasks yet' : 'No matching tasks'} note={todos.length === 0 ? 'Add a task to keep track of your work.' : 'No tasks match your filters.'} action={todos.length === 0 ? 'Add Task' : ''} onAction={() => setForm({})} />}
-      <Columns>
+      <Columns columns={aside ? 1 : columns}>
         {visible.map(t => {
           const complete = t.status === 'Completed'
           const linked = byId.get(t.caseId)
@@ -166,6 +192,8 @@ export default function Todos() {
         })}
       </Columns>
       <SeeMore remaining={remaining} onPress={showMore} />
+        </View>
+      </View>
       {form && <TaskForm todo={form.todo} category={form.todo ? categoryOf(form.todo) : ''} categories={categories} onClose={() => setForm(null)} />}
       {managing && <CategorySheet list={list} onPick={setChosen} onAdd={addCategory} onRemove={removeCategory} onClose={() => setManaging(false)} />}
     </Screen>

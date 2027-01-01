@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { discountPercent, hasDiscount, hasPrice, hasYearlyPlans, isFreePlan, MONTH, periodFor, periodSuffix, YEAR } from '../../constants/plans'
-import { Badge, Button, Card, Columns, Divider, Icon, Row, Segmented, Text, useColors } from '../../ui'
+import { Badge, Button, Card, Columns, Divider, Icon, Row, Segmented, Text, useColors, useLayout } from '../../ui'
 
 const rupees = n => `₹${Number(n).toLocaleString('en-IN')}`
 
 export default function PricingCards({ plans = [], currentCode, onSelect, cta = 'Choose plan', busy }) {
   const c = useColors()
   const [billing, setBilling] = useState(MONTH)
+  const { width, columns } = useLayout()
   if (!plans.length) return null
   const yearly = hasYearlyPlans(plans)
   return (
     <View style={{ gap: 14 }}>
       {yearly && <View style={{ width: 180, alignSelf: 'center' }}><Segmented options={[{ value: MONTH, label: 'Monthly' }, { value: YEAR, label: 'Yearly' }]} value={billing} onChange={setBilling} /></View>}
-      <Columns>
+      <Columns columns={width >= 700 ? Math.min(3, plans.length) : columns}>
         {plans.map(p => {
           const current = currentCode === p.code
           const soon = !!p.comingSoon

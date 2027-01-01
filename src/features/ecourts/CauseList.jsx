@@ -5,10 +5,12 @@ import { useApp } from '../../context/AppContext'
 import useSessionState from '../../hooks/useSessionState'
 import api from '../../services/api'
 import { formatDate } from '../../utils/dateUtils'
-import { dropResult, savedList, savedResult, saveList, saveResult } from '../../utils/ecourtSaved'
+import { dropResult, recentSaved, savedList, savedResult, saveList, saveResult } from '../../utils/ecourtSaved'
+import { hearingPlaces } from '../../utils/hearingPlaces'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { Button, Card, DateField, Empty, Notice, Row, SearchBar, Segmented, Text, Select } from '../../ui'
 import { CaptchaSheet, Choice, ResultRows, SavedNote, Working } from './parts'
+import { Picks, SearchGuide } from './Shortcuts'
 import { isNamedAfter } from '../../constants/courts'
 
 const LABEL = { civ: 'Civil', cri: 'Criminal' }
@@ -50,8 +52,8 @@ function useList(key, fetch, attempt, onProblem, emptyText) {
   return { rows, fetching: state.fetching, loading: state.fetching && rows.length === 0 }
 }
 
-export default function CauseList({ onViewCase }) {
-  const { currentUser } = useApp()
+export default function CauseList({ onViewCase, onTop }) {
+  const { currentUser, cases } = useApp()
   const [pick, setPick] = useSessionState('ecs.cause.pick', EMPTY)
   const [date, setDate] = useSessionState('ecs.cause.date', formatDate(new Date()))
   const [kind, setKind] = useSessionState('ecs.cause.kind', 'auto')
@@ -99,9 +101,9 @@ export default function CauseList({ onViewCase }) {
     stop()
     lists.filter(l => l.more).forEach(l => loadRest(job.current.id, l.kind, l.sessionId))
   }
-  function keep(key, sections, message) {
+  function keep(key, sections, message, query, court) {
     if (!key) return
-    if (sections.some(s => s.rows.length > 0)) saveResult(currentUser?.id, key, { sections, message })
+    if (sections.some(s => s.rows.length > 0)) saveResult(currentUser?.id, key, { sections, message, query, court })
     else dropResult(currentUser?.id, key)
   }
   async function loadRest(id, which, sessionId) {
@@ -110,7 +112,7 @@ export default function CauseList({ onViewCase }) {
     try {
       const answer = await api.causeSearch.rest(sessionId, job.current.abort.signal)
       if (answer.status !== 'DONE') { update(lost); return }
-      update(l => { keep(l.key, answer.sections, answer.message); return { sections: answer.sections, message: answer.message, more: false, stale: false, at: Date.now() } })
+      update(l => { keep(l.key, answer.sections, answer.message, l.query, l.court); return { sections: answer.sections, message: answer.message, more: false, stale: false, at: Date.now() } })
     } catch {
       update(lost)
     }
@@ -131,9 +133,9 @@ export default function CauseList({ onViewCase }) {
       if (answer.status !== 'DONE') { setProblem(answer.message || 'This session expired, search again'); return }
       localStorage.setItem(FETCHED, '1')
       const before = saved[which]
-      let done = { at: Date.now(), court, kind: which, key: listKey(query, which), auto, message: answer.message, sections: answer.sections || [], sessionId: answer.sessionId, more: !!answer.more }
+      let done = { at: Date.now(), court, query, kind: which, key: listKey(query, which), auto, message: answer.message, sections: answer.sections || [], sessionId: answer.sessionId, more: !!answer.more }
       if (done.more && before) done = { ...before, sessionId: done.sessionId, more: true }
-      else if (!done.more) keep(done.key, done.sections, done.message)
+      else if (!done.more) keep(done.key, done.sections, done.message, query, court)
       setLists(all => [...others(all), done].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind)))
       if (done.more) loadRest(id, which, done.sessionId)
     } catch (e) {
@@ -147,18 +149,28 @@ export default function CauseList({ onViewCase }) {
   function search() {
     if (busy) return
     if (!pick.district || !pick.complex || !pick.court || !date) { setProblem('Choose the district, court complex, court and date'); return }
+    start({ ...pick, date }, courtName)
+  }
+  function start(query, court) {
     reset()
     const one = KINDS.includes(kind)
-    const wanted = one ? [kind] : CRIMINAL.test(courtName || '') ? ['cri', 'civ'] : KINDS
-    Object.assign(job.current, { auto: !one, query: { ...pick, date }, court: courtName })
+    const wanted = one ? [kind] : CRIMINAL.test(court || '') ? ['cri', 'civ'] : KINDS
+    Object.assign(job.current, { auto: !one, query, court })
     wanted.forEach(k => {
-      const key = listKey(job.current.query, k)
+      const key = listKey(query, k)
       const hit = savedResult(currentUser?.id, key)
-      if (hit) job.current.saved[k] = { ...hit, key, kind: k, court: courtName, auto: !one, stale: true, more: false, at: Date.now() }
+      if (hit) job.current.saved[k] = { ...hit, key, kind: k, court, query, auto: !one, stale: true, more: false, at: Date.now() }
     })
-    const { query, saved } = job.current
+    const { saved } = job.current
     setLists(KINDS.map(k => saved[k]).filter(Boolean))
     wanted.forEach(k => run(k, signal => api.causeSearch.search({ ...query, kind: k }, signal)))
+  }
+  function again({ query, court }) {
+    const { date: on, ...where } = query
+    setPick(where)
+    setDate(on)
+    start(query, court)
+    onTop?.()
   }
   const answer = call => { setProblem(''); run(captcha.kind, call) }
   const q = filter.trim().toLowerCase()
@@ -169,6 +181,19 @@ export default function CauseList({ onViewCase }) {
   const districtRows = districts.rows.filter(d => !state || d.state === state).map(d => ({ value: d.district, text: districtLabel(d) }))
   const withChosen = (list, value, name) => (value && !list.rows.some(o => o.value === value) ? { ...list, rows: [{ value, text: name || (list.fetching ? 'Loading…' : 'Select it again') }, ...list.rows] } : list)
   const waiting = busy || complexes.loading || courts.loading
+  const idle = !captcha && !busy && lists.length === 0
+  const onDay = iso => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
+  const hearings = !idle ? [] : hearingPlaces(cases, districts.rows, formatDate(new Date()), 6).map(h => ({
+    key: h.key, icon: 'calendar', title: `${onDay(h.date)} • ${h.name}`, note: h.note,
+    onPick: () => { choose({ state: h.state, district: h.district, complex: '', court: '', complexName: '', courtName: '' }); setDate(h.date); onTop?.() },
+  }))
+  const opened = !idle ? [] : recentSaved(currentUser?.id, 'list.', 12)
+    .filter((item, i, all) => all.findIndex(o => o.query.court === item.query.court && o.query.date === item.query.date) === i)
+    .slice(0, 5)
+    .map(item => ({
+      key: `${item.query.district}|${item.query.court}|${item.query.date}`, icon: 'court', title: item.court || item.query.courtName || 'Cause list',
+      note: `${item.query.district} • ${onDay(item.query.date)}`, onPick: () => again(item),
+    }))
   return (
     <View style={{ gap: 14 }}>
       <Card>
@@ -188,6 +213,13 @@ export default function CauseList({ onViewCase }) {
       {!!captcha && (
         <CaptchaSheet key={captcha.kind} image={captcha.captchaImage} message={captcha.message} busy={busy} note={`The court website needs it for the ${LABEL[captcha.kind].toLowerCase()} list.`}
           onSubmit={text => answer(signal => api.causeSearch.answer(captcha.sessionId, text, signal))} onRefresh={() => answer(signal => api.causeSearch.refresh(captcha.sessionId, signal))} onCancel={cancel} />
+      )}
+      {idle && (
+        <>
+          <Picks title="Your upcoming hearings" items={hearings} />
+          <Picks title="Recently opened cause lists" items={opened} />
+          <SearchGuide mode="list" />
+        </>
       )}
       {lists.some(l => rowsIn(l) > 0) && <><Text variant="heading">{courtName || lists[0]?.court}</Text><SearchBar value={filter} onChange={setFilter} placeholder="Search by case number, party or advocate" /></>}
       {!busy && !captcha && lists.length > 0 && lists.every(l => l.auto && !l.more && rowsIn(l) === 0) && <Empty icon="court" title="No cases are listed for this court on this date" />}

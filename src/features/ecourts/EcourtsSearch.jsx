@@ -36,11 +36,11 @@ export default function EcourtsSearch() {
       <Pane on={tab === 'case'}>
         <View style={{ gap: 11 }}>
           <Chips filter options={MODES.map(([value, label]) => ({ value, label }))} value={mode} onChange={setMode} />
-          <Pane on={mode === 'cnr'}><CnrSearch picked={picked} onBack={goBack} /></Pane>
-          {!!seen.current.status && <Pane on={mode !== 'cnr'}><StatusSearch mode={mode} onViewCase={cnr => view(cnr, { mode, label: `Back to ${MODES.find(([id]) => id === mode)?.[1]} results` })} /></Pane>}
+          <Pane on={mode === 'cnr'}><CnrSearch picked={picked} onBack={goBack} onTop={top} /></Pane>
+          {!!seen.current.status && <Pane on={mode !== 'cnr'}><StatusSearch mode={mode} onTop={top} onViewCase={cnr => view(cnr, { mode, label: `Back to ${MODES.find(([id]) => id === mode)?.[1]} results` })} /></Pane>}
         </View>
       </Pane>
-      {!!seen.current.list && <Pane on={tab === 'list'}><CauseList onViewCase={cnr => view(cnr, { tab: 'list', label: 'Back to Cause List' })} /></Pane>}
+      {!!seen.current.list && <Pane on={tab === 'list'}><CauseList onTop={top} onViewCase={cnr => view(cnr, { tab: 'list', label: 'Back to Cause List' })} /></Pane>}
     </Screen>
   )
 }

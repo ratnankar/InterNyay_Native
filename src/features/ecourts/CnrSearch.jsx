@@ -9,13 +9,15 @@ import useSessionState from '../../hooks/useSessionState'
 import { downloadFile, releaseFile } from '../../platform/files'
 import api from '../../services/api'
 import { copyText } from '../../utils/clipboard'
-import { formatDay } from '../../utils/dateUtils'
+import { formatDate, formatDay } from '../../utils/dateUtils'
 import { recentCases, savedResult, saveResult } from '../../utils/ecourtSaved'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { cleanCnr } from '../../utils/text'
-import { Badge, Button, ButtonRow, Card, Divider, Icon, IconButton, InfoGrid, Input, Notice, Row, SeeMore, Section, Text, useColors } from '../../ui'
+import { Badge, Button, ButtonRow, Card, Divider, IconButton, InfoGrid, Input, Notice, Row, SeeMore, Section, Text } from '../../ui'
 import AddApplication from '../misc/AddApplication'
 import { CaptchaSheet, SavedNote, Working } from './parts'
+import { Picks, SearchGuide } from './Shortcuts'
+import { isClosedCase } from '../../constants/data'
 
 const dash = v => (v == null || String(v).trim() === '' ? '—' : v)
 const caseName = ({ petitioners, respondents, caseNo, cnr }) => (petitioners?.[0] || respondents?.[0] ? `${petitioners?.[0] || '…'} v. ${respondents?.[0] || '…'}` : caseNo || cnr)
@@ -42,7 +44,7 @@ function Party({ title, names, advocates }) {
   return <Card><Text variant="label">{title}</Text><Text variant="strong">{dash((names || []).join(', '))}</Text><Text variant="small">Advocate: {dash((advocates || []).join(', '))}</Text></Card>
 }
 
-export default function CnrSearch({ picked, onBack }) {
+export default function CnrSearch({ picked, onBack, onTop }) {
   const { currentUser, cases, openAddFetchedCase, addToast, setDocPreview } = useApp()
   const [adding, setAdding] = useState(null)
   const [cnr, setCnr] = useSessionState('ecs.cnr.input', '')
@@ -93,7 +95,6 @@ export default function CnrSearch({ picked, onBack }) {
     search(picked.cnr)
   }, [picked])
 
-  const c = useColors()
   const d = result?.detail
   const recent = useMemo(() => (d ? [] : recentCases(currentUser?.id)), [d, currentUser?.id])
   const view = result?.view
@@ -102,6 +103,19 @@ export default function CnrSearch({ picked, onBack }) {
   const existing = mine?.id ?? view?.existingCaseId
   const orders = useMemo(() => [...(view?.orders || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || b.number - a.number), [view])
   const misc = isMiscCaseNo(d?.caseNo)
+  const choose = value => { setOrigin(null); setCnr(value); search(value); onTop?.() }
+  const today = formatDate(new Date())
+  const upcoming = item => (item.nextHearing && item.nextHearing >= today ? item.nextHearing : '9999')
+  const searched = new Set(recent.map(item => cleanCnr(item.cnr)))
+  const yourCases = (cases || [])
+    .filter(item => item.cnrNo && !isClosedCase(item) && !searched.has(cleanCnr(item.cnrNo)))
+    .sort((a, b) => upcoming(a).localeCompare(upcoming(b)))
+    .slice(0, 6)
+    .map(item => ({
+      key: item.id, icon: 'folder', title: item.title || item.caseNo || item.cnrNo,
+      note: [item.cnrNo, item.nextHearing && `${item.nextHearing >= today ? 'Next hearing' : 'Last date'} ${formatDay(item.nextHearing)}`].filter(Boolean).join(' • '),
+      onPick: () => choose(item.cnrNo),
+    }))
   function add(asApplication) {
     if (!isFresh(result)) {
       addToast('This result is old. Searching again so the hearing history is saved with the case.', 'error')
@@ -143,19 +157,16 @@ export default function CnrSearch({ picked, onBack }) {
         <Button kind="gold" title={busy ? 'Fetching…' : 'Search case'} busy={busy} onPress={() => { setOrigin(null); search(cnr) }} />
         {problem ? <Notice tone="error">{problem}</Notice> : busy && !result ? <Working>Fetching the case from eCourts, this can take a few seconds…</Working> : <Text variant="small">Case status, hearing history and order PDFs straight from eCourts</Text>}
       </Card>
-      {recent.length > 0 && !busy && !captcha && (
-        <View style={{ gap: 8 }}>
-          <Text variant="label" color={c.muted}>Recent searches</Text>
-          {recent.map(item => (
-            <Card key={item.cnr} label={caseName(item)} onPress={() => { setOrigin(null); setCnr(item.cnr); search(item.cnr) }} style={{ paddingVertical: 10, borderRadius: 13 }}>
-              <Row>
-                <Icon name="folder" color={c.muted} />
-                <View style={{ flex: 1 }}><Text variant="strong" numberOfLines={1}>{caseName(item)}</Text><Text variant="caption" numberOfLines={1}>{[item.cnr, item.nextHearing && `Next hearing ${formatDay(item.nextHearing)}`].filter(Boolean).join(' • ')}</Text></View>
-                <Icon name="chevron-right" color={c.muted} />
-              </Row>
-            </Card>
-          ))}
-        </View>
+      {!d && !busy && !captcha && (
+        <>
+          <Picks title="Your cases" items={yourCases} />
+          <Picks title="Recent searches" items={recent.map(item => ({
+            key: item.cnr, icon: 'folder', title: caseName(item),
+            note: [item.cnr, item.nextHearing && `Next hearing ${formatDay(item.nextHearing)}`].filter(Boolean).join(' • '),
+            onPick: () => choose(item.cnr),
+          }))} />
+          <SearchGuide mode="cnr" />
+        </>
       )}
       {captcha && <CaptchaSheet image={captcha.captchaImage} message={captcha.message} busy={busy} onSubmit={text => run(() => api.cases.cnrAnswer(captcha.sessionId, text))} onRefresh={() => run(() => api.cases.cnrRefresh(captcha.sessionId))} onCancel={() => setCaptcha(null)} />}
       {d && (

@@ -8,7 +8,7 @@ import { confirmDialog } from '../../utils/confirmDialog'
 import { formatDate, formatDisplayDate } from '../../utils/dateUtils'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { onLiveRefresh } from '../../utils/liveRefresh'
-import { alpha, Button, Card, DateField, Empty, FONT, IconButton, Input, makeStyles, Notice, PageHeader, readable, Row, Screen, SearchBar, Section, Segmented, Skeleton, Stat, Stats, Text, useColors } from '../../ui'
+import { alpha, Button, Card, DateField, Empty, FONT, IconButton, Input, makeStyles, Notice, PageHeader, readable, Row, Screen, SearchBar, Section, Segmented, Skeleton, Stat, Stats, Text, useColors, useLayout } from '../../ui'
 
 const TONES = { present: '#0F6E56', half: '#B7791F', leave: '#2B6CB0', absent: '#A32D2D' }
 const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -114,6 +114,7 @@ function AdvocateView() {
   const [edits, setEdits] = useState({})
   const [notes, setNotes] = useState({})
   const [query, setQuery] = useState('')
+  const roomy = useLayout().width >= 700
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState('')
   const { records, setRecords, loading, error, load } = useMonth(month)
@@ -197,10 +198,11 @@ function AdvocateView() {
               {shown.length === 0 && <Text center>No associate matches “{query}”.</Text>}
               {shown.map(a => {
               const row = rowFor(a.id)
+              const who = <Row style={roomy && { flex: 1 }}><View style={s.avatar}><Text variant="smallStrong" color="#fff" style={{ fontSize: 12 }}>{initials(a.name)}</Text></View><Text variant="subheading" style={{ flex: 1 }}>{a.name}</Text>{!!edits[a.id] && <Text variant="small" color={c.goldText}>Not saved</Text>}</Row>
+              const marks = <Segmented clearable options={options(c, future)} value={row.status} onChange={v => edit(a.id, { status: row.status === v ? '' : v })} />
               return (
                 <View key={a.id} style={s.person}>
-                  <Row><View style={s.avatar}><Text variant="smallStrong" color="#fff" style={{ fontSize: 12 }}>{initials(a.name)}</Text></View><Text variant="subheading" style={{ flex: 1 }}>{a.name}</Text>{!!edits[a.id] && <Text variant="small" color={c.goldText}>Not saved</Text>}</Row>
-                  <Segmented clearable options={options(c, future)} value={row.status} onChange={v => edit(a.id, { status: row.status === v ? '' : v })} />
+                  {roomy ? <Row>{who}<View style={{ flex: 1.4 }}>{marks}</View></Row> : <>{who}{marks}</>}
                   {row.note || notes[a.id] ? <Input value={row.note} onChange={note => edit(a.id, { note })} maxLength={255} placeholder="Note (optional)" /> : <Button small kind="ghost" icon="plus" title="Add note" style={{ alignSelf: 'flex-start' }} onPress={() => setNotes(n => ({ ...n, [a.id]: true }))} />}
                 </View>
               )

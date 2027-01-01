@@ -7,10 +7,11 @@ import useEcourtOptions from '../../hooks/useEcourtOptions'
 import useSessionState from '../../hooks/useSessionState'
 import api from '../../services/api'
 import { formatDate } from '../../utils/dateUtils'
-import { dropResult, savedResult, saveResult } from '../../utils/ecourtSaved'
+import { dropResult, recentSaved, savedResult, saveResult } from '../../utils/ecourtSaved'
 import { getErrorMessage } from '../../utils/errorMessages'
 import { Button, Card, DateField, Empty, Input, Notice, Row, Segmented, Select, Text } from '../../ui'
 import { CaptchaSheet, Choice, ResultRows, SavedNote, Working } from './parts'
+import { Picks, SearchGuide } from './Shortcuts'
 
 const EMPTY = { name: '', number: '', year: '', caseType: '', policeStation: '', act: '', section: '', status: 'Pending', mode: '1', barState: '', barCode: '', barYear: '' }
 const NO_BOTH = ['act', 'caseType']
@@ -31,7 +32,7 @@ function missing(mode, f) {
   return f.mode === '3' && !f.date ? 'Choose the case list date' : ''
 }
 
-export default function StatusSearch({ mode, onViewCase }) {
+export default function StatusSearch({ mode, onViewCase, onTop }) {
   const { currentUser } = useApp()
   const [place, setPlace] = useSessionState('ecs.status.place', { state: DEFAULT_STATE, district: '', complex: '', establishment: '' })
   const [fields, setFields] = useSessionState('ecs.status.fields', { ...EMPTY, date: formatDate(new Date()) })
@@ -45,6 +46,7 @@ export default function StatusSearch({ mode, onViewCase }) {
   const latest = useRef(0)
   const restart = useRef(null)
   const savedAs = useRef('')
+  const asked = useRef(null)
   const { state, district, complex, establishment } = place
   const [, codes = '', flag = ''] = complex.split('@')
   const needsEstablishment = flag === 'Y' && codes !== ''
@@ -81,7 +83,7 @@ export default function StatusSearch({ mode, onViewCase }) {
       setCaptcha(null)
       if (answer.status !== 'DONE') { setProblem(answer.message || 'This session expired, search again'); return }
       setResult({ ...answer, mode, at: Date.now() })
-      if (answer.sections.length > 0) saveResult(currentUser?.id, savedAs.current, { sections: answer.sections })
+      if (answer.sections.length > 0) saveResult(currentUser?.id, savedAs.current, { sections: answer.sections, ...asked.current })
       else dropResult(currentUser?.id, savedAs.current)
     } catch (e) {
       if (id === latest.current) { setCaptcha(null); setProblem(getErrorMessage(e, 'Could not search eCourts')) }
@@ -94,13 +96,35 @@ export default function StatusSearch({ mode, onViewCase }) {
     const issue = !district || !ready ? 'Choose the district and court complex' : missing(mode, fields)
     if (issue) { setProblem(issue); return }
     reset()
-    const query = { type: mode, ...location, fields }
+    const named = (list, value) => list.rows.find(o => o.value === value)?.text || ''
+    start({ type: mode, ...location, fields }, [named(complexes, complex), named(districts, district)].filter(Boolean))
+  }
+  function start(query, labels) {
+    asked.current = { query, labels }
     restart.current = () => api.caseSearch.search(query)
-    savedAs.current = `case.${JSON.stringify({ ...query, fields: { ...fields, date: mode === 'advocate' && fields.mode === '3' ? fields.date : '' } })}`
+    const dated = query.type === 'advocate' && query.fields.mode === '3'
+    savedAs.current = `case.${JSON.stringify({ ...query, fields: { ...query.fields, date: dated ? query.fields.date : '' } })}`
     const before = savedResult(currentUser?.id, savedAs.current)
-    if (before) setResult({ ...before, mode, stale: true, at: Date.now() })
+    if (before) setResult({ ...before, mode: query.type, stale: true, at: Date.now() })
     run(restart.current)
   }
+  function again({ query, labels }) {
+    const { type, fields: values, ...where } = query
+    reset()
+    setPlace(where)
+    setFields(values)
+    start(query, labels)
+    onTop?.()
+  }
+  const searched = ({ type, fields: f }) => ({
+    party: [f.name, f.year],
+    caseNumber: [`Case ${f.number}`, f.year],
+    filingNumber: [`Filing ${f.number}`, f.year],
+    advocate: [f.mode === '1' ? f.name : `${f.barState}/${f.barCode}/${f.barYear}`, f.mode === '3' ? f.date : ''],
+    fir: [f.number ? `FIR ${f.number}` : 'FIR search', f.year],
+    act: [f.section ? `Section ${f.section}` : 'Act search'],
+    caseType: ['Case type search', f.year],
+  }[type] || []).filter(Boolean).join(' • ')
   const input = (key, label, props) => <Input key={key} label={label} value={fields[key]} onChange={set(key)} autoCorrect={false} {...props} />
   const digits = { keyboardType: 'number-pad' }
   const year = (key, label, required = true) => input(key, label, { ...digits, maxLength: 4, placeholder: 'YYYY', required })
@@ -108,6 +132,13 @@ export default function StatusSearch({ mode, onViewCase }) {
   const shown = result && result.mode === mode ? result : null
   const total = shown ? shown.sections.reduce((n, s) => n + s.rows.length, 0) : 0
   const findAct = () => { set('act')(''); setActSearch(actQuery.trim()) }
+  const idle = active && !captcha && !busy && !shown
+  const recent = idle
+    ? recentSaved(currentUser?.id, 'case.', 40).filter(item => item.query.type === mode).slice(0, 5).map(item => ({
+        key: JSON.stringify(item.query), icon: 'search', title: searched(item.query),
+        note: (item.labels || []).join(' • '), onPick: () => again(item),
+      }))
+    : []
 
   return (
     <View style={{ gap: 14 }}>
@@ -150,6 +181,7 @@ export default function StatusSearch({ mode, onViewCase }) {
           {shown.sections.map((s, i) => <ResultRows key={i} section={s} resetKey={`${mode}-${shown.at}`} onViewCase={onViewCase} />)}
         </>
       ) : !busy && <Empty icon="search" title={shown.message || 'No case matches this search'} />)}
+      {idle && <><Picks title="Recent searches" items={recent} /><SearchGuide mode={mode} /></>}
     </View>
   )
 }

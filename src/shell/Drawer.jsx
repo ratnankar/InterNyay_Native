@@ -11,7 +11,7 @@ import { useApp } from '../context/AppContext'
 import { navToPath } from '../routes/paths'
 import { accountIdOf, getAccounts } from '../utils/accounts'
 import { confirmDialog } from '../utils/confirmDialog'
-import { FILL, FONT, Icon, makeStyles, Press, Text, useLayout, useTheme } from '../ui'
+import { FILL, FONT, Icon, makeStyles, Press, px, TABLET, Text, useLayout, useTheme } from '../ui'
 import Brand from './Brand'
 import MenuArrow from './MenuArrow'
 import { visibleItems } from './nav'
@@ -31,7 +31,7 @@ const useStyles = makeStyles(c => ({
   list: { paddingTop: 14, paddingBottom: 10, paddingHorizontal: 15, gap: 1 },
   group: { paddingHorizontal: 13, paddingTop: 11, paddingBottom: 3 },
   groupText: { fontFamily: FONT.semi, fontSize: 12, lineHeight: 15 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 37, paddingHorizontal: 13, borderRadius: 9 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: TABLET ? 39.5 : 37, paddingHorizontal: 13, borderRadius: 9 },
   on: { backgroundColor: 'rgba(255, 255, 255, 0.11)' },
   mark: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 9, borderLeftWidth: 2.5, borderLeftColor: '#C9A84C', borderTopLeftRadius: 9, borderBottomLeftRadius: 9 },
   icon: { width: 20, alignItems: 'center' },
@@ -141,9 +141,9 @@ function DrawerPanel({ onClose: close, items, active, links, badge = 0 }) {
     <View style={StyleSheet.absoluteFill}>
       <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(140)} style={s.scrim}><Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close the menu" /></Animated.View>
       <GestureDetector gesture={pan}>
-        <Animated.View entering={SlideInLeft.duration(240)} exiting={SlideOutLeft.duration(180)} style={[s.slide, { width: panel + HANDLE / 2 }, moved]} pointerEvents="box-none" accessibilityViewIsModal>
+        <Animated.View entering={SlideInLeft.duration(240)} exiting={SlideOutLeft.duration(180)} style={[s.slide, { width: panel + px(HANDLE) / 2 }, moved]} pointerEvents="box-none" accessibilityViewIsModal>
           <BlurTargetView ref={behind} style={s.panel}>
-            <LinearGradient colors={['#0d2347', '#0a1628']} locations={[0, 0.7]} start={{ x: 0.2, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1, paddingTop: insets.top + 22 }}>
+            <LinearGradient colors={['#0d2347', '#0a1628']} locations={[0, 0.7]} start={{ x: 0.2, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1, paddingTop: insets.top + (TABLET ? 28 : 22) }}>
               <View style={s.head}><Brand kind="tagline" height={Math.min(40, (panel - 45) * 176 / 758)} onDark /></View>
               <ScrollView contentContainerStyle={s.list}>
                 {items.map((item, i) => (
@@ -194,7 +194,7 @@ function DrawerPanel({ onClose: close, items, active, links, badge = 0 }) {
               </ScrollView>
             </Animated.View>
           )}
-          <Press style={[s.close, { top: insets.top + 27 }]} onPress={close} label="Close menu" hitSlop={8}><MenuArrow to="left" /></Press>
+          <Press style={[s.close, { top: insets.top + (TABLET ? 27.5 : 27) }]} onPress={close} label="Close menu" hitSlop={8}><MenuArrow to="left" /></Press>
         </Animated.View>
       </GestureDetector>
     </View>

@@ -8,22 +8,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useApp } from '../context/AppContext'
 import { navToPath } from '../routes/paths'
 import { haptic } from '../utils/haptics'
-import { alpha, Icon, makeStyles, Press, useColors, useLayout } from '../ui'
+import { alpha, Icon, makeStyles, Press, px, useColors, useLayout } from '../ui'
 import { BAR_LEFT, BAR_RIGHT, itemOf } from './nav'
 import { useShell } from './ShellContext'
 
 const CHAT_MARK = ['M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z', 'M9 11h6M9 14h4']
-const HEIGHT = 43
-const PAD = 5
+const HEIGHT = px(43)
+const PAD = px(5)
 const BORDER = 1
-const GAP = 8
+const GAP = px(8)
 const BAR = HEIGHT + (PAD + BORDER) * 2
 
 function barSizes(width, slots) {
   const narrow = width < 350
-  const side = narrow ? 8 : 12
-  const room = Math.min(width, 440) - side * 2 - GAP - (PAD + BORDER) * 4
-  return { side, chat: narrow ? 46 : 49, item: Math.max(34, Math.min(narrow ? 41 : 45, Math.floor(room / slots))) }
+  const side = narrow ? 8 : px(12)
+  const room = Math.min(width, px(440)) - side * 2 - GAP - (PAD + BORDER) * 4
+  return { side, chat: narrow ? 46 : px(49), item: Math.max(34, Math.min(narrow ? 41 : px(45), Math.floor(room / slots))) }
 }
 
 const useStyles = makeStyles(c => ({
@@ -33,7 +33,7 @@ const useStyles = makeStyles(c => ({
   item: { height: HEIGHT, alignItems: 'center', justifyContent: 'center' },
   circle: { position: 'absolute', top: PAD, backgroundColor: '#0a1628', borderWidth: c.dark ? 1 : 0, borderColor: '#36486b' },
   chat: { position: 'absolute', backgroundColor: '#0a1628', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.dark ? '#36486b' : '#1d3052', shadowColor: '#0a1628', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
-}))
+}), { fixed: true })
 
 function Pill({ items, active, onPress, width }) {
   const s = useStyles()

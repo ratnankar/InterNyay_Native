@@ -7,7 +7,7 @@ import useSessionState from '../../hooks/useSessionState'
 import { caseTypeLabel } from '../../utils/caseClassification'
 import { isEvidenceDocument, isMiscDocument, isOrderDocument } from '../../utils/documentUtils'
 import { plural } from '../../utils/text'
-import { Bar, Button, Card, Chips, Columns, Empty, FONT, Icon, IconButton, makeStyles, PageHeader, Press, Row, Screen, SearchBar, SeeMore, Select, Sheet, Skeleton, Text, Toolbar, useColors } from '../../ui'
+import { Bar, Button, Card, Chips, Columns, Empty, FONT, Icon, IconButton, makeStyles, PageHeader, Press, Row, Screen, SearchBar, SeeMore, Select, Sheet, Skeleton, Text, Toolbar, useColors, useLayout } from '../../ui'
 import DocRow from './DocRow'
 import MiscDocs from './MiscDocs'
 
@@ -54,6 +54,8 @@ const useStyles = makeStyles(c => ({
   groupHead: { paddingHorizontal: 14, paddingTop: 12, gap: 2, backgroundColor: c.surfaceAlt },
   kind: { alignSelf: 'flex-start', borderRadius: 9, backgroundColor: c.line, paddingHorizontal: 7, paddingVertical: 1, marginTop: 3 },
   groupFoot: { paddingLeft: 14, paddingRight: 8, paddingTop: 9, paddingBottom: 11, backgroundColor: c.surfaceAlt },
+  groupLine: { paddingRight: 8, paddingBottom: 12, backgroundColor: c.surfaceAlt },
+  groupLead: { flex: 1 },
   groupBody: { paddingHorizontal: 14, paddingVertical: 11, gap: 9, borderTopWidth: 1, borderTopColor: c.line },
 }))
 
@@ -65,19 +67,38 @@ function Group({ g, client, open, onToggle }) {
   const row = d => <DocRow key={d.id} doc={d} flat onDelete={remove} />
   const own = g.docs.filter(d => !isMiscDocument(d))
   function evidence() { setEvidenceCategory(client ? 'Client' : 'Case'); setEvidenceTargetId(Number(g.id)); setShowUploadEvidence(true) }
+  const { width } = useLayout()
+  const roomy = width >= 700
+  const head = (
+    <Press scale={0.99} style={[s.groupHead, roomy && s.groupLead]} onPress={onToggle} state={{ expanded: open }} label={[g.title, g.note, plural(g.docs.length, 'file')].filter(Boolean).join(', ')}>
+      <Text variant="subheading" style={{ fontFamily: FONT.bold }}>{g.title}</Text>
+      {!!g.note && <Text variant="caption">{g.note}</Text>}
+      {!!g.kind && <View style={s.kind}><Text variant="caption">{g.kind}</Text></View>}
+    </Press>
+  )
+  const count = <Text variant="smallStrong" color={c.muted} style={{ fontSize: 12 }}>{[plural(g.docs.length, 'file'), g.evidence.length > 0 && `${g.evidence.length} evidence`].filter(Boolean).join(' • ')}</Text>
+  const upload = <Button small title="+ Upload" label={`Upload a document to ${g.title}`} onPress={() => (client ? setUploadDocClientId(Number(g.id)) : setUploadDocCaseId(Number(g.id)))} />
+  const toggle = <IconButton small icon="chevron-down" color={c.goldText} label={open ? 'Hide files' : 'Show files'} onPress={onToggle} style={open && { transform: [{ rotate: '180deg' }] }} />
   return (
     <Card style={s.group}>
-      <Press scale={0.99} style={s.groupHead} onPress={onToggle} state={{ expanded: open }} label={[g.title, g.note, plural(g.docs.length, 'file')].filter(Boolean).join(', ')}>
-        <Text variant="subheading" style={{ fontFamily: FONT.bold }}>{g.title}</Text>
-        {!!g.note && <Text variant="caption">{g.note}</Text>}
-        {!!g.kind && <View style={s.kind}><Text variant="caption">{g.kind}</Text></View>}
-      </Press>
-      <Row gap={8} style={s.groupFoot}>
-        <Text variant="smallStrong" color={c.muted} style={{ fontSize: 12 }}>{[plural(g.docs.length, 'file'), g.evidence.length > 0 && `${g.evidence.length} evidence`].filter(Boolean).join(' • ')}</Text>
-        <Button small title="+ Upload" label={`Upload a document to ${g.title}`} onPress={() => (client ? setUploadDocClientId(Number(g.id)) : setUploadDocCaseId(Number(g.id)))} />
-        <View style={{ flex: 1 }} />
-        <IconButton small icon="chevron-down" color={c.goldText} label={open ? 'Hide files' : 'Show files'} onPress={onToggle} style={open && { transform: [{ rotate: '180deg' }] }} />
-      </Row>
+      {roomy ? (
+        <Row gap={8} style={s.groupLine}>
+          {head}
+          {count}
+          {upload}
+          {toggle}
+        </Row>
+      ) : (
+        <>
+          {head}
+          <Row gap={8} style={s.groupFoot}>
+            {count}
+            {upload}
+            <View style={{ flex: 1 }} />
+            {toggle}
+          </Row>
+        </>
+      )}
       {!!open && (
       <View style={s.groupBody}>
         <Button small icon="film" title="Upload evidence" onPress={evidence} style={{ alignSelf: 'flex-start' }} />

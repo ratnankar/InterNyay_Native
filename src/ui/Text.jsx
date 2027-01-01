@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import { Linking, Text as RNText } from 'react-native'
-import { FONT, makeStyles, useColors } from './theme'
+import { FONT, makeStyles, textScale, useColors } from './theme'
 
 const useStyles = makeStyles(c => ({
   display: { fontFamily: FONT.heading, fontVariant: ['lining-nums'], fontSize: 22.5, lineHeight: 28, letterSpacing: -0.4, color: c.text },
@@ -20,7 +20,7 @@ const useStyles = makeStyles(c => ({
 export default function Text({ variant = 'body', color, center, style, children, ...rest }) {
   const s = useStyles()
   return (
-    <RNText maxFontSizeMultiplier={1.4} {...rest} style={[s[variant], color && { color }, center && { textAlign: 'center' }, style]}>
+    <RNText maxFontSizeMultiplier={1.4} {...rest} style={[s[variant], color && { color }, center && { textAlign: 'center' }, textScale(style)]}>
       {children}
     </RNText>
   )

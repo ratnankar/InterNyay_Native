@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react'
 import { NOTIFICATION_SOURCES } from '../../constants/notifications'
 import useNotifications from '../../hooks/useNotifications'
 import useSessionState from '../../hooks/useSessionState'
-import { Chips, Columns, Empty, Notice, PageHeader, Screen, SearchBar, Skeleton, Toolbar } from '../../ui'
+import { Chips, Columns, Empty, Notice, PageHeader, Screen, SearchBar, Skeleton, Toolbar, useLayout } from '../../ui'
 import ArchiveTree from '../documents/ArchiveTree'
 import { NotificationRow, NotificationSheet } from './notifications'
 
 export default function NotificationsPage() {
+  const { width, columns } = useLayout()
   const { source, setSource, items, loading, error, refetch } = useNotifications()
   const [search, setSearch] = useSessionState('notifications_search', '')
   const [selected, setSelected] = useState(null)
@@ -22,7 +23,7 @@ export default function NotificationsPage() {
           : visible.length === 0 ? (
             <Empty icon="bell" title="No notifications found" note={items.length === 0 ? 'Nothing has been published for this source yet.' : 'Try a different search or source.'}
               action={q ? 'Clear search' : source !== 'All' ? 'Show all sources' : null} onAction={() => (q ? setSearch('') : setSource('All'))} />
-          ) : <ArchiveTree stateKey="notifs" items={visible} getDate={n => n.date} forceOpen={!!q} renderItems={list => <Columns>{list.map(n => <NotificationRow key={n.id} item={n} full onPress={() => setSelected(n)} />)}</Columns>} />}
+          ) : <ArchiveTree stateKey="notifs" items={visible} getDate={n => n.date} forceOpen={!!q} renderItems={list => <Columns columns={width > 860 ? columns : 1}>{list.map(n => <NotificationRow key={n.id} item={n} full onPress={() => setSelected(n)} />)}</Columns>} />}
       {selected && <NotificationSheet item={selected} onClose={() => setSelected(null)} />}
     </Screen>
   )

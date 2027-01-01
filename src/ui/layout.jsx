@@ -9,9 +9,9 @@ import Button, { Press } from './Button'
 import Icon from './Icon'
 import { Backdrop } from './Strip'
 import Text from './Text'
-import { alpha, cardShadow, FONT, makeStyles, PAGE_MAX, PAGE_PAD, radius, readable, useColors, useLayout } from './theme'
+import { alpha, cardShadow, FONT, makeStyles, PAGE_MAX, PAGE_PAD, px, radius, readable, TABLET, useColors, useLayout } from './theme'
 
-export const NAV_CLEARANCE = 138
+export const NAV_CLEARANCE = px(138)
 const ABOVE_BARS = 80
 
 const useStyles = makeStyles(c => ({
@@ -31,7 +31,7 @@ const useStyles = makeStyles(c => ({
   rule: { height: 2, borderRadius: 1, marginTop: 3 },
   toolbar: { backgroundColor: c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: c.line, paddingVertical: 9, paddingHorizontal: 11, gap: 8, ...cardShadow(c) },
   inset: { paddingLeft: 24 },
-  card: { backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.line, padding: 13, gap: 8, ...cardShadow(c) },
+  card: { backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.line, padding: TABLET ? 17 : 13, gap: 8, ...cardShadow(c) },
   cellCard: { flexGrow: 1 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 9, minHeight: 48 },
   section: { backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.line, overflow: 'hidden' },
@@ -363,10 +363,10 @@ export function Cell({ columns, children }) {
   return <CellContext.Provider value><View style={{ flex: 1 / columns }}>{children}</View></CellContext.Provider>
 }
 
-export function Split({ left, right, ratio = 1 }) {
+export function Split({ left, right, ratio = 1, from = 861 }) {
   const s = useStyles()
-  const { wide } = useLayout()
-  if (!wide) return <>{left}{right}</>
+  const { width } = useLayout()
+  if (width < from) return <>{left}{right}</>
   return (
     <View style={s.split}>
       <View style={{ flex: ratio, gap: 14 }}>{left}</View>

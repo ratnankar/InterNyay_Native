@@ -14,6 +14,7 @@ import Successor from './Successor'
 const useStyles = makeStyles(c => ({
   icon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.goldTint },
   tile: { borderRadius: radius.card, justifyContent: 'space-between', gap: 10 },
+  tileRow: { minHeight: 0, justifyContent: 'center' },
   tileActive: { borderColor: c.gold, boxShadow: `0px 0px 0px 1px ${c.gold}` },
   tileIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   panel: { borderRadius: 19, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, overflow: 'hidden' },
@@ -59,7 +60,8 @@ const ITEMS = [
 export default function QuickAccess() {
   const c = useColors()
   const s = useStyles()
-  const { wide } = useLayout()
+  const { width, wide } = useLayout()
+  const listed = width >= 600 && width <= 860
   const { judgeLeaveJumpQuery, setJudgeLeaveJumpQuery } = useApp()
   const [active, setActive] = usePersistedState('qa_active', null, v => v === null || ITEMS.some(m => m.id === v))
   const [jump, setJump] = useState('')
@@ -78,19 +80,30 @@ export default function QuickAccess() {
     follow.current = active === id ? 0 : Date.now() + 1500
     setActive(active === id ? null : id)
   }
+  const badge = m => (
+    <LinearGradient colors={c.dark ? ['rgba(201, 168, 76, 0.2)', 'rgba(201, 168, 76, 0.09)'] : ['#fdf6e3', '#f6e7bd']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.tileIcon}>
+      <Icon name={m.icon} size={17} color={c.dark ? '#eef2f9' : '#0a1628'} />
+    </LinearGradient>
+  )
+  const chevron = m => <Icon name={active === m.id ? 'chevron-up' : 'chevron-down'} size={17} color={c.dark ? '#e2c06f' : '#8a6a1c'} />
   return (
     <Screen form scrollRef={scroll}>
       <PageHeader title="Quick Access" subtitle="District Courts — rosters & duty schedules" />
-      <Columns columns={wide ? 4 : 2}>
+      <Columns columns={wide && !listed ? 4 : 2}>
         {ITEMS.map(m => (
-          <Card key={m.id} onPress={() => toggle(m.id)} label={`${m.label}, ${m.note}`} style={[s.tile, active === m.id && s.tileActive]}>
-            <Row style={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
-              <LinearGradient colors={c.dark ? ['rgba(201, 168, 76, 0.2)', 'rgba(201, 168, 76, 0.09)'] : ['#fdf6e3', '#f6e7bd']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.tileIcon}>
-                <Icon name={m.icon} size={17} color={c.dark ? '#eef2f9' : '#0a1628'} />
-              </LinearGradient>
-              <Icon name={active === m.id ? 'chevron-up' : 'chevron-down'} size={17} color={c.dark ? '#e2c06f' : '#8a6a1c'} />
-            </Row>
-            <View><Text variant="heading" style={{ fontSize: 14, lineHeight: 19 }}>{m.label}</Text>{wide && <Text variant="caption">{m.note}</Text>}</View>
+          <Card key={m.id} onPress={() => toggle(m.id)} label={`${m.label}, ${m.note}`} style={[s.tile, listed && s.tileRow, active === m.id && s.tileActive]}>
+            {listed ? (
+              <Row gap={12}>
+                {badge(m)}
+                <View style={{ flex: 1 }}><Text variant="heading" style={{ fontSize: 14, lineHeight: 19 }}>{m.label}</Text><Text variant="caption">{m.note}</Text></View>
+                {chevron(m)}
+              </Row>
+            ) : (
+              <>
+                <Row style={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>{badge(m)}{chevron(m)}</Row>
+                <View><Text variant="heading" style={{ fontSize: 14, lineHeight: 19 }}>{m.label}</Text>{wide && <Text variant="caption">{m.note}</Text>}</View>
+              </>
+            )}
           </Card>
         ))}
       </Columns>

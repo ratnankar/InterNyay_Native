@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { StyleSheet, useWindowDimensions } from 'react-native'
+import { Dimensions, StyleSheet, useWindowDimensions } from 'react-native'
 import * as SystemUI from 'expo-system-ui'
 
 const light = {
@@ -38,6 +38,27 @@ export const FONT = {
   headingBold: 'PlayfairDisplay_700Bold',
 }
 
+const screen = Dimensions.get('screen')
+export const TABLET = Math.min(screen.width, screen.height) >= 600
+const SCALE = TABLET ? 1.15 : 1
+export const px = n => (SCALE === 1 || Math.abs(n) < 3 ? n : Math.round(n * SCALE * 2) / 2)
+const SIZED = /^(fontSize|lineHeight|gap|rowGap|columnGap|width|height|top|left|right|bottom|(min|max)(Width|Height)|(padding|margin)[A-Za-z]*|border[A-Za-z]*Radius)$/
+const enlarged = new WeakSet()
+
+function enlarge(style) {
+  const out = {}
+  for (const [key, value] of Object.entries(style)) out[key] = typeof value === 'number' && SIZED.test(key) ? px(value) : value
+  enlarged.add(out)
+  return out
+}
+
+export function textScale(style) {
+  if (SCALE === 1 || !style) return style
+  if (Array.isArray(style)) return style.map(textScale)
+  if (enlarged.has(style) || !(style.fontSize || style.lineHeight)) return style
+  return { ...style, ...(style.fontSize && { fontSize: px(style.fontSize) }), ...(style.lineHeight && { lineHeight: px(style.lineHeight) }) }
+}
+
 export const radius = { sm: 8, md: 10, card: 13, lg: 18, pill: 999 }
 
 const KEY = 'internyay_theme'
@@ -60,11 +81,13 @@ export function ThemeProvider({ children }) {
 export const useTheme = () => useContext(ThemeContext)
 export const useColors = () => useContext(ThemeContext).c
 
-export function makeStyles(build) {
+const sized = styles => (SCALE === 1 ? styles : Object.fromEntries(Object.entries(styles).map(([name, style]) => [name, enlarge(style)])))
+
+export function makeStyles(build, { fixed = false } = {}) {
   const cache = new Map()
   return function useStyles() {
     const c = useColors()
-    if (!cache.has(c)) cache.set(c, StyleSheet.create(build(c)))
+    if (!cache.has(c)) cache.set(c, StyleSheet.create(fixed ? build(c) : sized(build(c))))
     return cache.get(c)
   }
 }
@@ -75,12 +98,12 @@ export const cardShadow = c => ({
 
 const WIDE = 768
 export const PAGE_MAX = 1180
-export const PAGE_PAD = 12
+export const PAGE_PAD = TABLET ? 18 : 12
 
 export function useLayout() {
   const { width, height } = useWindowDimensions()
   const wide = width >= WIDE
-  return { width, height, wide, narrow: width < 350, inner: Math.min(width, PAGE_MAX) - PAGE_PAD * 2, columns: width >= 1100 ? 3 : wide ? 2 : 1 }
+  return { width, height, wide, narrow: width < 350, inner: Math.min(width, PAGE_MAX) - px(PAGE_PAD) * 2, columns: width >= 1100 ? 3 : wide ? 2 : 1 }
 }
 
 export const alpha = (hex, a) => {

@@ -16,7 +16,7 @@ const useStyles = makeStyles(c => ({
 export default function Calculator() {
   const s = useStyles()
   const c = useColors()
-  const { wide } = useLayout()
+  const { width, wide } = useLayout()
   const rules = useFeeRules()
   const { ruleOf, matterNeedsValue, chargeableValue, calcFee, consumerForum, jurisdictions, jurisdictionOf, usesJurisdiction } = rules
   const [saved, setType] = usePersistedState('fee_calc_type', 'civil')
@@ -38,7 +38,7 @@ export default function Calculator() {
       <Card>
         <Text variant="label" color={c.muted}>Step 1 — Select Case Type</Text>
         <View style={s.types}>
-          {COURT_TYPES.map(t => <Press key={t.value} style={[s.type, { width: wide ? '23.8%' : '48.8%' }, type === t.value && s.on]} state={{ selected: type === t.value }} label={t.label} onPress={() => { setType(t.value); setDone(false) }}><Icon name={t.icon} size={16} color={c.goldText} /><Text variant="strong">{t.label}</Text>{wide && <Text variant="caption">{t.desc}</Text>}</Press>)}
+          {COURT_TYPES.map(t => <Press key={t.value} style={[s.type, { width: width > 860 ? '23.8%' : wide ? '32%' : '48.8%' }, type === t.value && s.on]} state={{ selected: type === t.value }} label={t.label} onPress={() => { setType(t.value); setDone(false) }}><Icon name={t.icon} size={16} color={c.goldText} /><Text variant="strong">{t.label}</Text>{wide && <Text variant="caption">{t.desc}</Text>}</Press>)}
         </View>
       </Card>
       <Card>

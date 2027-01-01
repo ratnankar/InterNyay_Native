@@ -17,7 +17,7 @@ import { formatDisplayDate, isPastDate } from '../../utils/dateUtils'
 import { greetingName } from '../../utils/nameUtils'
 import { caseShareFields, miscShareFields } from '../../utils/shareText'
 import { plural } from '../../utils/text'
-import { alpha, FONT, radius, Badge, Button, ButtonRow, Card, Divider, Empty, Icon, IconButton, InfoGrid, makeStyles, Notice, Press, readable, Row, Screen, Select, Skeleton, Text, useColors, useLayout } from '../../ui'
+import { alpha, FONT, radius, Badge, Button, ButtonRow, Card, Divider, Empty, Icon, IconButton, InfoGrid, makeStyles, Notice, Press, readable, Row, Screen, Select, Skeleton, TABLET, Text, useColors, useLayout } from '../../ui'
 import CaseHearings from '../cases/CaseHearings'
 import { CaseFields } from '../cases/CaseInfo'
 import { CauseListButton, HearingLink, Tag } from '../cases/HearingBits'
@@ -28,6 +28,7 @@ import HearingCalendar from './HearingCalendar'
 import { NotificationRow, NotificationSheet } from './notifications'
 
 const LISTED_TINT = '#1565C0'
+const SIDE_BY_SIDE = 860
 const useStyles = makeStyles(c => ({
   hello: { gap: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -45,6 +46,13 @@ const useStyles = makeStyles(c => ({
   bellOn: { borderColor: c.active, backgroundColor: c.successTint },
   split: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   facts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },
+  stacked: { gap: 6 },
+  inline: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 6 },
+  indent: { paddingLeft: 17 },
+  body: { paddingLeft: 17, gap: 7 },
+  beside: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  main: { flex: 1, gap: 7 },
+  hearings: { padding: TABLET ? 20 : 11, gap: TABLET ? 13 : 10 },
 }))
 
 function greeting() {
@@ -61,20 +69,24 @@ function dayWord(date) {
 const Fact = Tag
 
 function CardHead({ title, open, onToggle, badges, children, right }) {
+  const s = useStyles()
   const c = useColors()
+  const beside = TABLET && !open
+  const head = (
+    <Press style={beside ? s.inline : [s.stacked, { flex: 1 }]} scale={0.99} onPress={onToggle} label={title} state={{ expanded: open }}>
+      <Row gap={3} style={[{ alignItems: 'flex-start' }, beside && { flexShrink: 1 }]}>
+        <View style={{ paddingTop: 3, transform: [{ rotate: open ? '90deg' : '0deg' }] }}><Icon name="chevron-right" size={14} color={c.text} /></View>
+        <Text variant="subheading" color={c.text} style={beside ? { flexShrink: 1 } : { flex: 1 }}>{title}</Text>
+      </Row>
+      <Row wrap gap={5} style={beside ? null : s.indent}>{badges}</Row>
+    </Press>
+  )
+  const body = <View style={s.body}>{children}</View>
+  if (beside) return <View style={s.beside}><View style={s.main}>{head}{body}</View>{right}</View>
   return (
     <>
-      <Row style={{ alignItems: 'flex-start' }} gap={2}>
-        <Press style={{ flex: 1, gap: 6 }} scale={0.99} onPress={onToggle} label={title} state={{ expanded: open }}>
-          <Row gap={3} style={{ alignItems: 'flex-start' }}>
-            <View style={{ paddingTop: 3, transform: [{ rotate: open ? '90deg' : '0deg' }] }}><Icon name="chevron-right" size={14} color={c.text} /></View>
-            <Text variant="subheading" color={c.text} style={{ flex: 1 }}>{title}</Text>
-          </Row>
-          <Row wrap gap={5} style={{ paddingLeft: 17 }}>{badges}</Row>
-        </Press>
-        {right}
-      </Row>
-      <View style={{ paddingLeft: 17, gap: 7 }}>{children}</View>
+      <Row style={{ alignItems: 'flex-start' }} gap={2}>{head}{right}</Row>
+      {body}
     </>
   )
 }
@@ -97,13 +109,18 @@ const HearingCard = memo(function HearingCard({ c, info, dateKey, open, onToggle
     <View style={s.side}>
       <IconButton bordered icon={remindersOn ? 'bell' : 'bell-off'} size={16} color={remindersOn ? colors.active : colors.muted} style={[s.bell, remindersOn && s.bellOn]}
         label={remindersOn ? 'Automatic reminder on, turn off' : 'Automatic reminder off, turn on'} disabled={!!whatsappBusy[`case-${c.id}`]} onPress={() => toggleCaseReminders(c)} />
-      <Button small title="Remind" busy={!!whatsappBusy[`hearing-${c.id}`]} onPress={() => sendHearingReminder(c)} />
+      <Button small icon={TABLET ? 'chat' : undefined} title="Remind" busy={!!whatsappBusy[`hearing-${c.id}`]} onPress={() => sendHearingReminder(c)} />
     </View>
   )
   return (
     <Card accent={readable(caseAccentColor(c), colors)} style={s.hearing}>
       <CardHead title={c.title} open={open} onToggle={onToggle}
-        right={<ShareButton title={c.title} getFields={() => caseShareFields(c)} />}
+        right={(
+          <View style={s.side}>
+            {TABLET && !open && canRemind && reminders}
+            <ShareButton title={c.title} getFields={() => caseShareFields(c)} />
+          </View>
+        )}
         badges={<>{caseNatureOf(c) ? <Badge label={caseNatureOf(c)} nature /> : null}{!!c.caseType && <Badge label={c.caseType} color="#8a6b1c" />}{!scheduled && <Badge label="Heard" color={colors.active} />}</>}>
         {!!info?.onLeave && (
           <Notice tone="error">{`Judge is on leave${info.leaveFrom && info.leaveTo ? ` (${formatDisplayDate(info.leaveFrom)} – ${formatDisplayDate(info.leaveTo)})` : ''}${info.reason ? ` · ${info.reason}` : ''}`}</Notice>
@@ -119,10 +136,10 @@ const HearingCard = memo(function HearingCard({ c, info, dateKey, open, onToggle
               {!past && !closed && <CauseListButton caseId={c.id} dateKey={dateKey} onDone={reload} hasNumber={hasNumber} />}
             </View>
             {!!info?.judgeName && <Text variant="small" color={colors.textMid}>Judge: <Text variant="smallStrong" color={colors.text}>{info.judgeName}</Text></Text>}
-            {(vcShown || canRemind) && (
+            {(vcShown || (canRemind && !TABLET)) && (
               <Row style={{ justifyContent: 'space-between' }} gap={6}>
-                {vcShown ? <HearingLink href={vc} /> : <View />}
-                {canRemind && reminders}
+                {vcShown ? <Row gap={6}>{TABLET && <Text variant="small">VC Link:</Text>}<HearingLink href={vc} /></Row> : <View />}
+                {canRemind && !TABLET && reminders}
               </Row>
             )}
           </>
@@ -247,9 +264,9 @@ function Hearings() {
   const headings = new Set(rows.map(r => r.court)).size > 1
   const word = dayWord(calendarDate)
   return (
-    <Card style={{ padding: 11, gap: 10 }}>
+    <Card style={s.hearings}>
       <View style={s.head}>
-        <Text variant="heading" style={{ flex: 1 }}>Hearings <Text variant="value" color={colors.muted} style={s.headDate}>— {word || calendarDate.toLocaleDateString('en-IN', { weekday: 'long' })}, {calendarDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text></Text>
+        <Text variant={TABLET ? 'title' : 'heading'} style={{ flex: 1 }}>Hearings <Text variant="value" color={colors.muted} style={s.headDate}>— {word || calendarDate.toLocaleDateString('en-IN', { weekday: 'long' })}, {calendarDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text></Text>
         <Badge label={plural(rows.length, 'hearing')} nature />
       </View>
       {rows.length === 0 && (dataLoaded
@@ -300,16 +317,16 @@ function RecentNotifications() {
 export default function Dashboard() {
   const s = useStyles()
   const c = useColors()
-  const { wide } = useLayout()
+  const { width } = useLayout()
   const { currentUser } = useApp()
   const hello = (
     <View style={s.hello}>
       <Text variant="display" adjustsFontSizeToFit numberOfLines={1} minimumFontScale={0.7}>{greeting()}, {greetingName(currentUser?.name) || 'Counsel'}</Text>
-      <Text color={c.muted}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</Text>
+      <Text variant={TABLET ? 'small' : 'body'} color={c.muted}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</Text>
       <LinearGradient colors={[c.gold, c.goldLight, alpha(c.gold, 0)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 2, marginTop: 9, marginBottom: 4 }} />
     </View>
   )
-  if (!wide) return <Screen>{hello}<HearingCalendar /><Hearings /><RecentNotifications /></Screen>
+  if (width <= SIDE_BY_SIDE) return <Screen>{hello}<HearingCalendar /><Hearings /><RecentNotifications /></Screen>
   return (
     <Screen>
       {hello}
