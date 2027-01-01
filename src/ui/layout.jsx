@@ -13,6 +13,7 @@ import { alpha, cardShadow, FONT, makeStyles, PAGE_MAX, PAGE_PAD, px, radius, re
 
 export const NAV_CLEARANCE = px(138)
 const ABOVE_BARS = 80
+const LOADING_DELAY = 180
 
 const useStyles = makeStyles(c => ({
   page: { flex: 1, backgroundColor: c.bg },
@@ -42,6 +43,7 @@ const useStyles = makeStyles(c => ({
   empty: { alignItems: 'center', gap: 6, paddingVertical: 28, paddingHorizontal: 24 },
   emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   bones: { gap: 12 },
+  boneCard: { elevation: 0, shadowOpacity: 0 },
   bone: { backgroundColor: c.line },
   boneBody: { gap: 9 },
   boneTitle: { gap: 7, paddingLeft: 9, borderLeftWidth: 3, borderLeftColor: c.line },
@@ -298,9 +300,9 @@ export function Skeleton({ kind = 'row', count = 1 }) {
   useEffect(() => { o.value = withRepeat(withTiming(1, { duration: 750, easing: Easing.inOut(Easing.quad) }), -1, true) }, [o])
   const pulse = useAnimatedStyle(() => ({ opacity: o.value }))
   return (
-    <View style={s.bones} accessibilityLabel="Loading">
-      {Array.from({ length: count }, (_, i) => <View key={i} style={kind === 'line' ? s.boneLine : s.card}><Animated.View style={[s.boneBody, pulse]}>{SHAPES[kind]()}</Animated.View></View>)}
-    </View>
+    <Animated.View entering={FadeIn.delay(LOADING_DELAY).duration(180)} style={s.bones} accessibilityLabel="Loading">
+      {Array.from({ length: count }, (_, i) => <View key={i} style={kind === 'line' ? s.boneLine : [s.card, s.boneCard]}><Animated.View style={[s.boneBody, pulse]}>{SHAPES[kind]()}</Animated.View></View>)}
+    </Animated.View>
   )
 }
 
