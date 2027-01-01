@@ -49,7 +49,7 @@ const useStyles = makeStyles(c => ({
   bottom: { flex: 1, justifyContent: 'flex-end' },
   window: { flex: 1, backgroundColor: c.surfaceAlt, overflow: 'hidden', borderTopLeftRadius: 22, borderTopRightRadius: 22 },
   windowWide: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', alignSelf: 'flex-end', width: 420, marginTop: 'auto', marginRight: 22, marginBottom: 22, borderRadius: 20, borderWidth: 1, borderColor: c.line },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 22 },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 22 },
   sheet: { backgroundColor: c.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden', width: '100%', flexShrink: 1 },
   sheetWide: { alignSelf: 'center', maxWidth: 680, borderRadius: 24, marginBottom: 24 },
   handleArea: { paddingTop: 7, paddingBottom: 2, alignItems: 'center' },
@@ -58,7 +58,10 @@ const useStyles = makeStyles(c => ({
   headerText: { flex: 1, paddingTop: 5, gap: 2 },
   body: { paddingHorizontal: 16, paddingTop: 4, gap: 11 },
   footer: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.surface },
-  dialog: { backgroundColor: c.surface, borderRadius: 18, padding: 18, gap: 10, width: '100%', maxWidth: 420 },
+  dialog: { backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden', width: '100%', maxWidth: 420, flexShrink: 1 },
+  dialogScroll: { flexGrow: 0 },
+  dialogBody: { padding: 18, gap: 10 },
+  dialogFooter: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingVertical: 12, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.surfaceAlt },
   dialogIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 }))
 
@@ -136,22 +139,29 @@ function SheetBody({ title, subtitle, onClose, onSave, dirty, headerRight, foote
 
 export const Sheet = props => <Portal><SheetBody {...props} /></Portal>
 
-function DialogBody({ title, message, icon, danger, onClose, children }) {
+function DialogBody({ title, message, icon, danger, onClose, header, footer, persistent, children }) {
   const s = useStyles()
   const c = useColors()
+  const insets = useSafeAreaInsets()
   useBack(onClose)
   return (
     <View style={StyleSheet.absoluteFill}>
       <Animated.View entering={FadeIn.duration(140)} exiting={FadeOut.duration(120)} style={s.scrim}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+        {!persistent && <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />}
       </Animated.View>
-      <KeyboardAvoidingView behavior="padding" style={s.center} pointerEvents="box-none">
-        <Animated.View entering={ZoomIn.duration(170)} exiting={FadeOut.duration(120)} style={s.dialog} accessibilityViewIsModal>
-          {icon && <View style={[s.dialogIcon, { backgroundColor: danger ? c.criticalTint : c.goldTint }]}><Icon name={icon} size={19} color={danger ? c.critical : c.goldText} /></View>}
-          {!!title && <Text variant="title">{title}</Text>}
-          {!!message && <Text>{message}</Text>}
-          <Backdrop.Provider value={c.surface}>{children}</Backdrop.Provider>
-        </Animated.View>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} pointerEvents="box-none">
+        <View style={[s.center, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]} pointerEvents="box-none">
+          <Animated.View entering={ZoomIn.duration(170)} exiting={FadeOut.duration(120)} style={s.dialog} accessibilityViewIsModal>
+            {header}
+            <ScrollView style={s.dialogScroll} keyboardShouldPersistTaps="handled" contentContainerStyle={s.dialogBody}>
+              {icon && <View style={[s.dialogIcon, { backgroundColor: danger ? c.criticalTint : c.goldTint }]}><Icon name={icon} size={19} color={danger ? c.critical : c.goldText} /></View>}
+              {!!title && <Text variant="title">{title}</Text>}
+              {!!message && <Text>{message}</Text>}
+              <Backdrop.Provider value={c.surface}>{children}</Backdrop.Provider>
+            </ScrollView>
+            {footer && <View style={s.dialogFooter}>{footer}</View>}
+          </Animated.View>
+        </View>
       </KeyboardAvoidingView>
     </View>
   )

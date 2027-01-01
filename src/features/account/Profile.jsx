@@ -271,12 +271,12 @@ function AccountSheet({ mode, onClose }) {
 
 export default function Profile({ extra }) {
   const c = useColors()
-  const { currentUser: user, isAdmin, isAssociate, isEditingProfile, startEditProfile, handleUpdateProfilePicture } = useApp()
+  const { currentUser: user, isAssociate, isEditingProfile, startEditProfile, handleUpdateProfilePicture } = useApp()
   const [photo, setPhoto] = useState(false)
   const [action, setAction] = useState('')
   const change = useCallback(async ([f]) => handleUpdateProfilePicture(await toDataUrl(f)), [handleUpdateProfilePicture])
   const picker = useFilePicker({ title: 'Profile photo', square: true, filesToo: false, onPick: change })
-  const role = isAdmin ? 'Admin' : isAssociate ? 'Associate' : user?.corporateAccount ? 'Corporate' : 'Advocate'
+  const role = isAssociate ? 'Associate' : user?.corporateAccount ? 'Corporate' : 'Advocate'
   const fields = isAssociate ? FIELDS.filter(f => ASSOCIATE.includes(f[1])) : FIELDS
   return (
     <Screen form>
@@ -298,27 +298,25 @@ export default function Profile({ extra }) {
           </Card>
           {extra}
           {isAssociate && <Card><Text variant="heading">Linked Advocate</Text><InfoGrid rows={[{ label: 'Advocate', value: user?.advocateName || '—' }, { label: 'Bar Council No.', value: user?.advocateBarNo || '—' }]} /><Text variant="small">You can work on all of this advocate's cases, clients, hearings and documents. Fees and transactions are not available to associate accounts.</Text></Card>}
-          {!isAdmin && remindersAvailable && <Reminders />}
-          {!isAdmin && <CourtPreference />}
+          {remindersAvailable && <Reminders />}
+          <CourtPreference />
         </>
       )} right={(
         <>
-          {!isAdmin && !isAssociate && <AdvocateCode code={user?.advocateCode} />}
-          {!isAdmin && !isAssociate && <Associates />}
+          {!isAssociate && <AdvocateCode code={user?.advocateCode} />}
+          {!isAssociate && <Associates />}
           <Password />
-          {!isAdmin && !isAssociate && <PinCard />}
-          {!isAdmin && (
-            <Card>
-              <Text variant="heading">Account</Text>
-              <Text variant="strong">Deactivate account</Text>
-              <Text variant="small">{isAssociate ? 'Pause your account and sign out. Sign in again any time to reactivate it.' : 'Pause your account and sign out. Your data is kept, but your associates lose access and automatic WhatsApp reminders stop. Sign in again any time to reactivate it.'}</Text>
-              <Button small title="Deactivate" onPress={() => setAction('deactivate')} />
-              <Divider />
-              <Text variant="strong" color={c.critical}>Delete account</Text>
-              <Text variant="small">{isAssociate ? "Permanently delete your associate account. The advocate's records are not affected." : "Permanently delete your account, every case, client, hearing, task and document in it, and your associates' accounts. This cannot be undone."}</Text>
-              <Button small kind="danger" title="Delete" onPress={() => setAction('delete')} />
-            </Card>
-          )}
+          {!isAssociate && <PinCard />}
+          <Card>
+            <Text variant="heading">Account</Text>
+            <Text variant="strong">Deactivate account</Text>
+            <Text variant="small">{isAssociate ? 'Pause your account and sign out. Sign in again any time to reactivate it.' : 'Pause your account and sign out. Your data is kept, but your associates lose access and automatic WhatsApp reminders stop. Sign in again any time to reactivate it.'}</Text>
+            <Button small title="Deactivate" onPress={() => setAction('deactivate')} />
+            <Divider />
+            <Text variant="strong" color={c.critical}>Delete account</Text>
+            <Text variant="small">{isAssociate ? "Permanently delete your associate account. The advocate's records are not affected." : "Permanently delete your account, every case, client, hearing, task and document in it, and your associates' accounts. This cannot be undone."}</Text>
+            <Button small kind="danger" title="Delete" onPress={() => setAction('delete')} />
+          </Card>
         </>
       )} />
       <Row style={{ justifyContent: 'center' }}><Button kind="ghost" small title="Terms of Service" onPress={() => router.push('/terms')} /><Button kind="ghost" small title="Privacy Policy" onPress={() => router.push('/privacy')} /></Row>

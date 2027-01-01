@@ -37,7 +37,7 @@ export default function MyPlan() {
   return (
     <Screen onRefresh={load}>
       <PageHeader title="My Plan" subtitle="Your current plan, associates and the plans you can switch to." />
-      {!data && !failed && <Skeleton count={3} height={150} />}
+      {!data && !failed && <Skeleton kind="plan" count={2} />}
       {!!(failed || (data && !current)) && <Notice tone="error" action="Try again" onAction={load}>Could not load your plan.</Notice>}
       {current && (
         <>

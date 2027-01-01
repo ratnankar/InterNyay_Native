@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { View } from 'react-native'
-import { useCourts } from '../../constants/courts'
+import { useCourts, groupCourtsByState } from '../../constants/courts'
 import { Chip, Strip, Text } from '../../ui'
 
 export default function CourtPicker({ value = [], onChange, disabled }) {
@@ -13,7 +13,8 @@ export default function CourtPicker({ value = [], onChange, disabled }) {
       const map = r.highCourt ? high : r.district ? district : null
       map?.set(r.court, [...(map.get(r.court) || []), r.id])
     })
-    return [['District Courts', [...district]], ['High Courts', [...high]]].filter(g => g[1].length)
+    const byState = groupCourtsByState([...district.keys()]).map(([state, names]) => [state ? `${state} District Courts` : 'District Courts', names.map(n => [n, district.get(n)])])
+    return [...byState, ['High Courts', [...high]]].filter(g => g[1].length)
   }, [rows])
   if (!loaded) return <Text>Loading courts…</Text>
   if (!groups.length) return <Text>No courts are listed yet.</Text>

@@ -7,7 +7,7 @@ import { PAGE_FEATURE } from './nav'
 import { useShell } from './ShellContext'
 import { TopBar } from './TopBar'
 
-export default function PageGate({ id, children }) {
+function PageGate({ id, children }) {
   const { isAssociate, transactionsUnlocked, currentUser } = useApp()
   const { can } = useShell()
   if (id === 'corporate' && (isAssociate || currentUser?.corporateId)) return <Redirect href="/dashboard" />

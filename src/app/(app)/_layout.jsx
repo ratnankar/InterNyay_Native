@@ -10,7 +10,6 @@ export default function AppArea() {
   const { loggedIn, planPromptOpen, courtPromptOpen } = useApp()
   const role = useSessionRole()
   if (!loggedIn) return <Redirect href="/login" />
-  if (role === 'ADMIN') return <Redirect href="/admin" />
   if (planPromptOpen && role !== 'ASSOCIATE') return <ChoosePlan />
   if (courtPromptOpen) return <ChooseCourts />
   return (

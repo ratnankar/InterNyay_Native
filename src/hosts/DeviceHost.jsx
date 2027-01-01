@@ -10,7 +10,7 @@ import { parseIsoDate } from '../utils/dateUtils'
 export default function DeviceHost() {
   const { cases, dataLoaded, casesReady, loggedIn, setCalendarDate, setCalendarViewDate } = useApp()
   const role = useSessionRole()
-  const user = loggedIn && !!role && role !== 'ADMIN'
+  const user = loggedIn && !!role
   useEffect(() => {
     if (!user || !dataLoaded || !casesReady) return undefined
     const timer = setTimeout(() => syncDevice(cases).catch(() => {}), 1200)
@@ -18,7 +18,7 @@ export default function DeviceHost() {
   }, [user, dataLoaded, casesReady, cases])
   useEffect(() => {
     if (user) startBackground()
-    else if (!loggedIn || role === 'ADMIN') { stopBackground().catch(() => {}); clearDevice().catch(() => {}) }
+    else if (!loggedIn) { stopBackground().catch(() => {}); clearDevice().catch(() => {}) }
   }, [user, loggedIn, role])
   useReminderTap(date => {
     if (!loggedIn) return

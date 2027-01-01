@@ -18,7 +18,7 @@ function Roster({ scope, section, source, problem, empty, renderCard }) {
     <>
       <CourtFilter {...place} />
       <DistrictPdf section={section} district={district} />
-      {loading ? <Skeleton count={3} height={120} /> : error ? <Notice tone="error" action="Retry" onAction={() => load()}>{error}</Notice> : data.length === 0 ? <Empty icon="gavel" title={empty} />
+      {loading ? <Skeleton count={4} /> : error ? <Notice tone="error" action="Retry" onAction={() => load()}>{error}</Notice> : data.length === 0 ? <Empty icon="gavel" title={empty} />
         : <ArchiveTree stateKey={`${scope}_${district}`} items={data} getDate={issued} renderItems={rows => rows.map(renderCard)} />}
     </>
   )
@@ -26,23 +26,21 @@ function Roster({ scope, section, source, problem, empty, renderCard }) {
 
 const judgeText = j => (j ? [j.name, j.designation].filter(Boolean).join('\n') : '—')
 
-export const BailCard = ({ entry: b, actions }) => (
+const BailCard = ({ entry: b }) => (
   <Card>
     {(b.judicialOfficers || []).length > 0 ? b.judicialOfficers.map(j => <View key={j.id}><Text variant="subheading">{j.name}</Text>{!!j.designation && <Text variant="small">{j.designation}</Text>}</View>) : <Text variant="subheading">{b.judicialOfficersText}</Text>}
     <InfoGrid columns={2} rows={[{ label: 'Police station & investigation agencies', value: b.policeStationAgencies || '—', wide: true }, { label: 'Link 1 Judicial Officer', value: judgeText(b.linkOneJudge) }, { label: 'Link 2 Judicial Officer', value: judgeText(b.linkTwoJudge) }]} />
     <Validity entry={b} />
-    {actions}
   </Card>
 )
 
-export const DutyCard = ({ entry: m, actions }) => (
+const DutyCard = ({ entry: m }) => (
   <Card>
     <Text variant="subheading">{m.judgeName}</Text>
     <Text variant="small">{[m.designation, m.courtRoomNo && `Court No. ${m.courtRoomNo}`].filter(Boolean).join(' • ') || '—'}</Text>
     <DateChips label="Working days" value={m.workingDay} color="#0F6E56" />
     <DateChips label="Holidays" value={m.holiday} color="#8a6b1c" />
     <Validity entry={m} />
-    {actions}
   </Card>
 )
 
@@ -61,7 +59,7 @@ export function CourtCalendar() {
     setProblem('')
     try { setDocPreview({ url: await api.courtCalendar.get(y), title: `${y} Court Calendar`, fileName: `court-calendar-${y}.pdf` }) } catch (e) { setProblem(getErrorMessage(e, `No calendar PDF found for ${y}.`)) } finally { setBusy(null) }
   }
-  if (loading) return <Skeleton count={1} />
+  if (loading) return <Skeleton />
   if (error) return <Notice tone="error" action="Retry" onAction={() => load()}>{error}</Notice>
   if (years.length === 0) return <Empty icon="calendar" title="No court calendar has been uploaded yet." />
   return (

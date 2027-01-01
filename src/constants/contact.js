@@ -40,18 +40,6 @@ export const CONTACT_STATUS_LABELS = {
   RESOLVED: 'Resolved',
 }
 
-export const REPLY_CHANNELS = [
-  { value: 'EMAIL',   label: 'Email only',   hint: "Sent to their account email only. They won't see it under Contact Us." },
-  { value: 'ACCOUNT', label: 'Account only', hint: 'Shown under Contact Us in their account. No email is sent.' },
-  { value: 'BOTH',    label: 'Both',         hint: 'Shown under Contact Us in their account and sent to their account email.' },
-]
-
-export const REPLY_CHANNEL_TAGS = {
-  EMAIL:   'Email only',
-  ACCOUNT: 'Account only',
-  BOTH:    'Email + account',
-}
-
 export function formatContactDate(value) {
   if (!value) return '—'
   const d = new Date(value)

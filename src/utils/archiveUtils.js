@@ -5,18 +5,9 @@ const MONTH_NAMES = [
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
-export function dateKey(value) {
+function dateKey(value) {
   const s = String(value || '').slice(0, 10)
   return ISO_DATE.test(s) ? s : ''
-}
-
-export function formatDayLabel(isoDate) {
-  return new Date(`${isoDate}T00:00:00`).toLocaleDateString('en-IN', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
 }
 
 const newestFirst = (a, b) => {

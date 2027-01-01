@@ -20,7 +20,7 @@ export default function CaseScreen() {
     <View style={{ flex: 1 }}>
       <DetailBar title={c?.title || 'Case'} subtitle={c?.caseNo} right={c && <ShareButton title={c.title} getFields={() => caseShareFields(c)} />} />
       <Screen clearance={28}>
-        {!c && (dataLoaded ? <Empty icon="folder" title="Case not found" note="It may have been deleted or moved." action="All cases" onAction={() => router.replace('/cases')} /> : <Skeleton count={4} height={130} />)}
+        {!c && (dataLoaded ? <Empty icon="folder" title="Case not found" note="It may have been deleted or moved." action="All cases" onAction={() => router.replace('/cases')} /> : <Skeleton kind="case" count={2} />)}
         {c && (
           <>
             <View style={{ gap: 7 }}>

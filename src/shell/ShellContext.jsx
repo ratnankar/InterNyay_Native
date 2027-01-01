@@ -11,7 +11,7 @@ let refreshReplies = () => {}
 export const repliesSeen = () => refreshReplies()
 
 export function ShellProvider({ children }) {
-  const { activeNav, isAdmin, currentUser } = useApp()
+  const { activeNav, currentUser } = useApp()
   const { can, keys } = usePlanFeatures()
   const [drawer, setDrawer] = useState(false)
   const [chat, setChat] = useState(false)
@@ -21,7 +21,6 @@ export function ShellProvider({ children }) {
   const onSeenPage = activeNav === 'contact' || activeNav === 'notifications'
 
   const refresh = useCallback(() => {
-    if (isAdmin) return
     api.contact.unreadReplies().then(r => {
       const count = r?.count || 0
       setUnread(count)
@@ -31,7 +30,7 @@ export function ShellProvider({ children }) {
         setSeen(count)
       }
     }).catch(() => {})
-  }, [isAdmin, key, onSeenPage])
+  }, [key, onSeenPage])
 
   useEffect(() => {
     refreshReplies = refresh

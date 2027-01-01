@@ -12,7 +12,7 @@ import { useShell } from './ShellContext'
 
 const useStyles = makeStyles(c => ({
   bar: { backgroundColor: c.surface, zIndex: 1 },
-  fade: { position: 'absolute', left: 0, right: 0, top: '100%', height: 24 },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: -20, height: 20 },
   row: { height: 48, flexDirection: 'row', alignItems: 'center', paddingRight: 6, gap: 11 },
   tab: { width: 22.5, height: 34, marginLeft: -3.75, boxShadow: '0px 2px 6px rgba(10, 22, 40, 0.18)', borderTopRightRadius: 17, borderBottomRightRadius: 17, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1 },
@@ -41,7 +41,7 @@ function Fade() {
   return <LinearGradient pointerEvents="none" colors={[c.surface, alpha(c.surface, 0.6), alpha(c.surface, 0)]} style={s.fade} />
 }
 
-export function AppBar({ onMenu, onHome, action }) {
+function AppBar({ onMenu, onHome, action }) {
   const s = useStyles()
   const c = useColors()
   const insets = useSafeAreaInsets()
@@ -68,14 +68,14 @@ export function TopBar() {
   return <AppBar onMenu={() => setDrawer(true)} onHome={() => router.navigate('/dashboard')} action={{ icon: 'bell', label: badge ? `Notifications, ${badge} unread` : 'Notifications', dot: badge > 0, onPress: () => router.navigate(navToPath('notifications')) }} />
 }
 
-export function DetailBar({ title, subtitle, right, onBack }) {
+export function DetailBar({ title, subtitle, right }) {
   const s = useStyles()
   const c = useColors()
   const insets = useSafeAreaInsets()
   return (
     <View style={[s.bar, { paddingTop: insets.top }]}>
       <View style={[s.row, { paddingLeft: 6, gap: 4 }]}>
-        <IconButton icon="arrow-left" label="Back" color={c.text} size={20} onPress={onBack || (() => (router.canGoBack() ? router.back() : router.replace('/dashboard')))} />
+        <IconButton icon="arrow-left" label="Back" color={c.text} size={20} onPress={() => (router.canGoBack() ? router.back() : router.replace('/dashboard'))} />
         <View style={s.title}>
           <Text variant="heading" numberOfLines={1}>{title}</Text>
           {!!subtitle && <Text variant="small" numberOfLines={1}>{subtitle}</Text>}

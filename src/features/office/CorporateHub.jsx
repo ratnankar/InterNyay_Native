@@ -70,7 +70,7 @@ function Advocates({ advocates, loaded, reload }) {
       <Button kind="gold" icon="plus" title="Add an advocate" onPress={() => setOpen('add')} />
       {!!note.text && <Notice tone={note.tone}>{note.text}</Notice>}
       <Text variant="title">Your advocates ({advocates.length})</Text>
-      {!loaded && <Skeleton count={2} />}
+      {!loaded && <Skeleton count={3} />}
       {loaded && advocates.length === 0 && <Empty icon="user" title="No advocate accounts yet" note="Add one above." />}
       <Columns>
         {advocates.map(a => (

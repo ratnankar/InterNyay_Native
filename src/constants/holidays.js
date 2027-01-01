@@ -1,4 +1,4 @@
-export const HOLIDAY_COURTS = [
+const HOLIDAY_COURTS = [
   { value: 'DISTRICT', label: 'District Court' },
   { value: 'HIGH',     label: 'High Court' },
   { value: 'BOTH',     label: 'Both' },

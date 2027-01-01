@@ -1,6 +1,7 @@
 import { isForeground, onForeground } from '../platform/lifecycle'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import api from '../services/api'
+import { isTodayInIndia } from '../utils/dateUtils'
 
 const POLL_MS = 30_000
 
@@ -12,7 +13,7 @@ export default function useImportantNotifications(enabled) {
   const poll = useCallback(async () => {
     try {
       const data = await api.notifications.pendingImportant()
-      const fresh = (Array.isArray(data) ? data : []).filter(n => !dismissedRef.current.has(n.id))
+      const fresh = (Array.isArray(data) ? data : []).filter(n => !dismissedRef.current.has(n.id) && isTodayInIndia(n.createdAt))
       const freshById = new Map(fresh.map(n => [n.id, n]))
 
       setQueue(prev => {

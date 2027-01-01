@@ -84,7 +84,7 @@ export default function ClientScreen() {
     return (
       <View style={{ flex: 1 }}>
         <DetailBar title="Client" />
-        <Screen clearance={28}>{dataLoaded ? <Empty icon="user" title="Client not found" action="All clients" onAction={() => router.replace('/clients')} /> : <Skeleton count={3} />}</Screen>
+        <Screen clearance={28}>{dataLoaded ? <Empty icon="user" title="Client not found" action="All clients" onAction={() => router.replace('/clients')} /> : <Skeleton kind="client" count={2} />}</Screen>
       </View>
     )
   }

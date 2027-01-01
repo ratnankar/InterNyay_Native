@@ -10,6 +10,16 @@ function isAdminUser(user) {
   return String(user?.role || '').toUpperCase() === 'ADMIN'
 }
 
+export function storedToken() {
+  try {
+    if (isAdminUser(JSON.parse(localStorage.getItem(USER_KEY) || 'null'))) {
+      localStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem(USER_KEY)
+    }
+  } catch {}
+  return localStorage.getItem(TOKEN_KEY)
+}
+
 export function getAccounts() {
   try {
     const list = JSON.parse(localStorage.getItem(LIST_KEY) || '[]')

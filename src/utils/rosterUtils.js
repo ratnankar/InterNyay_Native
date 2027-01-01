@@ -11,10 +11,6 @@ export function parseDateList(csv) {
   return { dates: [...new Set(dates)].sort() }
 }
 
-export function serializeDateList(dates) {
-  return [...new Set((dates || []).filter(d => ISO_DATE.test(d)))].sort().join(',')
-}
-
 export function validityStatus({ fromDate, tillDate, furtherOrder }) {
   const today = formatDate(new Date())
   if (fromDate && fromDate > today) return 'upcoming'
@@ -30,12 +26,5 @@ export function validityText({ fromDate, tillDate, furtherOrder }) {
   if (from && till) return `${from} – ${till}`
   if (from) return `From ${from}`
   if (till) return `Till ${till}`
-  return ''
-}
-
-export function validityError({ fromDate, tillDate, furtherOrder }) {
-  if (!furtherOrder && fromDate && tillDate && tillDate < fromDate) {
-    return 'Till date cannot be before the from date'
-  }
   return ''
 }

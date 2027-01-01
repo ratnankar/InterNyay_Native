@@ -17,7 +17,7 @@ export function JudgePhoto({ uri, name, size = 42 }) {
   return <View style={[s.photo, shape]}>{uri && !failed ? <Image source={{ uri }} style={shape} contentFit="cover" accessibilityLabel={name} onError={() => setFailed(true)} /> : <Icon name="scale" size={size * 0.44} color="#C9A84C" />}</View>
 }
 
-export default function JudgeCard({ judge: j, tags, note, actions }) {
+export default function JudgeCard({ judge: j, tags, note }) {
   const s = useStyles()
   const c = useColors()
   const [all, setAll] = useState(false)
@@ -47,7 +47,6 @@ export default function JudgeCard({ judge: j, tags, note, actions }) {
           <View style={s.chips}>{(all ? stations : stations.slice(0, 6)).map(x => <Badge key={x} label={x} />)}{stations.length > 6 && <Button small kind="ghost" title={all ? 'Show less' : `+${stations.length - 6} more`} onPress={() => setAll(v => !v)} />}</View>
         </View>
       )}
-      {actions}
     </Card>
   )
 }

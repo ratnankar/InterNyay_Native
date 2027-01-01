@@ -17,7 +17,7 @@ export default function NotificationsPage() {
       <PageHeader title="Notifications & Circulations" subtitle={loading ? 'Loading…' : `${visible.length} notification${visible.length !== 1 ? 's' : ''}${q || source !== 'All' ? ' match your filters' : ''}`} />
       <Chips filter options={NOTIFICATION_SOURCES} value={source} onChange={setSource} />
       <Toolbar><SearchBar value={search} onChange={setSearch} placeholder="Search notifications by title, source, or message…" /></Toolbar>
-      {loading ? <Skeleton count={5} />
+      {loading ? <Skeleton kind="hearing" count={4} />
         : error ? <Notice tone="error" action="Retry" onAction={refetch}>{error}</Notice>
           : visible.length === 0 ? (
             <Empty icon="bell" title="No notifications found" note={items.length === 0 ? 'Nothing has been published for this source yet.' : 'Try a different search or source.'}

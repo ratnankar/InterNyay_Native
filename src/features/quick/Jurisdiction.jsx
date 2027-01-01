@@ -42,7 +42,7 @@ function Finder({ title, limitLabel, limits, limit, onLimit, needsStation, stati
 }
 
 function useDirectoryState({ directory, loading, error, reload }, empty, text) {
-  if (!directory) return error ? <Notice tone="error" action="Retry" onAction={reload}>{error}</Notice> : loading ? <Skeleton count={3} /> : null
+  if (!directory) return error ? <Notice tone="error" action="Retry" onAction={reload}>{error}</Notice> : loading ? <Skeleton count={4} /> : null
   return empty ? <Empty icon="pin-map" title={text} /> : null
 }
 

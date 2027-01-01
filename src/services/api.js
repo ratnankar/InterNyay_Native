@@ -145,10 +145,6 @@ async function sendForm(method, path, formData) {
   return res.json()
 }
 
-function putForm(path, formData) {
-  return dedupe(`PUT ${path} ${formKey(formData)}`, () => sendForm('PUT', path, formData), actionKey('PUT', path))
-}
-
 const blobUrl = async (path, options) => saveResponse(await fetchOk(path, options))
 
 const fileAs = async (path, fileName) => saveResponse(await fetchOk(path), fileName)
@@ -186,12 +182,6 @@ export const ecourtsImport = {
 
 const courts = {
   list:   ()     => get('/courts'),
-  add:    (body) => post('/courts', { body }),
-  remove: (id, scope = 'row') => del(`/courts/${id}`, { params: { scope } }),
-  setMahila: (id, mahilaCourt) => put(`/courts/${id}/mahila`, { body: { mahilaCourt } }),
-  setJuvenileJusticeBoard: (court, juvenileJusticeBoard) => put('/courts/jjb', { body: { court, juvenileJusticeBoard } }),
-  move:   (id, body) => put(`/courts/${id}/move`, { body }),
-  rename: (body) => put('/courts/rename', { body }),
 }
 
 const quickAccess = {
@@ -200,51 +190,22 @@ const quickAccess = {
 
 const judgesList = {
   list:   (params)   => get('/quick-access/judges-list', { params }),
-  search: (params)   => get('/quick-access/judges-list/search', { params }),
   courtNumbers: (params) => get('/quick-access/judges-list/court-numbers', { params }),
   courtNoLog:   (params) => get('/quick-access/judges-list/court-no-log', { params }),
-  addCourtNo:    (id, body)           => post(`/quick-access/judges-list/${id}/court-numbers`, { body }),
-  updateCourtNo: (id, recordId, body) => put(`/quick-access/judges-list/${id}/court-numbers/${recordId}`, { body }),
-  removeCourtNo: (id, recordId)       => del(`/quick-access/judges-list/${id}/court-numbers/${recordId}`),
-  changeJudge:   (id, body)           => post(`/quick-access/judges-list/${id}/change-judge`, { body }),
-  create: (formData) => postForm('/quick-access/judges-list', formData),
-  update: (id, formData) => putForm(`/quick-access/judges-list/${id}`, formData),
-  remove: (id)       => del(`/quick-access/judges-list/${id}`),
-}
-
-const judgeProfiles = {
-  list:   ()               => get('/quick-access/judge-profiles'),
-  create: (formData)       => postForm('/quick-access/judge-profiles', formData),
-  update: (id, formData)   => putForm(`/quick-access/judge-profiles/${id}`, formData),
-  remove: (id)             => del(`/quick-access/judge-profiles/${id}`),
 }
 
 const districtPdfs = {
   list:    (section)           => get('/quick-access/district-pdfs', { params: { section } }),
   fileUrl: (section, district) =>
     blobUrl(`/quick-access/district-pdfs/file?section=${encodeURIComponent(section)}&district=${encodeURIComponent(district)}`),
-  upload:  (section, district, file) => {
-    const body = new UploadForm()
-    body.append('section', section)
-    body.append('district', district)
-    body.append('file', file)
-    return postForm('/quick-access/district-pdfs', body)
-  },
-  remove:  (section, district) => del('/quick-access/district-pdfs', { params: { section, district } }),
 }
 
 const bailRoster = {
   list:   (params)   => get('/quick-access/bail-roster', { params }),
-  create: (formData) => postForm('/quick-access/bail-roster', formData),
-  update: (id, formData) => putForm(`/quick-access/bail-roster/${id}`, formData),
-  remove: (id)       => del(`/quick-access/bail-roster/${id}`),
 }
 
 const dutyMagistrate = {
   list:   (params)   => get('/quick-access/duty-magistrate', { params }),
-  create: (formData) => postForm('/quick-access/duty-magistrate', formData),
-  update: (id, formData) => putForm(`/quick-access/duty-magistrate/${id}`, formData),
-  remove: (id)       => del(`/quick-access/duty-magistrate/${id}`),
 }
 
 export const cases = {
@@ -397,12 +358,6 @@ const notifications = {
   dismiss: (id) => post(`/notifications/${id}/dismiss`),
 
   preview: (id) => blobUrl(`/notifications/${id}/download`),
-
-  create: (formData) => postForm('/notifications', formData),
-
-  update: (id, formData) => putForm(`/notifications/${id}`, formData),
-
-  remove: (id) => del(`/notifications/${id}`),
 }
 
 const whatsapp = {
@@ -417,17 +372,10 @@ const courtCalendar = {
   list: () => get('/court-calendar'),
 
   get: (year) => blobUrl(`/court-calendar/${year}`),
-
-  upload: (year, formData) => postForm(`/court-calendar/${year}`, formData),
-
-  remove: (year) => del(`/court-calendar/${year}`),
 }
 
 export const holidays = {
   list:   ()         => get('/holidays'),
-  create: (body)      => post('/holidays', { body }),
-  update: (id, body)  => put(`/holidays/${id}`, { body }),
-  remove: (id)        => del(`/holidays/${id}`),
 }
 
 export const noHearingDates = {
@@ -484,159 +432,29 @@ export const auth = {
 export const legalForms = {
   list: () => get('/legal-forms'),
 
-  pages:      (id)                    => get(`/legal-forms/${id}/pages`),
-  fieldSpecs: (id, redetect = false)  => get(`/legal-forms/${id}/field-specs`, { params: { redetect: redetect ? 'true' : 'false' } }),
-  saveFields: (id, specs)             => put(`/legal-forms/${id}/fields`, { body: specs }),
-  reorder:    (ids)                   => put('/legal-forms/reorder', { body: ids }),
-  pageImage:  (id, n)                 => blobUrl(`/legal-forms/${id}/pages/${n}/image?scale=1.6`),
-
   download:   (id, fileName)          => saveAs(`/legal-forms/${id}/download?plain=true`, fileName || `legal-form-${id}.pdf`),
 
   previewBlob: (id, plain = false)    => blobUrl(`/legal-forms/${id}/download${plain ? '?plain=true' : ''}`),
 
   print:      async (id)              => { await printFile(await fileAs(`/legal-forms/${id}/download?plain=true`, `form-${id}.pdf`)) },
 
-  upload: (formData) => postForm('/legal-forms/upload', formData),
-
-  update: (id, formData) => putForm(`/legal-forms/${id}`, formData),
-
   fillBlob: (id, values) => blobUrl(`/legal-forms/${id}/fill`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values || {}) }),
-
-  remove: (id) => del(`/legal-forms/${id}`),
 }
 
 const police = {
   directory: () => get('/quick-access/police/directory'),
-
-  districts: {
-    create: (body)     => post('/quick-access/police/districts', { body }),
-    update: (id, body) => put(`/quick-access/police/districts/${id}`, { body }),
-    remove: (id)       => del(`/quick-access/police/districts/${id}`),
-  },
-  subDivisions: {
-    create: (body)     => post('/quick-access/police/sub-divisions', { body }),
-    update: (id, body) => put(`/quick-access/police/sub-divisions/${id}`, { body }),
-    remove: (id)       => del(`/quick-access/police/sub-divisions/${id}`),
-  },
-  stations: {
-    create: (body)     => post('/quick-access/police/stations', { body }),
-    update: (id, body) => put(`/quick-access/police/stations/${id}`, { body }),
-    remove: (id)       => del(`/quick-access/police/stations/${id}`),
-  },
-  updateSettings: (body) => put('/quick-access/police/settings', { body }),
 }
 
 const quickLinks = {
   directory: () => get('/quick-access/links'),
-  admin: {
-    directory:     ()           => get('/admin/quick-links'),
-    createGroup:   (body)       => post('/admin/quick-links/groups', { body }),
-    updateGroup:   (id, body)   => put(`/admin/quick-links/groups/${id}`, { body }),
-    removeGroup:   (id)         => del(`/admin/quick-links/groups/${id}`),
-    reorderGroups: (ids)        => put('/admin/quick-links/groups/order', { body: { ids } }),
-    createLink:    (body)       => post('/admin/quick-links/links', { body }),
-    updateLink:    (id, body)   => put(`/admin/quick-links/links/${id}`, { body }),
-    removeLink:    (id)         => del(`/admin/quick-links/links/${id}`),
-    reorderLinks:  (groupId, ids) => put(`/admin/quick-links/groups/${groupId}/links/order`, { body: { ids } }),
-  },
 }
 
 const jurisdiction = {
   drt: {
     directory: () => get('/quick-access/jurisdiction/drt'),
-    create:    (body)     => post('/quick-access/jurisdiction/drt/tribunals', { body }),
-    update:    (id, body) => put(`/quick-access/jurisdiction/drt/tribunals/${id}`, { body }),
-    remove:    (id)       => del(`/quick-access/jurisdiction/drt/tribunals/${id}`),
   },
   consumer: {
     directory: () => get('/quick-access/jurisdiction/consumer'),
-    create:    (body)     => post('/quick-access/jurisdiction/consumer/commissions', { body }),
-    update:    (id, body) => put(`/quick-access/jurisdiction/consumer/commissions/${id}`, { body }),
-    remove:    (id)       => del(`/quick-access/jurisdiction/consumer/commissions/${id}`),
-  },
-}
-
-const admin = {
-  stats: () => get('/admin/stats'),
-
-  chat: {
-    insights:        (days) => get('/admin/chat/insights', { params: { days } }),
-    evalCases:       ()     => get('/admin/chat/eval/cases'),
-    runEval:         (ids)  => post('/admin/chat/eval', { params: ids && ids.length ? { ids: ids.join(',') } : undefined }),
-    evalStatus:      ()     => get('/admin/chat/eval/status'),
-    cancelEval:      ()     => post('/admin/chat/eval/cancel'),
-    knowledge:       ()     => get('/admin/chat/knowledge'),
-    reloadKnowledge: ()     => post('/admin/chat/knowledge/reload'),
-  },
-
-  judgesOnLeave: {
-    list:      (params)       => get('/admin/judges-on-leave', { params }),
-    create:    (body)         => post('/admin/judges-on-leave', { body }),
-    update:    (id, body)     => put(`/admin/judges-on-leave/${id}`, { body }),
-    remove:    (id)           => del(`/admin/judges-on-leave/${id}`),
-    setHidden: (id, hidden)   => put(`/admin/judges-on-leave/${id}/hidden`, { body: { hidden } }),
-    refresh:   ()             => post('/admin/judges-on-leave/refresh'),
-  },
-
-  causeListRelay: {
-    start:   (date, all = false) => post('/admin/cause-list-relay/start', { params: { date, all } }),
-    refreshDate: (date)     => post('/admin/cause-list-relay/refresh-date', { params: { date } }),
-    answer:  (id, captcha)  => post(`/admin/cause-list-relay/${id}/answer`, { body: { captcha } }),
-    next:    ()             => post('/admin/cause-list-relay/continue'),
-    skip:    (id)           => post(`/admin/cause-list-relay/${id}/skip`),
-    refresh: (id)          => post(`/admin/cause-list-relay/${id}/refresh`),
-    schedule: ()           => get('/admin/cause-list-relay/schedule'),
-    runs:    (limit = 30)  => get('/admin/cause-list-relay/runs', { params: { limit } }),
-    runAuto: (date, all = false) => post('/admin/cause-list-relay/run-auto', { params: { date, all } }),
-  },
-
-  schedulers: {
-    list:   ()          => get('/admin/schedulers'),
-    update: (key, body) => put(`/admin/schedulers/${key}`, { body }),
-    run:    (key, body) => post(`/admin/schedulers/${key}/run`, { body }),
-  },
-
-  contactMessages: {
-    list:        (status)      => get('/admin/contact-messages', { params: { status } }),
-    setStatus:   (id, status)  => put(`/admin/contact-messages/${id}/status`, { body: { status } }),
-    reply:       (id, body, channel = 'BOTH') => post(`/admin/contact-messages/${id}/replies`, { body: { body, channel } }),
-    remove:      (id)          => del(`/admin/contact-messages/${id}`),
-    attachmentBlob: (id)       => blobUrl(`/admin/contact-messages/attachments/${id}`),
-  },
-
-  plans: {
-    list:   ()         => get('/admin/plans'),
-    catalog: ()        => get('/admin/plans/catalog'),
-    update: (id, body) => put(`/admin/plans/${id}`, { body }),
-    create: (body)     => post('/admin/plans', { body }),
-    remove: (id, moveTo) => del(`/admin/plans/${id}`, { params: { moveTo } }),
-    migrate: (body)    => post('/admin/plans/migrate', { body }),
-  },
-
-  options: {
-    list:   ()         => get('/admin/options'),
-    create: (body)     => post('/admin/options', { body }),
-    update: (id, body) => put(`/admin/options/${id}`, { body }),
-    remove: (id)       => del(`/admin/options/${id}`),
-    moveTo: (id, position) => post(`/admin/options/${id}/move-to`, { params: { position } }),
-  },
-
-  feeCalculator: {
-    get:    ()     => get('/admin/fee-calculator'),
-    save:   (body) => put('/admin/fee-calculator', { body }),
-    reset:  ()     => post('/admin/fee-calculator/reset'),
-  },
-
-  loginLogs: {
-    list: (params) => get('/admin/login-logs', { params }),
-  },
-
-  users: {
-    list:   ()         => get('/admin/users'),
-    create: (body)     => post('/admin/users', { body }),
-    update: (id, body) => put(`/admin/users/${id}`, { body }),
-    resetPassword: (id) => post(`/admin/users/${id}/reset-password`),
-    remove: (id, password) => del(`/admin/users/${id}`, { body: { password } }),
   },
 }
 
@@ -792,7 +610,7 @@ const corporate = {
 }
 
 export default {
-  admin, attendance, auth, bailRoster, captcha, caseSearch, cases, causeSearch, chat, contact, corporate, courtCalendar, courtPreferences, courts,
-  districtPdfs, dutyMagistrate, feeCalculator, hearings, holidays, judgeProfiles, judgesList, jurisdiction, legalForms, mediations,
-  miscApplications, notifications, officeExpenses, police, quickAccess, quickLinks, whatsapp,
+  attendance, auth, bailRoster, captcha, caseSearch, cases, causeSearch, chat, contact, corporate, courtCalendar, courtPreferences, courts, districtPdfs,
+  dutyMagistrate, feeCalculator, hearings, holidays, judgesList, jurisdiction, legalForms, mediations, miscApplications, notifications, officeExpenses,
+  police, quickAccess, quickLinks, whatsapp,
 }

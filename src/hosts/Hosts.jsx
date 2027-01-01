@@ -9,7 +9,7 @@ import { registerConfirmHost } from '../utils/confirmDialog'
 import { formatDisplayDate, formatTimestamp } from '../utils/dateUtils'
 import { ApiError, getErrorMessage } from '../utils/errorMessages'
 import useImportantNotifications from '../hooks/useImportantNotifications'
-import { Badge, Button, Dialog, Icon, IconButton, Input, LinkText, makeStyles, Portal, radius, Row, Text, useColors } from '../ui'
+import { Button, Dialog, Icon, IconButton, Input, LinkText, makeStyles, Portal, radius, Row, Text, useColors } from '../ui'
 import FileViewer from '../ui/FileViewer'
 import DeviceHost from './DeviceHost'
 
@@ -131,24 +131,49 @@ function Preview() {
   return docPreview ? <FileViewer key={docPreview.url} viewer={docPreview} onClose={closeDocPreview} /> : null
 }
 
+const useNoticeStyles = makeStyles(c => ({
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 18, paddingRight: 8, paddingVertical: 6, backgroundColor: c.navy },
+  heading: { flex: 1 },
+  meta: { rowGap: 2 },
+  count: { flex: 1 },
+  close: { minWidth: 110 },
+}))
+
 function ImportantNotifications() {
+  const s = useNoticeStyles()
   const c = useColors()
-  const { currentUser, isAdmin, addToast, setDocPreview } = useApp()
-  const { current, remaining, dismiss } = useImportantNotifications(!!currentUser && !isAdmin)
+  const { currentUser, addToast, setDocPreview } = useApp()
+  const { current, remaining, dismiss } = useImportantNotifications(!!currentUser)
   if (!current) return null
+  const close = () => dismiss(current.id)
   const view = () => api.notifications.preview(current.id).then(url => setDocPreview({ url, title: current.title })).catch(() => addToast('Could not open the PDF.', 'error'))
   return (
-    <Dialog key={current.id} icon="bell" title={current.title} onClose={() => dismiss(current.id)}>
-      <Row wrap gap={8}>
-        <Badge label="Important notification" color={c.critical} />
-        <Badge label={current.source} />
-        {!!current.date && <Text variant="small">{formatDisplayDate(current.date)}</Text>}
-        {!!current.createdAt && <Text variant="small">Published {formatTimestamp(current.createdAt)}</Text>}
+    <Dialog
+      key={current.id}
+      persistent
+      onClose={close}
+      header={(
+        <View style={s.banner}>
+          <Icon name="bell" size={15} color={c.gold} />
+          <Text variant="smallStrong" color={c.gold} style={s.heading} accessibilityRole="header">Important notification</Text>
+          <IconButton icon="close" label="Dismiss notification" color="#fff" small onPress={close} />
+        </View>
+      )}
+      footer={(
+        <>
+          <Text variant="small" style={s.count}>{remaining > 1 ? `${remaining} important notifications waiting` : ''}</Text>
+          <Button kind="gold" title={remaining > 1 ? 'Close & next' : 'Close'} onPress={close} style={s.close} />
+        </>
+      )}
+    >
+      <Row wrap gap={10} style={s.meta}>
+        <Text variant="smallStrong" color={c.goldText}>{current.source}</Text>
+        {!!current.date && <Text variant="caption">{formatDisplayDate(current.date)}</Text>}
+        {!!current.createdAt && <Text variant="caption">Published {formatTimestamp(current.createdAt)}</Text>}
       </Row>
-      {!!current.message && <LinkText text={current.message} />}
+      <Text variant="title">{current.title}</Text>
+      {!!current.message && <LinkText text={current.message} selectable />}
       {!!current.hasPdf && <Button icon="pdf" title="View attached PDF" onPress={view} />}
-      {remaining > 1 && <Text variant="small">{remaining} important notifications waiting</Text>}
-      <Button kind="gold" title={remaining > 1 ? 'Close & next' : 'Close'} onPress={() => dismiss(current.id)} />
     </Dialog>
   )
 }

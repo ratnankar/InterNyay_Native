@@ -116,7 +116,7 @@ function Groups({ client }) {
           <Select inline label="Sort" title="Sort by" value={sort} onChange={setSort} options={SORTS} />
         </Bar>
       </Toolbar>
-      {!dataLoaded && groups.length === 0 && <Skeleton count={4} height={70} />}
+      {!dataLoaded && groups.length === 0 && <Skeleton kind="document" count={4} />}
       {dataLoaded && groups.length === 0 && <Empty icon="inbox" title={any ? 'No documents match your search' : client ? 'No client documents uploaded yet' : 'No documents uploaded yet'} note={any ? 'Try adjusting your search.' : client ? 'Open a client and upload a general-purpose document to get started.' : 'Open a case and upload documents to get started.'} action={any && q ? 'Clear search' : ''} onAction={() => setSearch('')} />}
       {visible.map(g => <Group key={g.id} g={g} client={client} open={isOpen(g.id)} onToggle={() => setOpen(o => ({ ...o, [g.id]: !isOpen(g.id) }))} />)}
       <SeeMore remaining={remaining} onPress={showMore} />

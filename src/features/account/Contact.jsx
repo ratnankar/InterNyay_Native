@@ -78,7 +78,7 @@ export default function Contact() {
         <>
           <Text variant="title">Your messages</Text>
           {!!problem && <Notice tone="error" action="Retry" onAction={load}>{problem}</Notice>}
-          {!history && <Skeleton count={2} height={76} />}
+          {!history && <Skeleton count={2} />}
           {history?.length === 0 && !problem && <Text>Messages you send will be listed here, along with any replies posted to your account.</Text>}
           {visible.map(m => {
             const replies = m.replies || []

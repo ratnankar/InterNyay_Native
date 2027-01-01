@@ -26,7 +26,7 @@ export default function AllottedCases() {
       <Chips filter options={[{ value: 'pending', label: 'Not added yet' }, { value: 'added', label: 'Added' }, { value: 'all', label: 'All' }]} value={only} onChange={setOnly} />
       <Toolbar><SearchBar value={search} onChange={setSearch} placeholder="Search CNR, CC no., accused or court" /></Toolbar>
       {!!error && <Notice tone="error" action="Try again" onAction={load}>{error}</Notice>}
-      {!loaded && <Skeleton count={3} />}
+      {!loaded && <Skeleton count={4} />}
       {loaded && shown.length === 0 && !error && <Empty icon="folder" title="Nothing here." />}
       <Columns>
         {visible.map(r => (

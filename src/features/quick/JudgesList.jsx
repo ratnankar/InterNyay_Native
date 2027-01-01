@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
-import { isHighCourt, isOwnDistrict, useCourtSelection } from '../../constants/courts'
+import { isHighCourt, isOwnDistrict, useCourtSelection, courtTitle } from '../../constants/courts'
 import useGroupedSeeMore from '../../hooks/useGroupedSeeMore'
 import usePersistedState from '../../hooks/usePersistedState'
 import useSessionState from '../../hooks/useSessionState'
@@ -40,7 +40,7 @@ function groupJudges(list) {
   return out
 }
 
-export function JudgeGroups({ judges, courtLevel, districtLevel, searching, stateKey, resetKey, renderCard, emptyLabel = 'Court not stated' }) {
+function JudgeGroups({ judges, courtLevel, districtLevel, searching, stateKey, resetKey, renderCard }) {
   const [closedList, setClosed] = useSessionState(stateKey, [])
   const closed = useMemo(() => new Set(closedList), [closedList])
   const counts = useMemo(() => {
@@ -71,7 +71,7 @@ export function JudgeGroups({ judges, courtLevel, districtLevel, searching, stat
         const hasDistrict = withDistrict(g.court, g.district)
         const districtOpen = !hasDistrict || isOpen(d)
         const heads = [
-          newCourt && <Head key="c" level="court" title={!g.court ? emptyLabel : isHighCourt(g.court) ? g.court : `${g.court} Court`} count={counts.get(c)} open={courtOpen} onPress={() => toggle(c)} />,
+          newCourt && <Head key="c" level="court" title={!g.court ? 'Court not stated' : isHighCourt(g.court) ? g.court : courtTitle(g.court)} count={counts.get(c)} open={courtOpen} onPress={() => toggle(c)} />,
           courtOpen && newDistrict && hasDistrict && <Head key="d" level="district" title={`${g.district} District`} count={counts.get(d)} open={districtOpen} onPress={() => toggle(d)} />,
           courtOpen && districtOpen && !!g.building && <Head key="p" level="place" title={g.building} count={counts.get(p)} open={isOpen(p)} onPress={() => toggle(p)} />,
         ].filter(Boolean)
@@ -104,7 +104,7 @@ export default function JudgesList({ jump }) {
       <DistrictPdf section="JUDGES_LIST" district={district} />
       <Toolbar><SearchBar value={query} onChange={setQuery} placeholder="Search by name, designation, court or jurisdiction" /></Toolbar>
       {!!(vacant > 0 || vacantOnly) && <Row><Chip label="Vacant courts" count={vacant} active={vacantOnly} onPress={() => setVacantOnly(v => !v)} /></Row>}
-      {loading ? <Skeleton count={3} height={150} /> : error ? <Notice tone="error" action="Retry" onAction={() => load()}>{error}</Notice> : visible.length === 0 ? <Empty icon="scale" title="No judges found." />
+      {loading ? <Skeleton kind="person" count={5} /> : error ? <Notice tone="error" action="Retry" onAction={() => load()}>{error}</Notice> : visible.length === 0 ? <Empty icon="scale" title="No judges found." />
         : <JudgeGroups judges={visible} courtLevel={court === 'All'} districtLevel={district === 'All'} searching={!!query.trim()} stateKey="quick_judges_closed" resetKey={`${court}|${district}|${query}|${vacantOnly}`} renderCard={j => <JudgeCard key={j.id} judge={j} />} />}
     </>
   )

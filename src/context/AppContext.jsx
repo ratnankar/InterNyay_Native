@@ -6,7 +6,7 @@ import { onSessionEnd, takeNotice } from '../platform/session'
 import { UploadForm } from '../platform/multipart'
 import { clearOfflineCache } from '../platform/offlineCache'
 import { releaseFile } from '../platform/files'
-import { AUTH_PATHS, CORPORATE_AUTH_PATHS, authTabFromPath, isAdminPath, isCorporatePath, parseNavPath } from '../routes/paths'
+import { AUTH_PATHS, CORPORATE_AUTH_PATHS, authTabFromPath, isCorporatePath, parseNavPath } from '../routes/paths'
 import { caseCreatedDate, formatDate, hearingDateProblem } from '../utils/dateUtils'
 import { indianPhoneError, emailError } from '../utils/validators'
 import { isSameClient, cleanOtherNames } from '../utils/clientMatch'
@@ -52,7 +52,7 @@ import { getErrorMessage } from '../utils/errorMessages'
 import { onLiveRefresh } from '../utils/liveRefresh'
 import { loadOptions, useOptionsVersion } from '../constants/optionsStore'
 import { downloadNameOf } from '../utils/documentUtils'
-import { getAccounts, rememberAccount, syncActiveAccount, forgetAccountByToken, activateAccount } from '../utils/accounts'
+import { getAccounts, rememberAccount, syncActiveAccount, forgetAccountByToken, activateAccount, storedToken } from '../utils/accounts'
 import { confirmDialog } from '../utils/confirmDialog'
 import { clearSessionState } from '../utils/sessionStore'
 import { clearSavedResults } from '../utils/ecourtSaved'
@@ -172,10 +172,8 @@ export function AppProvider({ children, restart }) {
   const locationRef = useRef(location)
   locationRef.current = location
 
-  const isAdminRoute = isAdminPath(location.pathname)
-
   const [loggedIn, setLoggedIn] = useState(
-    !!localStorage.getItem('internyay_token')
+    !!storedToken()
   )
 
   const [currentUser, setCurrentUser] = useState(null)
@@ -190,9 +188,6 @@ export function AppProvider({ children, restart }) {
   const [planPromptOpen, setPlanPromptOpen] = useState(false)
 
   const [courtPromptOpen, setCourtPromptOpen] = useState(false)
-
-  const isAdmin =
-    String(currentUser?.role || '').toUpperCase() === 'ADMIN'
 
   const isAssociate =
     String(currentUser?.role || '').toUpperCase() === 'ASSOCIATE'
@@ -565,7 +560,7 @@ export function AppProvider({ children, restart }) {
   }, [location.pathname])
 
   useEffect(() => {
-    if (!loggedIn || isAdmin || isAdminRoute || pendingDetail) return
+    if (!loggedIn || pendingDetail) return
     const { nav, detail } = parseNavPath(locationRef.current.pathname)
     if (nav !== 'cases' && nav !== 'clients') return
     const selected = nav === 'cases' ? selectedCase : selectedClient
@@ -573,7 +568,7 @@ export function AppProvider({ children, restart }) {
     if ((detail || null) !== want) {
       navigate('/' + nav + (want != null ? '/' + encodeURIComponent(want) : ''))
     }
-  }, [selectedCase, selectedClient, pendingDetail, loggedIn, isAdmin, isAdminRoute, navigate])
+  }, [selectedCase, selectedClient, pendingDetail, loggedIn, navigate])
 
   function openCase(c) {
     setSelectedCase(c)
@@ -651,15 +646,15 @@ export function AppProvider({ children, restart }) {
   }, [])
 
   useEffect(() => {
-    if (!loggedIn || !currentUser?.id || isAdmin) {
+    if (!loggedIn || !currentUser?.id) {
       resetCourtPreferences()
       return
     }
     loadCourtPreferences(true).catch(() => {})
-  }, [loggedIn, currentUser?.id, isAdmin])
+  }, [loggedIn, currentUser?.id])
 
   useEffect(() => {
-    if (loggedIn && currentUser?.id && !isAdmin && dataLoaded) loadCourtPreferences(true).catch(() => {})
+    if (loggedIn && currentUser?.id && dataLoaded) loadCourtPreferences(true).catch(() => {})
   }, [cases.length])
 
   const lastLocalChange = useRef(0)
@@ -870,7 +865,6 @@ export function AppProvider({ children, restart }) {
   }, [loggedIn])
 
   function wrongSignInPage(res) {
-    if (isAdminRoute || String(res.user?.role || '').toUpperCase() === 'ADMIN') return ''
     const corporate = !!res.user?.corporateAccount
     if (isCorporateRoute && !corporate) return 'This is not a corporate account. Use the Advocate / Associate sign in instead.'
     if (!isCorporateRoute && corporate) return 'This is a corporate account. Please sign in on the Corporate sign-in page.'
@@ -882,18 +876,8 @@ export function AppProvider({ children, restart }) {
 
     try {
       const res = await authApi.login(
-        { ...loginForm, accountType: isAdminRoute ? 'ADMIN' : isCorporateRoute ? 'ADVOCATE' : loginType }
+        { ...loginForm, accountType: isCorporateRoute ? 'ADVOCATE' : loginType }
       )
-
-      const role =
-        String(res.user?.role || '').toUpperCase()
-
-      if (isAdminRoute && role !== 'ADMIN') {
-        setAuthError(
-          'This account does not have administrator access'
-        )
-        return
-      }
 
       const wrongPage = wrongSignInPage(res)
       if (wrongPage) {
@@ -929,8 +913,8 @@ export function AppProvider({ children, restart }) {
     rememberAccount(res.token, res.user)
 
     setCurrentUser(res.user)
-    setPlanPromptOpen(askPlan && role !== 'ADMIN' && role !== 'ASSOCIATE')
-    setCourtPromptOpen(askPlan && role !== 'ADMIN')
+    setPlanPromptOpen(askPlan && role !== 'ASSOCIATE')
+    setCourtPromptOpen(askPlan)
     setLoggedIn(true)
     setLoginForm({ email: '', password: '' })
 
@@ -941,8 +925,6 @@ export function AppProvider({ children, restart }) {
 
   async function handleGoogleLogin(idToken) {
     setAuthError('')
-
-    if (isAdminRoute) return
 
     try {
       const res = await authApi.googleLogin({ idToken, accountType: isCorporateRoute ? 'ADVOCATE' : loginType })
@@ -1212,13 +1194,11 @@ export function AppProvider({ children, restart }) {
 
     forgetAccountByToken(localStorage.getItem('internyay_token'))
 
-    if (!isAdminRoute && !isAdmin) {
-      const remaining = getAccounts()
-      const next = remaining[remaining.length - 1]
-      if (next && activateAccount(next.id)) {
-        restart('/')
-        return
-      }
+    const remaining = getAccounts()
+    const next = remaining[remaining.length - 1]
+    if (next && activateAccount(next.id)) {
+      restart('/')
+      return
     }
 
     localStorage.removeItem(
@@ -3278,8 +3258,6 @@ export function AppProvider({ children, restart }) {
         handleSendEmailChangeOtp,
         handleConfirmEmailChange,
 
-        isAdmin,
-        isAdminRoute,
         isCorporateRoute,
         isAssociate,
 

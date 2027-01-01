@@ -29,7 +29,7 @@ function Links() {
   const { addToast } = useApp()
   const { directory, loading, error, reload } = useQuickLinks()
   const groups = directory?.groups || []
-  if (!directory) return error ? <Notice tone="error" action="Retry" onAction={reload}>{error}</Notice> : loading ? <Skeleton count={3} /> : null
+  if (!directory) return error ? <Notice tone="error" action="Retry" onAction={reload}>{error}</Notice> : loading ? <Skeleton count={4} /> : null
   if (!groups.length) return <Empty icon="clip" title="No links have been added yet." />
   return groups.map(g => (
     <View key={g.id} style={{ gap: 10 }}>
@@ -80,7 +80,7 @@ export default function QuickAccess() {
   }
   return (
     <Screen form scrollRef={scroll}>
-      <PageHeader title="Quick Access" subtitle="Delhi District Courts — rosters & duty schedules" />
+      <PageHeader title="Quick Access" subtitle="District Courts — rosters & duty schedules" />
       <Columns columns={wide ? 4 : 2}>
         {ITEMS.map(m => (
           <Card key={m.id} onPress={() => toggle(m.id)} label={`${m.label}, ${m.note}`} style={[s.tile, active === m.id && s.tileActive]}>

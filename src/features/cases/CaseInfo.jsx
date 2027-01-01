@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import { useApp } from '../../context/AppContext'
 import { PARTY_SIDES, SIDE_ACCUSED, SIDE_COMPLAINANT } from '../../constants/caseCatalog'
-import { caseCourtParts, roomLabel, useCourts } from '../../constants/courts'
+import { caseCourtParts, roomLabel, useCourts, stateOf } from '../../constants/courts'
 import useLastHearingDate from '../../hooks/useLastHearingDate'
 import { caseNatureOf } from '../../utils/caseClassification'
 import { caseClientEntries, caseClientLabels } from '../../utils/caseClients'
@@ -26,6 +26,7 @@ export function summaryRows(c) {
     { label: 'Relief Sought', value: c.reliefSought },
     { label: 'Court', value: court },
     { label: 'District', value: district },
+    { label: 'State', value: stateOf(c.court) },
     { label: 'Court No', value: c.courtNo },
     { label: 'Opposite Party', value: c.opposingParty },
     { label: 'Building', value: roomLabel(c), wide: true },
@@ -71,6 +72,7 @@ export function CaseFields({ caseItem: c, clients = [], hearing = null, showPart
     isHearing && { label: 'Status', value: c.status },
     { label: 'Case Stage', value: c.caseStage },
     { label: 'Acts & Sections', value: c.actsSections || c.firSection },
+    { label: 'State', value: stateOf(c.court) },
     { label: 'District', value: district },
     { label: 'Court', value: court },
     ...(isHearing ? [] : [{ label: 'Court No', value: c.courtNo }, { label: 'Building', value: building }, { label: 'Judge', value: judge }, vcRow]),

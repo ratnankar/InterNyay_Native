@@ -17,7 +17,7 @@ import { formatDisplayDate, isPastDate } from '../../utils/dateUtils'
 import { greetingName } from '../../utils/nameUtils'
 import { caseShareFields, miscShareFields } from '../../utils/shareText'
 import { plural } from '../../utils/text'
-import { alpha, Badge, Button, ButtonRow, Card, Divider, Empty, Icon, IconButton, InfoGrid, makeStyles, Notice, Press, readable, Row, Screen, Select, Skeleton, Text, useColors, useLayout } from '../../ui'
+import { alpha, FONT, radius, Badge, Button, ButtonRow, Card, Divider, Empty, Icon, IconButton, InfoGrid, makeStyles, Notice, Press, readable, Row, Screen, Select, Skeleton, Text, useColors, useLayout } from '../../ui'
 import CaseHearings from '../cases/CaseHearings'
 import { CaseFields } from '../cases/CaseInfo'
 import { CauseListButton, HearingLink, Tag } from '../cases/HearingBits'
@@ -31,6 +31,10 @@ const LISTED_TINT = '#1565C0'
 const useStyles = makeStyles(c => ({
   hello: { gap: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headDate: { fontFamily: FONT.headingLight, fontVariant: ['lining-nums'], fontSize: 14 },
+  newsTitle: { flex: 1, fontSize: 14.5 },
+  newsBar: { alignItems: 'stretch' },
+  more: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.goldTint },
   court: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 2 },
   courtIcon: { width: 23, height: 23, borderRadius: 12, backgroundColor: '#0a1628', alignItems: 'center', justifyContent: 'center' },
   courtLine: { flex: 1, height: 1, backgroundColor: c.line },
@@ -245,12 +249,12 @@ function Hearings() {
   return (
     <Card style={{ padding: 11, gap: 10 }}>
       <View style={s.head}>
-        <Text variant="heading" style={{ flex: 1 }}>Hearings <Text variant="value" color={colors.muted}>— {word || calendarDate.toLocaleDateString('en-IN', { weekday: 'long' })}, {calendarDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text></Text>
+        <Text variant="heading" style={{ flex: 1 }}>Hearings <Text variant="value" color={colors.muted} style={s.headDate}>— {word || calendarDate.toLocaleDateString('en-IN', { weekday: 'long' })}, {calendarDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text></Text>
         <Badge label={plural(rows.length, 'hearing')} nature />
       </View>
       {rows.length === 0 && (dataLoaded
         ? <Empty icon="scale" title={`No hearings scheduled for ${word.toLowerCase() || 'this date'}`} />
-        : <Skeleton count={3} height={120} />)}
+        : <Skeleton kind="hearing" count={3} />)}
       {rows.map((row, i) => (
         <Fragment key={row.key}>
           {headings && (i === 0 || rows[i - 1].court !== row.court) && (
@@ -271,16 +275,23 @@ function Hearings() {
 }
 
 function RecentNotifications() {
+  const s = useStyles()
+  const c = useColors()
   const { source, setSource, items, loading, error, refetch } = useNotifications()
   const [selected, setSelected] = useState(null)
   return (
     <Card>
-      <Row><Text variant="heading" style={{ flex: 1 }}>Notifications & Circulations</Text><Badge label={`${items.length} update${items.length !== 1 ? 's' : ''}`} /></Row>
-      <Select title="Source" compact value={source} onChange={setSource} options={NOTIFICATION_SOURCES} />
-      {loading ? <Skeleton count={3} height={76} /> : error ? <Notice tone="error" action="Retry" onAction={refetch}>{error}</Notice>
+      <Row><Text variant="heading" style={s.newsTitle}>Notifications & Circulations</Text><Badge label={`${items.length} update${items.length !== 1 ? 's' : ''}`} /></Row>
+      <Row gap={8} style={s.newsBar}>
+        <View style={{ flex: 1 }}><Select title="Source" compact value={source} onChange={setSource} options={NOTIFICATION_SOURCES} /></View>
+        <Press style={s.more} label="See more" onPress={() => router.navigate('/notifications')}>
+          <Text variant="value">See more</Text>
+          <Icon name="arrow-right" size={15} color={c.text} />
+        </Press>
+      </Row>
+      {loading ? <Skeleton kind="line" count={3} /> : error ? <Notice tone="error" action="Retry" onAction={refetch}>{error}</Notice>
         : items.length === 0 ? <Empty icon="bell" title="No notifications for this filter" />
-          : items.slice(0, 5).map(n => <NotificationRow key={n.id} item={n} onPress={() => setSelected(n)} />)}
-      <Button small title="See more" iconRight="arrow-right" onPress={() => router.navigate('/notifications')} />
+          : <View>{items.slice(0, 5).map(n => <NotificationRow key={n.id} item={n} onPress={() => setSelected(n)} />)}</View>}
       {selected && <NotificationSheet item={selected} onClose={() => setSelected(null)} />}
     </Card>
   )

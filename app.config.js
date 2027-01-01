@@ -57,5 +57,6 @@ module.exports = {
       ...(iosUrlScheme ? [['@react-native-google-signin/google-signin', { iosUrlScheme }]] : []),
     ],
     experiments: { reactCompiler: false },
+    extra: { eas: { projectId: 'ad107b21-bfb3-43c1-af2c-57aadce9cff7' } },
   },
 }

@@ -30,7 +30,7 @@ export default function LegalForms() {
       <PageHeader title="Legal Forms" subtitle={loading ? 'Official court forms' : `${forms.length} official court forms — open, download or auto-fill from your cases`} />
       {!!error && <Notice tone="error" action={forms.length ? '' : 'Try again'} onAction={load}>{error}</Notice>}
       {forms.length > 0 && <Toolbar><SearchBar value={search} onChange={setSearch} placeholder="Search forms by name or description" /></Toolbar>}
-      {loading && <Skeleton count={4} height={130} />}
+      {loading && <Skeleton kind="form" count={4} />}
       {!loading && !error && shown.length === 0 && <Empty icon="file" title={forms.length ? 'No forms match your search.' : 'No legal forms are available yet.'} />}
       <Columns>
         {shown.map(f => (

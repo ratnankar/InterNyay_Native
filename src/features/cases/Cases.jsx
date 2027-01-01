@@ -3,7 +3,7 @@ import { FlatList, RefreshControl, View } from 'react-native'
 import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CASE_NATURES, reliefOptions } from '../../constants/caseCatalog'
-import { caseCourtParts, useCourts } from '../../constants/courts'
+import { caseCourtParts, useCourts, courtOptionsByState } from '../../constants/courts'
 import { DISPOSAL_GROUP_COLORS, DISPOSAL_GROUPS, isClosedCase, STATUS_COLORS } from '../../constants/data'
 import { useApp } from '../../context/AppContext'
 import usePersistedState from '../../hooks/usePersistedState'
@@ -113,7 +113,7 @@ function FilterSheet({ f, onClose }) {
   const pick = (all, list) => [{ value: 'All', label: all }, ...list]
   return (
     <Sheet title="Filter cases" onClose={onClose} footer={<><Button fill title="Clear filters" disabled={!f.chips.length} onPress={f.clear} /><Button fill kind="gold" title="Show cases" onPress={onClose} /></>}>
-      <Select label="Court" value={f.court} onChange={f.setCourt} options={pick('All Courts', courts)} />
+      <Select label="Court" value={f.court} onChange={f.setCourt} options={pick('All Courts', courtOptionsByState(courts))} />
       <Select label="Case Nature" value={f.nature} onChange={f.changeNature} options={pick('All Case Natures', natures.length ? natures : CASE_NATURES)} />
       <Select label="Relief Sought" value={f.relief} onChange={f.setRelief} options={pick('All Reliefs Sought', f.nature !== 'All' ? reliefOptions(f.nature) : f.inUse(c => c.reliefSought))} />
       <Select label="Case Type" value={f.type} onChange={f.setType} options={pick('All Case Types', f.inUse(c => c.caseType))} />
@@ -215,7 +215,7 @@ export default function Cases() {
       <FlatList key={n} ref={top.ref} onScroll={top.onScroll} scrollEventThrottle={64} data={shown} numColumns={n} columnWrapperStyle={n > 1 ? { gap: 10 } : undefined} keyExtractor={x => String(x.id)} renderItem={render} ListHeaderComponent={header}
         contentContainerStyle={[s.list, { paddingBottom: insets.bottom + NAV_CLEARANCE }]} keyboardShouldPersistTaps="handled" initialNumToRender={6} windowSize={9} removeClippedSubviews
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pull} tintColor={c.gold} colors={[c.gold]} />}
-        ListEmptyComponent={!dataLoaded ? <Skeleton count={4} height={150} /> : cases.length === 0
+        ListEmptyComponent={!dataLoaded ? <Skeleton kind="case" count={3} /> : cases.length === 0
           ? <Empty title="No cases yet" note="Add your first case to start tracking hearings and documents." action="Add Case" onAction={() => openAddCase()} />
           : <Empty title="No cases found" note={`${filterStatus !== 'All' ? `Showing ${outcome || filterStatus} cases only. ` : ''}Nothing matches your current search or filters.`}
             action={search ? 'Clear search' : f.chips.length ? 'Clear filters' : 'Show all cases'} onAction={() => (search ? setSearch('') : f.chips.length ? f.clear() : chooseStatus('All'))} />} />

@@ -1,6 +1,6 @@
 const INDIAN_PHONE_PATTERN = /^(\+91[\s-]?|0)?[6-9]\d{9}$/
 
-export function isValidIndianPhone(value) {
+function isValidIndianPhone(value) {
   if (!value) return true
   const compact = String(value).replace(/[\s-]/g, '')
   return INDIAN_PHONE_PATTERN.test(compact)

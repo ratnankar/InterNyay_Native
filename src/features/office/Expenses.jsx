@@ -154,7 +154,7 @@ export function ExpensesBody({ header }) {
         {!isAssociate && <Select inline label="Submitted By" value={who} onChange={setWho} options={[{ value: 'all', label: 'All' }, { value: 'me', label: 'Office' }, ...(associates || []).map(a => ({ value: String(a.id), label: a.name }))]} />}
         <Chips options={STATUSES} value={status} onChange={setStatus} />
       </PeriodFilter>
-      {loading ? <Skeleton count={3} height={120} /> : error ? <Notice tone="error" action="Try again" onAction={() => load()}>{error}</Notice> : rows.length === 0 && (
+      {loading ? <Skeleton kind="hearing" count={3} /> : error ? <Notice tone="error" action="Try again" onAction={() => load()}>{error}</Notice> : rows.length === 0 && (
         <Empty icon="receipt" title={items.length === 0 ? 'No expenses yet' : 'No expenses match this filter'} note={items.length > 0 ? 'Try a different submitter, period or status.' : isAssociate ? 'Spent something on the office’s behalf? Add it so the advocate can pay you back.' : 'Expenses your associates (or you) submit will show up here.'} />
       )}
       <Columns>

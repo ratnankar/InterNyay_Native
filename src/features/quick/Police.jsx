@@ -40,8 +40,8 @@ export default function Police() {
   const results = useMemo(() => searchStations(index, query, district), [index, query, district])
   useEffect(() => { if (directory && district !== 'all' && !options.some(o => o.id === district)) setDistrict('all') }, [directory, options, district])
   const { visible, remaining, showMore } = useSeeMore(results, `${query}|${district}`, 30)
-  if (!directory) return error ? <Notice tone="error" action="Retry" onAction={reload}>{error}</Notice> : loading ? <Skeleton count={4} height={66} /> : <Empty icon="shield" title="No police directory available." />
-  if (index.length === 0) return <Empty icon="shield" title="The police directory is empty." note="An administrator can add police stations from Admin → Police Directory." />
+  if (!directory) return error ? <Notice tone="error" action="Retry" onAction={reload}>{error}</Notice> : loading ? <Skeleton count={6} /> : <Empty icon="shield" title="No police directory available." />
+  if (index.length === 0) return <Empty icon="shield" title="The police directory is empty." note="Police stations will appear here once they are added." />
   const hq = directory.cawHeadquarter
   return (
     <>

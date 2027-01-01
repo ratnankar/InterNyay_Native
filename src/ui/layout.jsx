@@ -40,8 +40,18 @@ const useStyles = makeStyles(c => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 7, columnGap: 12 },
   badge: { borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6 },
   empty: { alignItems: 'center', gap: 6, paddingVertical: 28, paddingHorizontal: 24 },
-  emptyIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: c.goldTint, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  skeleton: { backgroundColor: c.surface2, borderRadius: radius.lg },
+  emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  bones: { gap: 12 },
+  bone: { backgroundColor: c.line },
+  boneBody: { gap: 9 },
+  boneTitle: { gap: 7, paddingLeft: 9, borderLeftWidth: 3, borderLeftColor: c.line },
+  boneRule: { height: 1, backgroundColor: c.line },
+  boneFacts: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
+  boneFact: { width: '50%', gap: 5 },
+  boneStrip: { opacity: 0.6 },
+  bonePerson: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  boneText: { flex: 1, gap: 7 },
+  boneLine: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.line },
   notice: { flexDirection: 'row', gap: 8, borderRadius: radius.md, padding: 10, alignItems: 'flex-start' },
   divider: { height: 1, backgroundColor: c.lineSoft },
   gridRow: { flexDirection: 'row', gap: 10 },
@@ -228,22 +238,68 @@ export function Empty({ icon = 'folder', title, note, action, onAction }) {
   const c = useColors()
   return (
     <View style={s.empty}>
-      <View style={s.emptyIcon}><Icon name={icon} size={24} color={c.goldText} /></View>
-      <Text variant="heading" center>{title}</Text>
-      {!!note && <Text center color={c.muted}>{note}</Text>}
+      <View style={s.emptyIcon}><Icon name={icon} size={30} color={c.natureText} tone={c.gold} /></View>
+      <Text variant={note ? 'heading' : 'small'} center>{title}</Text>
+      {!!note && <Text variant="small" center>{note}</Text>}
       {!!action && <Button title={action} kind="gold" onPress={onAction} style={{ marginTop: 6 }} />}
     </View>
   )
 }
 
-export function Skeleton({ height = 92, count = 1 }) {
+function Bone({ width = '60%', height = 10, round = 5, style }) {
   const s = useStyles()
-  const o = useSharedValue(0.5)
+  return <View style={[s.bone, { width, height, borderRadius: round }, style]} />
+}
+
+function Lines({ widths }) {
+  return widths.map((width, i) => <Bone key={i} width={width} height={i ? 9 : 13} />)
+}
+
+function CaseShape({ facts }) {
+  const s = useStyles()
+  return (
+    <>
+      <Bone width={72} height={22} round={11} />
+      <View style={s.boneTitle}><Lines widths={['62%', '44%']} /></View>
+      <View style={s.boneRule} />
+      <View style={s.boneFacts}>{Array.from({ length: facts }, (_, i) => <View key={i} style={s.boneFact}><Bone width="42%" height={8} /><Bone width={i % 2 ? '60%' : '78%'} /></View>)}</View>
+      <Bone width="100%" height={40} round={10} style={s.boneStrip} />
+    </>
+  )
+}
+
+function PersonShape({ lines }) {
+  const s = useStyles()
+  return (
+    <>
+      <View style={s.bonePerson}><Bone width={40} height={40} round={20} /><View style={s.boneText}><Lines widths={['58%', '40%']} /></View></View>
+      {lines.map((width, i) => <Bone key={i} width={width} />)}
+    </>
+  )
+}
+
+const SHAPES = {
+  case: () => <CaseShape facts={11} />,
+  application: () => <CaseShape facts={6} />,
+  client: () => <PersonShape lines={['55%', '35%', '80%', '60%']} />,
+  person: () => <PersonShape lines={[]} />,
+  hearing: () => <><Lines widths={['66%']} /><Row gap={6}><Bone width={64} height={22} round={11} /><Bone width={110} height={22} round={11} /></Row><Bone width="45%" /><Bone width="35%" /></>,
+  form: () => <><Lines widths={['50%', '70%']} /><Row gap={8}><Bone width="31%" height={34} round={9} /><Bone width="31%" height={34} round={9} /><Bone width="31%" height={34} round={9} /></Row></>,
+  plan: () => <><Lines widths={['30%', '50%']} /><Bone width="40%" height={22} /><Lines widths={['70%', '60%', '65%']} /><Bone width="100%" height={38} round={10} /></>,
+  document: () => <><Lines widths={['62%', '48%']} /><Bone width={150} height={20} round={10} /><Bone width={84} height={30} round={9} /></>,
+  calendar: () => <><Lines widths={['45%']} />{[0, 1, 2, 3, 4, 5].map(week => <Row key={week} style={{ justifyContent: 'space-between', paddingVertical: 8 }}>{[0, 1, 2, 3, 4, 5, 6].map(day => <Bone key={day} width={18} />)}</Row>)}</>,
+  row: () => <Lines widths={['60%', '40%']} />,
+  line: () => <Lines widths={['32%', '85%', '45%']} />,
+}
+
+export function Skeleton({ kind = 'row', count = 1 }) {
+  const s = useStyles()
+  const o = useSharedValue(0.55)
   useEffect(() => { o.value = withRepeat(withTiming(1, { duration: 750, easing: Easing.inOut(Easing.quad) }), -1, true) }, [o])
   const pulse = useAnimatedStyle(() => ({ opacity: o.value }))
   return (
-    <View style={{ gap: 12 }} accessibilityLabel="Loading">
-      {Array.from({ length: count }, (_, i) => <Animated.View key={i} style={[s.skeleton, { height }, pulse]} />)}
+    <View style={s.bones} accessibilityLabel="Loading">
+      {Array.from({ length: count }, (_, i) => <View key={i} style={kind === 'line' ? s.boneLine : s.card}><Animated.View style={[s.boneBody, pulse]}>{SHAPES[kind]()}</Animated.View></View>)}
     </View>
   )
 }
@@ -351,14 +407,14 @@ export function Stats({ children }) {
   )
 }
 
-export function Stat({ label, value, tone, onPress }) {
+export function Stat({ label, value, tone }) {
   const c = useColors()
   const width = useContext(StatWidth)
   const tight = width > 0 && width < 150
   const pad = tight ? 11 : 13
   const size = width ? Math.max(13, Math.min(19, (width - pad * 2 - 2) / (String(value).length * 0.58))) : 19
   return (
-    <Card onPress={onPress} style={[{ flexGrow: 1, gap: 2, padding: pad }, !width && { flex: 1, minWidth: 140 }]} label={`${label}, ${value}`}>
+    <Card style={[{ flexGrow: 1, gap: 2, padding: pad }, !width && { flex: 1, minWidth: 140 }]} label={`${label}, ${value}`}>
       <Text variant="caption" numberOfLines={tight ? 2 : undefined}>{label}</Text>
       <Text variant="title" color={tone || c.text} numberOfLines={1} style={{ fontFamily: FONT.headingBold, fontSize: size }}>{value}</Text>
     </Card>

@@ -9,10 +9,10 @@ const FADE = 34
 const EDGE = { position: 'absolute', top: 0, bottom: 0, width: FADE }
 const ACROSS = { start: { x: 0, y: 0 }, end: { x: 1, y: 0 } }
 
-export default forwardRef(function Strip({ children, style, contentContainerStyle, over }, ref) {
+export default forwardRef(function Strip({ children, style, contentContainerStyle }, ref) {
   const c = useColors()
   const backdrop = useContext(Backdrop)
-  const tint = over || backdrop || c.bg
+  const tint = backdrop || c.bg
   const size = useRef({ x: 0, width: 0, content: 0 })
   const [edge, setEdge] = useState({ start: false, end: false })
   function measure(change) {

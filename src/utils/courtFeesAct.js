@@ -13,24 +13,7 @@ export const COURT_TYPES = [
   { value: 'appeal',   label: 'Appeal',              icon: 'bank',    desc: 'From decree or other orders'           },
 ]
 
-export const FEE_KINDS = [
-  { value: 'adv',   label: 'Ad valorem (scale of the chosen State)' },
-  { value: 'half',  label: 'Half of the ad valorem fee' },
-  { value: 'fixed', label: 'Fixed amount' },
-  { value: 'scale', label: 'Own fee scale' },
-]
-
-export const SCALE_NAMES = {
-  adValorem:        'Ad valorem – Central Act (Sch. I, Art. 1)',
-  adValoremDelhi:   'Ad valorem – Delhi & Chandigarh',
-  adValoremHaryana: 'Ad valorem – Haryana',
-  adValoremUP:      'Ad valorem – Uttar Pradesh & Uttarakhand',
-  consumer:   'Consumer complaint (Rule 7, CP (CDRC) Rules, 2020)',
-  probate:    'Probate / letters of administration (Sch. I, Art. 11)',
-  succession: 'Succession certificate (Sch. I, Art. 12)',
-}
-
-export const DEFAULT_CONFIG = {
+const DEFAULT_CONFIG = {
   caseTypes: [
     { caseType:"civil", label:"Civil suit (plaint)", kind:"adv", ref:"Sch. I,  Art. 1; s. 7", valueLabel:"Value of the suit as stated in the plaint (₹)" },
     { caseType:"appeal", label:"Appeal from a decree", kind:"adv", ref:"Sch. I,  Art. 1", valueLabel:"Value of the subject matter of the appeal (₹)" },

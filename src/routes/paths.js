@@ -7,14 +7,11 @@ const NAV_SLUGS = { quickaccess: 'quick-access', judgeleave: 'judges-on-leave', 
 const SLUG_TO_NAV = Object.fromEntries(Object.entries(NAV_SLUGS).map(([id, slug]) => [slug, id]))
 
 const HOME_PATH = '/dashboard'
-const ADMIN_PATH = '/admin'
 
 export const AUTH_PATHS = { login: '/login', register: '/register', forgot: '/forgot-password' }
 export const CORPORATE_AUTH_PATHS = { login: '/corporate-login', register: '/corporate-register', forgot: '/corporate-forgot-password' }
 
 const clean = pathname => String(pathname || '/').replace(/\/+$/, '').toLowerCase() || '/'
-
-export const isAdminPath = pathname => /^\/admin(\/|$)/.test(clean(pathname))
 
 export const isCorporatePath = pathname => Object.values(CORPORATE_AUTH_PATHS).includes(clean(pathname))
 
@@ -26,8 +23,7 @@ export function authTabFromPath(pathname) {
 }
 
 export function parseNavPath(pathname) {
-  const [seg = '', second = ''] = clean(pathname).replace(/^\/+/, '').split('/')
-  if (seg === 'admin') return { nav: second === 'profile' ? 'profile' : 'admin', detail: null }
+  const [seg = ''] = clean(pathname).replace(/^\/+/, '').split('/')
   const nav = SLUG_TO_NAV[seg] || (NAV_IDS.includes(seg) && !NAV_SLUGS[seg] ? seg : '')
   let detail = null
   const rawId = String(pathname || '').replace(/^\/+|\/+$/g, '').split('/')[1]
@@ -37,14 +33,6 @@ export function parseNavPath(pathname) {
   return { nav, detail }
 }
 
-let lastAdminTab = 'overview'
-export function rememberAdminTab(tabId) { lastAdminTab = tabId || 'overview' }
-
 export function navToPath(id) {
-  if (id === 'admin') return adminTabPath(lastAdminTab)
   return NAV_IDS.includes(id) ? `/${NAV_SLUGS[id] || id}` : HOME_PATH
-}
-
-export function adminTabPath(tabId) {
-  return !tabId || tabId === 'overview' ? ADMIN_PATH : `${ADMIN_PATH}/${encodeURIComponent(tabId)}`
 }

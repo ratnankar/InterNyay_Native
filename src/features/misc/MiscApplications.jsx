@@ -86,7 +86,7 @@ function RecordList({ name, wanted, header }) {
           </View>
         )}
         ListFooterComponent={list.loading && list.items.length > 0 ? <ActivityIndicator color={c.gold} style={{ padding: 18 }} /> : null}
-        ListEmptyComponent={list.loading ? <Skeleton count={3} height={190} /> : <Empty icon="folders" title={filtered ? `No ${v.noun} match your search.` : `No ${v.noun} yet.`} action={filtered ? 'Clear search and filters' : v.add} onAction={() => { if (!filtered) setAdding(true); else { setSearch(''); setStatus(''); setOutcome('') } }} />} />
+        ListEmptyComponent={list.loading ? <Skeleton kind="application" count={3} /> : <Empty icon="folders" title={filtered ? `No ${v.noun} match your search.` : `No ${v.noun} yet.`} action={filtered ? 'Clear search and filters' : v.add} onAction={() => { if (!filtered) setAdding(true); else { setSearch(''); setStatus(''); setOutcome('') } }} />} />
       {top.button}
       {adding && (apps ? <AddApplication onClose={() => setAdding(false)} onCreated={created} /> : <AddMediation onClose={() => setAdding(false)} onCreated={created} />)}
       {updating && <MiscNextHearingSheet app={updating} onChange={change} onClose={() => setUpdating(null)} />}

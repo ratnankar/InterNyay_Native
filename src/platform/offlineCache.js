@@ -3,7 +3,7 @@ import { storageKeys } from './storage'
 
 const PREFIX = 'offline:'
 const MAX_CHARS = 6_000_000
-const SKIP = /^\/(in-flight|captcha|chat|admin|public|notifications\/(stamp|important)|cause-list|case-search|cases\/cnr)/
+const SKIP = /^\/(in-flight|captcha|chat|public|notifications\/(stamp|important)|cause-list|case-search|cases\/cnr)/
 const fresh = new Set()
 const listeners = new Set()
 let status = { offline: false, savedAt: 0 }

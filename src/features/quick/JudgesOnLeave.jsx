@@ -166,10 +166,10 @@ export default function JudgesOnLeave() {
   const open = (judge, status) => setDetail({ judge, status })
   return (
     <Screen form onRefresh={load}>
-      <PageHeader title="Judges on Leave" subtitle="Current, upcoming & past judicial leave — Delhi District Courts" />
+      <PageHeader title="Judges on Leave" subtitle="Current, upcoming & past judicial leave — District Courts" />
       <Toolbar><SearchBar value={query} onChange={setQuery} placeholder="Search by judge name, court, district or reason" /></Toolbar>
       <CourtFilter {...place} right={<Chip label={view === 'archive' ? 'Back to calendar' : `Leave archive${data ? ` (${all.length})` : ''}`} icon={view === 'archive' ? 'arrow-left' : undefined} onPress={() => setView(view === 'archive' ? 'current' : 'archive')} />} />
-      {error ? <Notice tone="error" action="Retry" onAction={load}>{error}</Notice> : !data ? <Skeleton count={3} height={120} /> : (
+      {error ? <Notice tone="error" action="Retry" onAction={load}>{error}</Notice> : !data ? <><Skeleton kind="calendar" /><Skeleton kind="person" count={3} /></> : (
         <>
           {court === 'Rouse Avenue' && <Text variant="small">Rouse Avenue publishes no leave list of its own. These are the judges on the Central and New Delhi lists who also sit at Rouse Avenue, matched against the Rouse Avenue Judges List.</Text>}
           {view === 'current' ? <LeaveCalendar leaves={all} holidays={holidays} upcoming={all.filter(x => x.status === 'upcoming')} searching={!!query.trim()} resetKey={`${court}|${district}|${query}`} onOpen={open} /> : (

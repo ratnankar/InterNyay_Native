@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { PDF_SECTIONS } from '../../constants/pdfSections'
-import { hasNamedDistricts, useCourts } from '../../constants/courts'
+import { hasNamedDistricts, useCourts, courtsInState, firstCourtIn, stateOf } from '../../constants/courts'
 import { useApp } from '../../context/AppContext'
 import api from '../../services/api'
 import { formatDay } from '../../utils/dateUtils'
@@ -16,12 +16,16 @@ const useStyles = makeStyles(c => ({
 }))
 
 export function CourtFilter({ court, setCourt, district, setDistrict, withAll, right }) {
-  const { courtNames, hierarchy } = useCourts()
+  const { courtNames, hierarchy, states } = useCourts()
   const named = court !== 'All' && hasNamedDistricts(court) && hierarchy[court].length > 1
-  const courts = withAll ? [{ value: 'All', label: 'All' }, ...courtNames] : courtNames
+  const state = court === 'All' ? '' : stateOf(court)
+  const inState = courtsInState(courtNames, state)
+  const courts = withAll ? [{ value: 'All', label: 'All' }, ...inState] : inState
+  const pickCourt = v => { setCourt(v); setDistrict(v === 'All' ? 'All' : hierarchy[v][0]) }
   return (
     <View style={{ gap: 7 }}>
-      <Chips filter options={courts} value={court} onChange={v => { setCourt(v); setDistrict(v === 'All' ? 'All' : hierarchy[v][0]) }} />
+      {states.length > 1 && <Chips filter options={states} value={state} onChange={s => { const first = firstCourtIn(s); if (first) pickCourt(first) }} />}
+      <Chips filter options={courts} value={court} onChange={pickCourt} />
       {(named || right) && (
         <Row gap={6} style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <View style={{ flex: 1 }}>{named && <Chips options={hierarchy[court]} value={district} onChange={setDistrict} />}</View>

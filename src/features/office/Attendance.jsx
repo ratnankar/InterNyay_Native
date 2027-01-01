@@ -178,7 +178,7 @@ function AdvocateView() {
         <View style={{ minWidth: 200 }}><MonthNav month={month} onChange={changeMonth} /></View>
         <Button icon="download" title="Export CSV" disabled={team.length === 0 || loading} onPress={exportCsv} />
       </PageHeader>
-      {associates === null ? <Skeleton count={3} /> : team.length === 0 ? <Empty icon="user" title="No associates yet" note={problem || 'Share your advocate code from Profile. Associates who register with it will appear here.'} /> : (
+      {associates === null ? <Skeleton kind="person" count={3} /> : team.length === 0 ? <Empty icon="user" title="No associates yet" note={problem || 'Share your advocate code from Profile. Associates who register with it will appear here.'} /> : (
         <>
           <Summary summary={summary} />
           <View onLayout={e => { markAt.current = e.nativeEvent.layout.y }}>
@@ -269,7 +269,7 @@ function AssociateView() {
     <Screen onRefresh={() => load(true)}>
       <PageHeader title="Attendance" subtitle="Your attendance as marked by the advocate." />
       <MonthNav month={month} onChange={setMonth} />
-      {loading && !records.length ? <Skeleton count={2} height={130} /> : error ? <Notice tone="error" action="Try again" onAction={() => load()}>{error}</Notice> : (
+      {loading && !records.length ? <Skeleton kind="person" count={2} /> : error ? <Notice tone="error" action="Try again" onAction={() => load()}>{error}</Notice> : (
         <>
           {month === monthKeyOf(new Date()) && (
             <Card accent={tint(now?.status, c) || c.line}>

@@ -33,6 +33,7 @@ export const FONT = {
   medium: 'SourceSans3_500Medium',
   semi: 'SourceSans3_600SemiBold',
   bold: 'SourceSans3_700Bold',
+  headingLight: 'PlayfairDisplay_400Regular',
   heading: 'PlayfairDisplay_600SemiBold',
   headingBold: 'PlayfairDisplay_700Bold',
 }

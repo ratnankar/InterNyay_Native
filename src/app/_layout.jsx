@@ -8,6 +8,7 @@ import { useFonts } from 'expo-font'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { PlayfairDisplay_400Regular } from '@expo-google-fonts/playfair-display/400Regular'
 import { PlayfairDisplay_600SemiBold } from '@expo-google-fonts/playfair-display/600SemiBold'
 import { PlayfairDisplay_700Bold } from '@expo-google-fonts/playfair-display/700Bold'
 import { SourceSans3_400Regular } from '@expo-google-fonts/source-sans-3/400Regular'
@@ -42,7 +43,7 @@ function Navigation() {
 }
 
 export default function RootLayout() {
-  const [fonts, fontError] = useFonts({ PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold, SourceSans3_400Regular, SourceSans3_500Medium, SourceSans3_600SemiBold, SourceSans3_700Bold })
+  const [fonts, fontError] = useFonts({ PlayfairDisplay_400Regular, PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold, SourceSans3_400Regular, SourceSans3_500Medium, SourceSans3_600SemiBold, SourceSans3_700Bold })
   const [options, setOptions] = useState(false)
   const [run, setRun] = useState(0)
   const ready = (fonts || fontError) && options

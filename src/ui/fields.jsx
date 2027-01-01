@@ -53,7 +53,6 @@ const useStyles = makeStyles(c => ({
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 },
   check: { width: 18, height: 18, borderRadius: 5, borderWidth: 1.4, borderColor: c.input, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface },
   checkOn: { backgroundColor: c.gold, borderColor: c.gold },
-  round: { borderRadius: 12 },
   pins: { flexDirection: 'row', gap: 12, alignItems: 'center', alignSelf: 'center' },
   pin: { width: 44, height: 50, borderRadius: 12, borderWidth: 1.2, borderColor: c.input, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
   pinOn: { borderColor: c.gold },
@@ -177,7 +176,7 @@ function OptionList({ title, options, value, onPick, onClose, searchable, multip
   )
 }
 
-export function Select({ label, required, hint, error, side, value, onChange, options, placeholder = 'Select', title, disabled, searchable, allowCustom, icon, compact, clearable, inline }) {
+export function Select({ label, required, hint, side, value, onChange, options, placeholder = 'Select', title, disabled, searchable, allowCustom, icon, compact, clearable, inline }) {
   const s = useStyles()
   const c = useColors()
   const { narrow } = useLayout()
@@ -188,7 +187,7 @@ export function Select({ label, required, hint, error, side, value, onChange, op
   const canClear = clearable && !!text && !disabled
   const body = (
     <>
-      <View style={[s.box, (compact || inline) && s.boxCompact, inline && s.inlineBox, !!error && s.boxError, disabled && s.boxOff]}>
+      <View style={[s.box, (compact || inline) && s.boxCompact, inline && s.inlineBox, disabled && s.boxOff]}>
         <Press onPress={() => setOpen(true)} disabled={disabled} scale={0.985} label={`${label || title || placeholder}${text ? `, ${text}` : ''}`} style={[s.opener, (compact || inline) && s.openerCompact]}>
           {!!(chosen?.icon || icon) && !(inline && narrow) && <Icon name={chosen?.icon || icon} size={15} color={c.muted} />}
           <Text style={[s.value, (compact || inline) && s.valueCompact, !text && s.placeholder]} numberOfLines={1}>{text || placeholder}</Text>
@@ -203,7 +202,7 @@ export function Select({ label, required, hint, error, side, value, onChange, op
     </>
   )
   if (inline) return <View style={s.inline}><Text variant="smallStrong" color={c.text} style={{ fontSize: 12 }}>{label}:</Text>{body}</View>
-  return <Field label={label} required={required} hint={hint} error={error} side={side}>{body}</Field>
+  return <Field label={label} required={required} hint={hint} side={side}>{body}</Field>
 }
 
 export function MultiSelect({ label, value, onChange, options, placeholder = 'Select', summary }) {
@@ -317,12 +316,12 @@ export function Toggle({ label, note, checked, onChange, disabled }) {
   )
 }
 
-export function Check({ label, checked, onChange, round, children }) {
+export function Check({ label, checked, onChange, children }) {
   const s = useStyles()
   return (
     <Pressable style={s.toggle} hitSlop={4} onPress={() => { haptic('snap'); onChange(!checked) }}
-      accessibilityRole={round ? 'radio' : 'checkbox'} accessibilityState={{ checked: !!checked }} accessibilityLabel={label}>
-      <View style={[s.check, round && s.round, checked && s.checkOn]}>{checked && <Icon name="check" size={13} color="#0a1628" />}</View>
+      accessibilityRole="checkbox" accessibilityState={{ checked: !!checked }} accessibilityLabel={label}>
+      <View style={[s.check, checked && s.checkOn]}>{checked && <Icon name="check" size={13} color="#0a1628" />}</View>
       {children || (!!label && <Text style={{ flex: 1 }}>{label}</Text>)}
     </Pressable>
   )

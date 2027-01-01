@@ -7,14 +7,15 @@ import api from '../../services/api'
 import { formatDate } from '../../utils/dateUtils'
 import { dropResult, savedList, savedResult, saveList, saveResult } from '../../utils/ecourtSaved'
 import { getErrorMessage } from '../../utils/errorMessages'
-import { Button, Card, DateField, Empty, Notice, Row, SearchBar, Segmented, Text } from '../../ui'
+import { Button, Card, DateField, Empty, Notice, Row, SearchBar, Segmented, Text, Select } from '../../ui'
 import { CaptchaSheet, Choice, ResultRows, SavedNote, Working } from './parts'
+import { isNamedAfter } from '../../constants/courts'
 
 const LABEL = { civ: 'Civil', cri: 'Criminal' }
 const KINDS = ['civ', 'cri']
 const WAIT = 45 * 1000
 const FETCHED = 'internyay_causelist_fetched'
-const EMPTY = { district: '', complex: '', court: '', complexName: '', courtName: '' }
+const EMPTY = { state: '', district: '', complex: '', court: '', complexName: '', courtName: '' }
 const CRIMINAL = /magistrate|sessions|\bmm\b|\bacmm\b|jmfc|pocso|ndps|special judge|cbi|\bpc act\b/i
 const listKey = (q, kind) => `list.${q.district}|${q.complex}|${q.court}|${q.date}|${kind}`
 const rowsIn = list => list.sections.reduce((n, s) => n + s.rows.length, 0)
@@ -162,12 +163,17 @@ export default function CauseList({ onViewCase }) {
   const answer = call => { setProblem(''); run(captcha.kind, call) }
   const q = filter.trim().toLowerCase()
   const matching = rows => (q ? rows.filter(r => r.cells.join(' ').toLowerCase().includes(q)) : rows)
+  const stateList = [...new Set(districts.rows.map(d => d.state).filter(Boolean))]
+  const state = districts.rows.find(d => d.district === pick.district)?.state || pick.state || ''
+  const districtLabel = d => (isNamedAfter(d.court, d.district) ? d.district : `${d.district} (${d.court}${d.district === 'New Delhi' ? ', Rouse Avenue' : ''})`)
+  const districtRows = districts.rows.filter(d => !state || d.state === state).map(d => ({ value: d.district, text: districtLabel(d) }))
   const withChosen = (list, value, name) => (value && !list.rows.some(o => o.value === value) ? { ...list, rows: [{ value, text: name || (list.fetching ? 'Loading…' : 'Select it again') }, ...list.rows] } : list)
   const waiting = busy || complexes.loading || courts.loading
   return (
     <View style={{ gap: 14 }}>
       <Card>
-        <Choice label="District" value={pick.district} list={{ ...districts, rows: districts.rows.map(d => ({ value: d.district, text: `${d.district} (${d.court}${d.district === 'New Delhi' ? ', Rouse Avenue' : ''})` })) }} placeholder="Select district" onChange={v => choose({ district: v, complex: '', court: '' })} />
+        {stateList.length > 1 && <Select label="State" value={state} placeholder="Select State" options={stateList} onChange={v => choose({ state: v, district: '', complex: '', court: '', complexName: '', courtName: '' })} />}
+        <Choice label="District" value={pick.district} list={{ ...districts, rows: districtRows }} placeholder="Select district" onChange={v => choose({ district: v, complex: '', court: '' })} />
         <Choice label="Court complex" value={pick.complex} list={withChosen(complexes, pick.complex, pick.complexName)} placeholder="Select court complex" disabled={!pick.district} onChange={v => choose({ complex: v, court: '' })} />
         <Choice label="Court / Judge" value={pick.court} list={withChosen(courts, pick.court, pick.courtName)} placeholder="Select judge" disabled={!pick.complex} onChange={v => choose({ court: v })} />
         <DateField label="Date" value={date} clearable={false} onChange={v => { reset(); setDate(v) }} />

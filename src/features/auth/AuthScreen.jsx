@@ -8,7 +8,7 @@ import { useApp } from '../../context/AppContext'
 import { AUTH_PATHS, CORPORATE_AUTH_PATHS } from '../../routes/paths'
 import { getAccounts } from '../../utils/accounts'
 import { PASSWORD_HINT } from '../../utils/passwordPolicy'
-import { Badge, Button, Card, Choices, Dialog, Divider, Field, Icon, Input, makeStyles, Notice, Press, Row, Screen, Segmented, Text, useColors } from '../../ui'
+import { Button, Card, Choices, Dialog, Divider, Field, Icon, Input, makeStyles, Notice, Press, Row, Screen, Segmented, Text, useColors } from '../../ui'
 import Brand from '../../shell/Brand'
 import { Avatar } from '../../shell/Drawer'
 import GoogleButton from './GoogleButton'
@@ -55,25 +55,21 @@ function useBusy() {
 }
 
 function Login() {
-  const { loginForm, setLoginForm, loginType, setLoginType, handleLogin, handleGoogleLogin, startForgotPassword, isCorporateRoute, isAdminRoute } = useApp()
+  const { loginForm, setLoginForm, loginType, setLoginType, handleLogin, handleGoogleLogin, startForgotPassword, isCorporateRoute } = useApp()
   const [busy, run] = useBusy()
   const set = key => value => setLoginForm(f => ({ ...f, [key]: key === 'email' ? value.toLowerCase() : value }))
   return (
     <>
-      {!isCorporateRoute && !isAdminRoute && <Field label="Sign in as"><Choices soft options={TYPES} value={loginType} onChange={setLoginType} /></Field>}
-      <Input label={isAdminRoute ? 'Admin email' : 'Email'} value={loginForm.email} onChange={set('email')} placeholder={isAdminRoute ? 'admin@email.com' : 'you@email.com'} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="username" />
+      {!isCorporateRoute && <Field label="Sign in as"><Choices soft options={TYPES} value={loginType} onChange={setLoginType} /></Field>}
+      <Input label="Email" value={loginForm.email} onChange={set('email')} placeholder="you@email.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="username" />
       <Input label="Password" secret value={loginForm.password} onChange={set('password')} placeholder="••••••••" autoComplete="current-password" textContentType="password" onSubmitEditing={() => run(handleLogin)} returnKeyType="go" />
-      <Button kind="gold" title={isAdminRoute ? 'Sign In as Administrator' : 'Sign In to Practice'} busy={busy} onPress={() => run(handleLogin)} />
-      {isAdminRoute ? <Text variant="small" center>Administrator accounts can view and alter every record.</Text> : (
+      <Button kind="gold" title="Sign In to Practice" busy={busy} onPress={() => run(handleLogin)} />
+      <Button kind="ghost" title="Forgot password?" onPress={startForgotPassword} />
+      {googleEnabled && (
         <>
-          <Button kind="ghost" title="Forgot password?" onPress={startForgotPassword} />
-          {googleEnabled && (
-            <>
-              <Or />
-              <Text variant="small" center>Signing in with Google to your {isCorporateRoute ? 'corporate' : loginType === 'ASSOCIATE' ? 'associate' : 'advocate'} account</Text>
-              <GoogleButton onCredential={handleGoogleLogin} />
-            </>
-          )}
+          <Or />
+          <Text variant="small" center>Signing in with Google to your {isCorporateRoute ? 'corporate' : loginType === 'ASSOCIATE' ? 'associate' : 'advocate'} account</Text>
+          <GoogleButton onCredential={handleGoogleLogin} />
         </>
       )}
     </>
@@ -182,7 +178,7 @@ export default function AuthScreen() {
   const s = useStyles()
   const c = useColors()
   const insets = useSafeAreaInsets()
-  const { authPage, setAuthPage, authError, googlePending, isAdminRoute, isCorporateRoute, switchAccount } = useApp()
+  const { authPage, setAuthPage, authError, googlePending, isCorporateRoute, switchAccount } = useApp()
   const [saved] = useState(getAccounts)
   const paths = isCorporateRoute ? AUTH_PATHS : CORPORATE_AUTH_PATHS
   const word = authPage === 'register' ? 'registration' : 'sign in'
@@ -195,10 +191,8 @@ export default function AuthScreen() {
           {isCorporateRoute && <Text variant="smallStrong" color="#e6cf83" style={s.corporate}>Corporate Account</Text>}
         </View>
         <View style={s.sheet}>
-          {isAdminRoute && <Badge label="Restricted access, administrators only" color={c.critical} />}
-          {!isAdminRoute && authPage !== 'forgot' && <Segmented gold options={[{ value: 'login', label: 'Sign In' }, { value: 'register', label: 'Register' }]} value={authPage} onChange={setAuthPage} />}
-          {isAdminRoute && <Text variant="title">Administrator Sign In</Text>}
-          {!isAdminRoute && authPage === 'login' && saved.length > 0 && (
+          {authPage !== 'forgot' && <Segmented gold options={[{ value: 'login', label: 'Sign In' }, { value: 'register', label: 'Register' }]} value={authPage} onChange={setAuthPage} />}
+          {authPage === 'login' && saved.length > 0 && (
           <Card>
             <Text variant="label">Signed in on this device</Text>
             {saved.map(a => (
@@ -211,21 +205,18 @@ export default function AuthScreen() {
           </Card>
         )}
           {!!authError && !googlePending && <Notice tone="error">{authError}</Notice>}
-          {isAdminRoute || authPage === 'login' ? <Login /> : authPage === 'forgot' ? <Forgot /> : <Register />}
+          {authPage === 'login' ? <Login /> : authPage === 'forgot' ? <Forgot /> : <Register />}
         </View>
         <View>
-          {!isAdminRoute ? (
-            <View style={s.links}>
-              <Plain>{isCorporateRoute ? 'Not a corporate account?' : 'Registering a company or organisation?'}</Plain>
-              <TextLink title={`${isCorporateRoute ? 'Advocate / Associate' : 'Corporate'} ${word}`} onPress={() => router.replace(paths[authPage] || paths.login)} />
-            </View>
-        ) : <View style={s.links}><TextLink title="Back to advocate sign in" onPress={() => router.replace('/login')} /></View>}
+          <View style={s.links}>
+            <Plain>{isCorporateRoute ? 'Not a corporate account?' : 'Registering a company or organisation?'}</Plain>
+            <TextLink title={`${isCorporateRoute ? 'Advocate / Associate' : 'Corporate'} ${word}`} onPress={() => router.replace(paths[authPage] || paths.login)} />
+          </View>
           <View style={s.links}>
             {authPage === 'register' && <Plain>By creating an account you agree to our</Plain>}
             <TextLink title="Terms of Service" onPress={() => router.push('/terms')} />
             <Plain>{authPage === 'register' ? 'and' : '·'}</Plain>
             <TextLink title="Privacy Policy" onPress={() => router.push('/privacy')} />
-            {!isAdminRoute && <><Plain>·</Plain><TextLink title="Administrator" onPress={() => router.push('/admin')} /></>}
           </View>
         </View>
         {googlePending && <GoogleSignup />}

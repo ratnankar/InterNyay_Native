@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { buildingWithFloor, caseRoom, getCourtNosByBuilding, getDistricts, hasNamedDistricts, isHighCourt, useCourts, useDefaultCourt } from '../../constants/courts'
+import { buildingWithFloor, caseRoom, getCourtNosByBuilding, getDistricts, hasNamedDistricts, isHighCourt, useCourts, useDefaultCourt, courtsInState, firstCourtIn, highCourtsIn, stateOf } from '../../constants/courts'
 import api from '../../services/api'
 import { judgesForRoom } from '../../utils/courtMatch'
 import { Select, Text } from '../../ui'
@@ -7,9 +7,12 @@ import { Select, Text } from '../../ui'
 const SEP = '\u0001'
 const roomKey = (building, floor, no) => [building || '', floor || '', no || ''].join(SEP)
 
-function useCourtOptions() {
+function useCourtOptions(state) {
   const { courtNames, highCourts } = useCourts()
-  return useMemo(() => [...courtNames.map(v => ({ value: v, label: v, group: 'District Courts' })), ...highCourts.map(v => ({ value: v, label: v, group: 'High Courts' }))], [courtNames, highCourts])
+  return useMemo(() => [
+    ...courtsInState(courtNames, state).map(v => ({ value: v, label: v, group: 'District Courts' })),
+    ...highCourtsIn(state).map(v => ({ value: v, label: v, group: 'High Courts' })),
+  ], [courtNames, highCourts, state])
 }
 
 function useRooms(form, patch, fillRoom, onAuto) {
@@ -52,16 +55,23 @@ function useRooms(form, patch, fillRoom, onAuto) {
 }
 
 export default function CourtFields({ form, patch, fillRoom = false, onAuto }) {
-  const options = useCourtOptions()
+  const { states } = useCourts()
+  const state = stateOf(form.court)
+  const options = useCourtOptions(state)
   const preferred = useDefaultCourt()
   const rooms = useRooms(form, patch, fillRoom, onAuto)
   const named = hasNamedDistricts(form.court)
   const room = form.courtNo ? roomKey(form.building, form.floor, form.courtNo) : ''
   const known = rooms.options.some(o => o.value === room)
+  const changeCourt = court => patch({ court, district: preferred.districtOf(court) || getDistricts(court)[0] || '', courtNo: '', building: '', floor: '' })
+  const changeState = next => {
+    const court = firstCourtIn(next, preferred.courts)
+    if (court) changeCourt(court)
+  }
   return (
     <>
-      <Select label="Court" required value={form.court} placeholder="Select Court" options={options}
-        onChange={court => patch({ court, district: preferred.districtOf(court) || getDistricts(court)[0] || '', courtNo: '', building: '', floor: '' })} />
+      {states.length > 1 && <Select label="State" value={state} placeholder="Select State" options={states} onChange={changeState} />}
+      <Select label="Court" required value={form.court} placeholder="Select Court" options={options} onChange={changeCourt} />
       {named ? <Select label="District" required value={form.district} options={getDistricts(form.court)} onChange={district => patch({ district, courtNo: '', building: '', floor: '' })} />
         : !!form.court && <Text variant="small">{isHighCourt(form.court) ? 'District: not applicable for a High Court.' : `No district — filed at ${form.court}.`}</Text>}
       <Select label="Court No. / Judge" disabled={!form.court} searchable clearable value={room} options={!room || known ? rooms.options : [{ value: room, label: `Court No. ${form.courtNo}` }, ...rooms.options]}

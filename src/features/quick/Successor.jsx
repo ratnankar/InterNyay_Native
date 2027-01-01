@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { View } from 'react-native'
-import { buildingWithFloor, getCourtNames, getDistricts, useCourts } from '../../constants/courts'
+import { buildingWithFloor, getCourtNames, getDistricts, useCourts, courtOptionsByState } from '../../constants/courts'
 import useSessionState from '../../hooks/useSessionState'
 import useSeeMore from '../../hooks/useSeeMore'
 import api from '../../services/api'
@@ -56,7 +56,7 @@ export default function Successor({ onAdd, onEdit, onDelete, version = 0 }) {
     <>
       <Card>
         <Text variant="heading">Find a court number</Text>
-        <Select title="Court" value={pick.court} options={all('All courts', courts)} onChange={court => setPick({ ...EMPTY, court })} placeholder="All courts" />
+        <Select title="Court" value={pick.court} options={[...all('All courts', []), ...courtOptionsByState(courts)]} onChange={court => setPick({ ...EMPTY, court })} placeholder="All courts" />
         {districts.length > 0 && <Select title="District" value={pick.district} options={all('All districts', districts)} onChange={district => choose({ district, building: '', floor: '', courtNo: '' })} placeholder="All districts" />}
         {!!pick.court && <Select title="Building" value={pick.building} options={all('All buildings', buildings, inDistrict.some(e => !e.building) && 'No building')} onChange={building => choose({ building, floor: '', courtNo: '' })} placeholder="All buildings" />}
         {floors.length > 0 && <Select title="Floor" value={pick.floor} options={all('All floors', floors, inBuilding.some(e => !e.floor) && 'No floor')} onChange={floor => choose({ floor, courtNo: '' })} placeholder="All floors" />}
@@ -64,7 +64,7 @@ export default function Successor({ onAdd, onEdit, onDelete, version = 0 }) {
         <Row wrap gap={8}>{searching && <Button small title="Start Over" onPress={() => setPick(EMPTY)} />}{onAdd && <Button small kind="gold" icon="plus" title="Add court number period" onPress={() => onAdd(start())} />}</Row>
       </Card>
       {!loading && !error && searching && <Text variant="small">{nodes.length} court {nodes.length === 1 ? 'number' : 'numbers'} found</Text>}
-      {loading ? <Skeleton count={3} /> : error ? <Notice tone="error" action="Try again" onAction={() => load()}>{error}</Notice> : nodes.length === 0 && <Empty icon="bank" title={searching ? 'No courts found.' : 'No court history recorded yet.'} />}
+      {loading ? <Skeleton count={5} /> : error ? <Notice tone="error" action="Try again" onAction={() => load()}>{error}</Notice> : nodes.length === 0 && <Empty icon="bank" title={searching ? 'No courts found.' : 'No court history recorded yet.'} />}
       {visible.reduce((groups, n) => {
         if (placeOf(n) !== place) { place = placeOf(n); groups.push({ place, items: [] }) }
         groups[groups.length - 1].items.push(n)

@@ -96,7 +96,7 @@ export default function Clients() {
             </Toolbar>
           </View>
         )}
-        ListEmptyComponent={!dataLoaded ? <Skeleton count={4} height={130} /> : <Empty icon="user" title={clients.length === 0 ? 'No clients yet' : 'No clients match your search'} action={clients.length === 0 ? 'Add Client' : 'Clear search'} onAction={() => (clients.length === 0 ? setShowAddClient(true) : setSearch(''))} />} />
+        ListEmptyComponent={!dataLoaded ? <Skeleton kind="client" count={3} /> : <Empty icon="user" title={clients.length === 0 ? 'No clients yet' : 'No clients match your search'} action={clients.length === 0 ? 'Add Client' : 'Clear search'} onAction={() => (clients.length === 0 ? setShowAddClient(true) : setSearch(''))} />} />
       {top.button}
     </View>
   )

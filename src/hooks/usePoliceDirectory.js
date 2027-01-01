@@ -11,10 +11,6 @@ function publish(directory) {
   subscribers.forEach(fn => fn(directory))
 }
 
-export function setPoliceDirectory(directory) {
-  publish(directory)
-}
-
 export default function usePoliceDirectory() {
   const [directory, setDirectory] = useState(cache)
   const [loading,   setLoading]   = useState(!cache)
