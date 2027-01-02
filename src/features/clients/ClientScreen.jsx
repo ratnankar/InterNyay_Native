@@ -3,7 +3,7 @@ import { Linking, Pressable, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { isDisposed, statusText } from '../../components/misc/miscUtils'
 import { caseCourtLabel, useCourts } from '../../constants/courts'
-import { clientTypeLabel, STATUS_COLORS } from '../../constants/data'
+import { clientTypeLabel, STATUS_COLORS, isClosedCase } from '../../constants/data'
 import { useApp } from '../../context/AppContext'
 import useSeeMore from '../../hooks/useSeeMore'
 import { toDataUrl } from '../../platform/photo'
@@ -55,7 +55,7 @@ function MiscApps({ clientId }) {
         <Card key={a.id} onPress={() => router.navigate({ pathname: '/misc-applications', params: { openId: a.id } })} label={a.applicationType}>
           <Text variant="strong">{a.applicationType}</Text>
           <Text variant="small">{[a.caseTitle, a.caseNo && `Case No: ${a.caseNo}`, a.court].filter(Boolean).join(' • ')}</Text>
-          <Row wrap gap={6}><Badge label={statusText(a)} />{!isDisposed(a) && <Text variant="small">Next Hearing: {a.hearingDate ? formatDisplayDate(a.hearingDate) : '—'}</Text>}</Row>
+          <Row wrap gap={6}><Badge label={statusText(a)} /><Text variant="small">{isDisposed(a) ? `Disposed date: ${a.disposedOn ? formatDisplayDate(a.disposedOn) : 'Not recorded'}` : `Next Hearing: ${a.hearingDate ? formatDisplayDate(a.hearingDate) : '—'}`}</Text></Row>
         </Card>
       ))}
     </Section>
@@ -124,7 +124,7 @@ export default function ClientScreen() {
             <Card nested key={i.id} onPress={() => router.push(`/cases/${i.id}`)}>
               <Text variant="subheading" accessibilityRole="button" onPress={() => router.push(`/cases/${i.id}`)}>{i.title}</Text>
               <Text variant="small">{i.caseNo ? `Case No: ${i.caseNo} • ` : ''}{caseCourtLabel(i)}</Text>
-              <Row wrap gap={6}><Badge label={i.status} color={STATUS_COLORS[i.status]} />{!!caseClientSubType(i, x.id) && <Badge label={caseClientSubType(i, x.id)} />}<Text variant="small">Next Hearing: {i.nextHearing ? formatDisplayDate(i.nextHearing) : '—'}</Text></Row>
+              <Row wrap gap={6}><Badge label={i.status} color={STATUS_COLORS[i.status]} />{!!caseClientSubType(i, x.id) && <Badge label={caseClientSubType(i, x.id)} />}<Text variant="small">{isClosedCase(i) ? `${i.status} date: ${i.decisionDate ? formatDisplayDate(i.decisionDate) : 'Not recorded'}` : `Next Hearing: ${i.nextHearing ? formatDisplayDate(i.nextHearing) : '—'}`}</Text></Row>
               <Row gap={8} style={{ flexGrow: 1, alignItems: 'flex-end' }}><Button small fill icon="edit" title="Edit" onPress={() => openEditCase(i)} />{!isAssociate && <Button small fill icon="money" title="Transactions" onPress={() => setTransactionCaseId(i.id)} />}</Row>
             </Card>
           ))}

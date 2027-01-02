@@ -5,7 +5,7 @@ const LOGOS = {
   lockup: [require('../../assets/brand/lockup.png'), require('../../assets/brand/lockup-dark.png')],
   tagline: [require('../../assets/brand/lockup-tagline.png'), require('../../assets/brand/lockup-tagline-dark.png')],
 }
-export const RATIOS = { lockup: 758 / 176, tagline: 1222 / 264 }
+export const RATIOS = { lockup: 758 / 176, tagline: 1070 / 264 }
 
 export default function Brand({ kind = 'lockup', height, onDark }) {
   const c = useColors()

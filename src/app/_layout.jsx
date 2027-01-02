@@ -56,21 +56,22 @@ export default function RootLayout() {
     setRun(n => n + 1)
   }, [])
 
-  if (!ready) return null
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <KeyboardProvider>
-          <ThemeProvider>
-            <AppProvider key={run} restart={restart}>
-              <OverlayProvider>
-                <Navigation />
-              </OverlayProvider>
-            </AppProvider>
-          </ThemeProvider>
-        </KeyboardProvider>
-      </SafeAreaProvider>
-      <Opening />
+      {ready ? (
+        <SafeAreaProvider>
+          <KeyboardProvider>
+            <ThemeProvider>
+              <AppProvider key={run} restart={restart}>
+                <OverlayProvider>
+                  <Navigation />
+                </OverlayProvider>
+              </AppProvider>
+            </ThemeProvider>
+          </KeyboardProvider>
+        </SafeAreaProvider>
+      ) : null}
+      <Opening ready={!!ready} />
     </GestureHandlerRootView>
   )
 }

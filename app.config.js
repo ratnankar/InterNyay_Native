@@ -47,7 +47,6 @@ module.exports = {
       ['expo-notifications', { icon: './assets/notification.png', color: '#C9A84C', enableRemoteNotifications: false }],
       'expo-background-task',
       './plugins/withWidgetPlaceholder',
-      ['./plugins/withSplashBranding', { light: './assets/splash-branding.png', dark: './assets/splash-branding-dark.png' }],
       ['react-native-android-widget', {
         widgets: [{
           name: 'Hearings', label: 'InterNyay hearings', description: 'Your next hearings and their courts', previewImage: './assets/widget-preview.png',
