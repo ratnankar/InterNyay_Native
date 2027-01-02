@@ -19,7 +19,7 @@ const useStyles = makeStyles(c => ({
   card: { padding: 17 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   nav: { width: 37, borderColor: c.line },
-  action: { flexBasis: 'auto', paddingHorizontal: 7, gap: 4, minHeight: 32 },
+  action: { paddingHorizontal: 10, gap: 6, minHeight: 34 },
   note: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6 },
   link: { textDecorationLine: 'underline' },
   holidays: { borderTopWidth: 1, borderTopColor: c.lineSoft, marginTop: 6, paddingTop: 8, gap: 6 },
@@ -156,8 +156,8 @@ export default function HearingCalendar() {
       </GestureDetector>
       <CalendarLegend items={LEGEND} />
       <ButtonRow>
-        <Button fill small icon="close" title={crossed ? 'Remove cross from this date' : 'Mark as no-hearing date'} onPress={toggle} style={s.action} />
-        <Button fill small title={`Daily hearing limit${limit != null ? `: ${limit}` : ''}`} onPress={() => setLimitOpen(true)} style={s.action} />
+        <Button grow small icon="close" title={crossed ? 'Remove cross from this date' : 'Mark as no-hearing date'} onPress={toggle} style={s.action} />
+        <Button grow small title={`Daily hearing limit${limit != null ? `: ${limit}` : ''}`} onPress={() => setLimitOpen(true)} style={s.action} />
       </ButtonRow>
       {crossed && (
         <View style={s.note}>

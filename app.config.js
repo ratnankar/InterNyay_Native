@@ -48,6 +48,7 @@ module.exports = {
       ['expo-speech-recognition', { microphonePermission: MICROPHONE, speechRecognitionPermission: SPEECH }],
       ['expo-notifications', { icon: './assets/notification.png', color: '#C9A84C', enableRemoteNotifications: false }],
       'expo-background-task',
+      './plugins/withWidgetPlaceholder',
       ['react-native-android-widget', {
         widgets: [{
           name: 'Hearings', label: 'InterNyay hearings', description: 'Your next hearings and their courts', previewImage: './assets/widget-preview.png',
