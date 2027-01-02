@@ -18,6 +18,7 @@ import { SourceSans3_700Bold } from '@expo-google-fonts/source-sans-3/700Bold'
 import { loadOptions } from '../constants/optionsStore'
 import { AppProvider } from '../context/AppContext'
 import Hosts from '../hosts/Hosts'
+import Opening from '../shell/Opening'
 import { OverlayProvider, useTheme } from '../ui'
 import { ThemeProvider } from '../ui/theme'
 
@@ -49,7 +50,6 @@ export default function RootLayout() {
   const ready = (fonts || fontError) && options
 
   useEffect(() => { loadOptions(3000).finally(() => setOptions(true)) }, [])
-  useEffect(() => { if (ready) SplashScreen.hideAsync() }, [ready])
 
   const restart = useCallback(path => {
     router.replace(path)
@@ -70,6 +70,7 @@ export default function RootLayout() {
           </ThemeProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
+      <Opening />
     </GestureHandlerRootView>
   )
 }
