@@ -12,7 +12,7 @@ import { navToPath } from '../routes/paths'
 import { accountIdOf, getAccounts } from '../utils/accounts'
 import { confirmDialog } from '../utils/confirmDialog'
 import { FILL, FONT, Icon, makeStyles, Press, px, TABLET, Text, useLayout, useTheme } from '../ui'
-import Brand from './Brand'
+import Brand, { RATIOS } from './Brand'
 import MenuArrow from './MenuArrow'
 import { visibleItems } from './nav'
 import { useShell } from './ShellContext'
@@ -27,7 +27,7 @@ const useStyles = makeStyles(c => ({
   slide: { position: 'absolute', left: 0, top: 0, bottom: 0 },
   panel: { flex: 1, marginRight: HANDLE / 2 },
   close: { position: 'absolute', right: 0, boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.3)', width: HANDLE, height: HANDLE, borderRadius: HANDLE / 2, backgroundColor: '#C9A84C', borderWidth: 1, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  head: { marginHorizontal: 15, paddingLeft: 12, paddingBottom: 18, borderBottomWidth: 1, borderBottomColor: 'rgba(255, 255, 255, 0.1)' },
+  head: { marginHorizontal: 15, paddingLeft: 3, paddingBottom: 18, borderBottomWidth: 1, borderBottomColor: 'rgba(255, 255, 255, 0.1)' },
   list: { paddingTop: 14, paddingBottom: 10, paddingHorizontal: 15, gap: 1 },
   group: { paddingHorizontal: 13, paddingTop: 11, paddingBottom: 3 },
   groupText: { fontFamily: FONT.semi, fontSize: 12, lineHeight: 15 },
@@ -144,7 +144,7 @@ function DrawerPanel({ onClose: close, items, active, links, badge = 0 }) {
         <Animated.View entering={SlideInLeft.duration(240)} exiting={SlideOutLeft.duration(180)} style={[s.slide, { width: panel + px(HANDLE) / 2 }, moved]} pointerEvents="box-none" accessibilityViewIsModal>
           <BlurTargetView ref={behind} style={s.panel}>
             <LinearGradient colors={['#0d2347', '#0a1628']} locations={[0, 0.7]} start={{ x: 0.2, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1, paddingTop: insets.top + (TABLET ? 28 : 22) }}>
-              <View style={s.head}><Brand kind="tagline" height={Math.min(40, (panel - 45) * 176 / 758)} onDark /></View>
+              <View style={s.head}><Brand kind="tagline" height={Math.min(46, (panel - 36) / RATIOS.tagline)} onDark /></View>
               <ScrollView contentContainerStyle={s.list}>
                 {items.map((item, i) => (
                   <Fragment key={item.id}>

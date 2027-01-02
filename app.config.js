@@ -4,7 +4,6 @@ const iosUrlScheme = iosClientId ? iosClientId.split('.').reverse().join('.') : 
 const CAMERA = 'InterNyay uses the camera to scan case QR codes and take photos of documents.'
 const PHOTOS = 'InterNyay uses your photos so you can add documents, evidence and profile pictures.'
 const MICROPHONE = 'InterNyay uses the microphone so you can speak to the assistant.'
-const SPEECH = 'InterNyay turns what you say into text for the assistant.'
 
 module.exports = {
   expo: {
@@ -28,7 +27,7 @@ module.exports = {
     },
     android: {
       package: 'com.internyay.app',
-      versionCode: 1,
+      versionCode: 2,
       softwareKeyboardLayoutMode: 'resize',
       predictiveBackGestureEnabled: false,
       adaptiveIcon: {
@@ -45,10 +44,10 @@ module.exports = {
       'expo-sqlite',
       ['expo-camera', { cameraPermission: CAMERA, microphonePermission: MICROPHONE }],
       ['expo-image-picker', { photosPermission: PHOTOS, cameraPermission: CAMERA, microphonePermission: MICROPHONE }],
-      ['expo-speech-recognition', { microphonePermission: MICROPHONE, speechRecognitionPermission: SPEECH }],
       ['expo-notifications', { icon: './assets/notification.png', color: '#C9A84C', enableRemoteNotifications: false }],
       'expo-background-task',
       './plugins/withWidgetPlaceholder',
+      ['./plugins/withSplashBranding', { light: './assets/splash-branding.png', dark: './assets/splash-branding-dark.png' }],
       ['react-native-android-widget', {
         widgets: [{
           name: 'Hearings', label: 'InterNyay hearings', description: 'Your next hearings and their courts', previewImage: './assets/widget-preview.png',

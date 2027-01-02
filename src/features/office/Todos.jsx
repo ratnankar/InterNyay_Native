@@ -137,7 +137,7 @@ export default function Todos() {
           <View style={{ flex: 1 }}><Select compact title="Sort by" value={sortBy} onChange={setSortBy} options={[{ value: 'date', label: 'Newest First' }, { value: 'oldest', label: 'Oldest First' }, { value: 'dueDate', label: 'Due Date' }]} /></View>
         </Row>
       </Toolbar>
-      <View style={aside && s.panes}>
+      <View style={aside ? s.panes : s.flow}>
         <View style={aside && s.side}>
       <Card style={{ overflow: 'hidden', borderRadius: 13 }}>
         <Row gap={7}>

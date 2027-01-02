@@ -178,7 +178,7 @@ export default function Chat({ open, onClose }) {
               )}
             </ScrollView>
           )}
-          {!!(voice.error || voice.listening) && <View style={s.voice}><ChatIcon name="mic" size={16} color={voice.error ? c.critical : c.goldText} /><Text variant="small" color={voice.error ? c.critical : c.muted} style={{ flex: 1 }}>{voice.error || 'Listening… speak now'}</Text></View>}
+          {!!(voice.error || voice.listening) && <View style={s.voice}><ChatIcon name="mic" size={16} color={voice.error ? c.critical : c.goldText} /><Text variant="small" color={voice.error ? c.critical : c.muted} style={{ flex: 1 }}>{voice.error || voice.status}</Text></View>}
           <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 9) }]}>
             <Press style={[s.mic, voice.listening && s.micOn, (!voice.supported || off) && s.off]} label={voice.listening ? 'Stop listening' : 'Speak your question'} disabled={!voice.supported || off} onPress={toggleMic}><ChatIcon name="mic" color={voice.listening ? c.critical : c.text} /></Press>
             <TextInput style={s.input} multiline rows={1} value={draft} onChangeText={setDraft} maxLength={2000} editable={!off} placeholder={voice.listening ? 'Listening…' : narrow ? 'Ask anything…' : 'Ask anything about your practice'} placeholderTextColor={c.faint} accessibilityLabel="Ask anything about your practice" maxFontSizeMultiplier={1.4} />
