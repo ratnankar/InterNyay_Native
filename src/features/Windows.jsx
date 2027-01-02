@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { router } from 'expo-router'
 import { useApp } from '../context/AppContext'
 import Drawer from '../shell/Drawer'
+import MenuHandle from '../shell/MenuHandle'
 import { useShell } from '../shell/ShellContext'
 import CaseFormHost from './cases/CaseForm'
 import CaseSheets from './cases/CaseSheets'
@@ -17,6 +18,7 @@ export default function Windows() {
   }, [selectedClient])
   return (
     <>
+      <MenuHandle />
       <CaseFormHost />
       <AddClient />
       <UploadSheets />

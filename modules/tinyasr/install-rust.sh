@@ -10,4 +10,4 @@ if [ ! -x "$HOME/.cargo/bin/rustup" ]; then
 fi
 
 "$HOME/.cargo/bin/rustup" default stable
-"$HOME/.cargo/bin/rustup" target add aarch64-linux-android armv7-linux-androideabi
+"$HOME/.cargo/bin/rustup" target add aarch64-linux-android thumbv7neon-linux-androideabi

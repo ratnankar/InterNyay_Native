@@ -15,6 +15,7 @@ export function ShellProvider({ children }) {
   const { can, keys } = usePlanFeatures()
   const [drawer, setDrawer] = useState(false)
   const [chat, setChat] = useState(false)
+  const [handles, setHandles] = useState(0)
   const [unread, setUnread] = useState(0)
   const key = `unread_replies_seen_${currentUser?.id ?? currentUser?.email ?? ''}`
   const [seen, setSeen] = useState(() => Number(localStorage.getItem(key)) || 0)
@@ -39,6 +40,12 @@ export function ShellProvider({ children }) {
   }, [refresh])
 
   const badge = onSeenPage ? 0 : Math.max(0, unread - seen)
-  const value = useMemo(() => ({ can, keys, drawer, setDrawer, chat, setChat, badge }), [can, keys, drawer, chat, badge])
+  const showMenuHandle = useCallback(() => {
+    setHandles(n => n + 1)
+    return () => setHandles(n => n - 1)
+  }, [])
+
+  const menuHandle = handles > 0
+  const value = useMemo(() => ({ can, keys, drawer, setDrawer, chat, setChat, badge, menuHandle, showMenuHandle }), [can, keys, drawer, chat, badge, menuHandle, showMenuHandle])
   return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>
 }

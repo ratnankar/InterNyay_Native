@@ -13,6 +13,7 @@ import { accountIdOf, getAccounts } from '../utils/accounts'
 import { confirmDialog } from '../utils/confirmDialog'
 import { FILL, FONT, Icon, makeStyles, Press, px, TABLET, Text, useLayout, useTheme } from '../ui'
 import Brand, { RATIOS } from './Brand'
+import DraggableArrow from './DraggableArrow'
 import MenuArrow from './MenuArrow'
 import { visibleItems } from './nav'
 import { useShell } from './ShellContext'
@@ -20,13 +21,14 @@ import { useShell } from './ShellContext'
 const PANEL = 240
 const HANDLE = 30
 const FROSTED = Platform.OS !== 'android' || Platform.Version >= 31
-const GLASS = FROSTED ? ['rgba(22, 48, 94, 0.5)', 'rgba(14, 34, 70, 0.74)'] : ['#0e2246', '#0e2246']
+const GLASS = FROSTED ? ['rgba(17, 38, 77, 0.9)', 'rgba(13, 31, 64, 0.95)'] : ['#0e2246', '#0e2246']
 
 const useStyles = makeStyles(c => ({
   scrim: { ...FILL, backgroundColor: c.scrim },
   slide: { position: 'absolute', left: 0, top: 0, bottom: 0 },
   panel: { flex: 1, marginRight: HANDLE / 2 },
-  close: { position: 'absolute', right: 0, boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.3)', width: HANDLE, height: HANDLE, borderRadius: HANDLE / 2, backgroundColor: '#C9A84C', borderWidth: 1, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  closeAt: { position: 'absolute', right: 0 },
+  close: { boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.3)', width: HANDLE, height: HANDLE, borderRadius: HANDLE / 2, backgroundColor: '#C9A84C', borderWidth: 1, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   head: { marginHorizontal: 15, paddingLeft: 3, paddingBottom: 18, borderBottomWidth: 1, borderBottomColor: 'rgba(255, 255, 255, 0.1)' },
   list: { paddingTop: 14, paddingBottom: 10, paddingHorizontal: 15, gap: 1 },
   group: { paddingHorizontal: 13, paddingTop: 11, paddingBottom: 3 },
@@ -174,7 +176,7 @@ function DrawerPanel({ onClose: close, items, active, links, badge = 0 }) {
           {account && <Pressable style={[StyleSheet.absoluteFill, s.shut]} onPress={() => setAccount(false)} accessibilityLabel="Close the account menu" />}
           {account && (
             <Animated.View entering={FadeInDown.duration(180)} exiting={FadeOut.duration(120)} style={[s.menu, { bottom: menuBottom, maxHeight: Math.min(height * 0.7, height - insets.top - menuBottom - 8) }]}>
-              <BlurView style={StyleSheet.absoluteFill} blurTarget={behind} blurMethod="dimezisBlurViewSdk31Plus" intensity={40} tint="dark" />
+              <BlurView style={StyleSheet.absoluteFill} blurTarget={behind} blurMethod="dimezisBlurViewSdk31Plus" intensity={60} blurReductionFactor={1} tint="dark" />
               <LinearGradient style={StyleSheet.absoluteFill} colors={GLASS} />
               <ScrollView contentContainerStyle={s.menuBody} bounces={false}>
                 {links.map(l => <MenuRow key={l.label} icon={l.icon} label={l.label} active={!!l.id && active === l.id} badge={l.badge} onPress={() => go(l)} />)}
@@ -194,7 +196,9 @@ function DrawerPanel({ onClose: close, items, active, links, badge = 0 }) {
               </ScrollView>
             </Animated.View>
           )}
-          <Press style={[s.close, { top: insets.top + (TABLET ? 27.5 : 27) }]} onPress={close} label="Close menu" hitSlop={8}><MenuArrow to="left" /></Press>
+          <DraggableArrow style={[s.closeAt, { top: insets.top + (TABLET ? 27.5 : 27) }]}>
+            <Press style={s.close} onPress={close} label="Close menu" hitSlop={8}><MenuArrow to="left" /></Press>
+          </DraggableArrow>
         </Animated.View>
       </GestureDetector>
     </View>
